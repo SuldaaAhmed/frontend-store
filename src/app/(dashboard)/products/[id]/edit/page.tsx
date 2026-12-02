@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+
+import { ProductFormView } from "@/features/products/components/product-form-view";
+
+export const metadata: Metadata = { title: "Edit product" };
+
+export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <ProductFormView productId={id} />;
+}

@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+import { MOVEMENT_STATUSES, STOCK_OUT_TYPES } from "@/lib/constants";
+
+export const stockOutSchema = z
+  .object({
+    type: z.enum(STOCK_OUT_TYPES),
+    productId: z.string().min(1, "Select a product"),
+    quantity: z
+      .number({ error: "Enter the quantity issued" })
+      .int("Quantity must be a whole number")
+      .min(1, "Quantity must be at least 1"),
+    customerId: z.string().optional(),
+    customerName: z.string().trim().max(120, "Customer name must be at most 120 characters").optional(),
+    deliveryStaffId: z.string().optional(),
+    destination: z.string().trim().max(200, "Destination must be at most 200 characters").optional(),
+    note: z.string().trim().max(500, "Note must be at most 500 characters").optional(),
+    status: z.enum(MOVEMENT_STATUSES),
+  })
+  .superRefine((values, ctx) => {
+    if (values.type === "credit_sale" && !values.customerId) {
+      ctx.addIssue({ code: "custom", path: ["customerId"], message: "Select the customer for this credit sale" });
+    }
+    if (values.type === "delivery") {
+      if (!values.deliveryStaffId) {
+        ctx.addIssue({ code: "custom", path: ["deliveryStaffId"], message: "Assign a delivery staff member" });
+      }
+      if (!values.destination?.trim()) {
+        ctx.addIssue({ code: "custom", path: ["destination"], message: "Enter the delivery address" });
+      }
+    }
+    if (values.type === "transfer_out" && !values.destination?.trim()) {
+      ctx.addIssue({ code: "custom", path: ["destination"], message: "Enter the destination location" });
+    }
+    if (values.type === "sample" && !values.customerName?.trim() && !values.customerId) {
+      ctx.addIssue({ code: "custom", path: ["customerName"], message: "Enter who received the sample" });
+    }
+  });
+
+export type StockOutFormSchema = z.infer<typeof stockOutSchema>;
+
+export const stockOutDefaultValues: StockOutFormSchema = {
+  type: "credit_sale",
+  productId: "",
+  quantity: 1,
+  customerId: undefined,
+  customerName: "",
+  deliveryStaffId: undefined,
+  destination: "",
+  note: "",
+  status: "completed",
+};
