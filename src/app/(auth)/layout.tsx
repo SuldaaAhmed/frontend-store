@@ -11,7 +11,7 @@ const HIGHLIGHTS = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+    <div className="bg-background grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden bg-sidebar text-sidebar-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
@@ -34,13 +34,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative max-w-md space-y-8">
           <h1 className="text-4xl leading-tight font-semibold tracking-tight">
             Run your store with
-            <span className="text-primary block">confidence.</span>
+            <span className="text-sidebar-primary block">confidence.</span>
           </h1>
           <ul className="space-y-5">
             {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
                 <span className="bg-sidebar-accent flex size-10 shrink-0 items-center justify-center rounded-lg">
-                  <Icon className="text-primary size-5" />
+                  <Icon className="text-sidebar-primary size-5" />
                 </span>
                 <div className="space-y-0.5">
                   <p className="text-sm font-medium">{title}</p>
@@ -57,7 +57,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* Form panel */}
-      <main className="flex flex-col px-4 py-10 sm:px-8">
+      <main className="flex min-w-0 flex-col px-4 py-6 sm:px-8 sm:py-10">
         <div className="mb-8 flex items-center gap-3 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/logo-icon.svg" alt="" className="size-9" />

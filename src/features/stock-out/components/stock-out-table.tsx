@@ -6,9 +6,9 @@ import { Eye, Pencil, Trash2, Truck } from "lucide-react";
 
 import { formatDate } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
-import { MOVEMENT_STATUS_LABELS, STOCK_OUT_TYPE_LABELS, type MovementStatus, type StockOutType } from "@/lib/constants";
+import { STOCK_OUT_TYPE_LABELS, type StockOutType } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
-import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
+import { stockOutStatusLabels, type StockOutStatus, type StockOutRecord } from "@/features/stock-out/types/stock-out.types";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
 import { InlineActions, type RowAction } from "@/components/shared/row-actions";
@@ -48,7 +48,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
       sortable: true,
       cell: (row) => (
         <span className="block min-w-0">
-          <span className="block truncate font-medium">{row.product?.name ?? "—"}</span>
+          <span className="block truncate font-medium">{row.items?.map((item) => item.product?.name).join(", ") || row.product?.name || "—"}</span>
         </span>
       ),
     },
@@ -79,7 +79,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
     {
       key: "status",
       header: "Status",
-      cell: (row) => <StatusBadge status={row.status} label={MOVEMENT_STATUS_LABELS[row.status as MovementStatus] ?? row.status} />,
+      cell: (row) => <StatusBadge status={row.status} label={stockOutStatusLabels[row.status as StockOutStatus] ?? row.status} />,
     },
     {
       key: "issuedAt",

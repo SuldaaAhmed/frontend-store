@@ -30,7 +30,7 @@ export function useCreateUser() {
   return useApiMutation<CreateUserInput, unknown>({
     mutationFn: (input) => usersService.create(input),
     invalidate: [userKeys.lists()],
-    successMessage: (user) => `${(user as { name?: string }).name ?? "User"} invited successfully`,
+    successMessage: (user) => `${(user as { name?: string }).name ?? "User"} created successfully`,
   });
 }
 
@@ -50,10 +50,17 @@ export function useUpdateUserStatus() {
   });
 }
 
+export function useResetUserPassword() {
+  return useApiMutation<{ id: ID; newPassword: string }, void>({
+    mutationFn: ({ id, newPassword }) => usersService.resetPassword(id, newPassword),
+    successMessage: "Password reset and existing sessions ended",
+  });
+}
+
 export function useDeleteUser() {
   return useApiMutation<ID, void>({
     mutationFn: (id) => usersService.remove(id).then(() => undefined),
     invalidate: [userKeys.lists(), userKeys.details()],
-    successMessage: "User deleted",
+    successMessage: "User deactivated",
   });
 }

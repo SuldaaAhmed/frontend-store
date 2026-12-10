@@ -7,6 +7,13 @@ export const dynamic = "force-dynamic";
 type RouteContext = { params: Promise<{ path: string[] }> };
 
 async function handle(request: NextRequest, context: RouteContext) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, message: "Backend API forwarding is unavailable." },
+      { status: 503 },
+    );
+  }
+
   const { path } = await context.params;
   let body: unknown;
   if (request.method !== "GET" && request.method !== "DELETE") {

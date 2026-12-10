@@ -38,7 +38,7 @@ function Calendar({
   const defaultClassNames = getDefaultClassNames();
 
   const mergedClassNames = {
-    root: cn("w-fit", defaultClassNames.root),
+    root: cn("w-fit max-w-full", defaultClassNames.root),
     months: cn("flex gap-4 flex-col sm:flex-row relative", defaultClassNames.months),
     month: cn("flex flex-col w-full gap-4", defaultClassNames.month),
     month_caption: cn("flex justify-center pt-1 relative items-center w-full", defaultClassNames.month_caption),
@@ -80,8 +80,13 @@ function Calendar({
   } as ClassNames;
 
   const mergedComponents: DayPickerProps["components"] = {
-    Root: ({ className: rootClassName, ...rootProps }) => (
-      <div data-slot="calendar" className={cn("p-3", rootClassName)} {...rootProps} />
+    Root: ({ className: rootClassName, rootRef, ...rootProps }) => (
+      <div
+        ref={rootRef}
+        data-slot="calendar"
+        className={cn("p-3", rootClassName)}
+        {...rootProps}
+      />
     ),
     Chevron: ({ orientation, ...chevronProps }) =>
       orientation === "left" ? (

@@ -8,7 +8,6 @@ export {
   useStockInRecord,
   useCreateStockIn,
   useUpdateStockIn,
-  useDeleteStockIn,
   stockInKeys,
   INVENTORY_RELATED_KEYS,
 } from "@/features/stock-in/hooks/use-stock-in";

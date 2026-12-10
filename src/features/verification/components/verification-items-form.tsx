@@ -27,7 +27,7 @@ export function VerificationItemsForm<TFieldValues extends FieldValues = FieldVa
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-sm font-semibold">Items to verify</h4>
           <p className="text-muted-foreground text-xs">List each product and the quantity you expect to find.</p>
@@ -53,7 +53,7 @@ export function VerificationItemsForm<TFieldValues extends FieldValues = FieldVa
         {fields.map((field, index) => {
           const item = field as unknown as { id: string; productName: string; expectedQuantity: number; note?: string };
           return (
-            <li key={field.id} className="grid grid-cols-1 gap-2 rounded-lg border p-2.5 sm:grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)_auto] sm:items-end">
+            <li key={field.id} className="grid grid-cols-1 gap-2 rounded-lg border p-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)_auto] lg:items-end">
               <div className="space-y-1">
                 <Label htmlFor={`${name}.${index}.productName`} className="text-xs">Product</Label>
                 <Input

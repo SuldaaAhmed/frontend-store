@@ -25,6 +25,7 @@ export interface ReportParams {
   from?: string;
   to?: string;
   status?: string;
+  search?: string;
   categoryId?: string;
   productId?: string;
   deliveryStaffId?: string;
@@ -55,6 +56,12 @@ export const REPORT_META: Record<ReportType, ReportMeta> = {
     title: "Stock Out",
     description: "All goods issued within the selected period.",
     route: "/reports/stock-out",
+  },
+  transfers: {
+    type: "transfers",
+    title: "Transfers",
+    description: "Incoming and outgoing stock transfers.",
+    route: "/reports/transfers",
   },
   deliveries: {
     type: "deliveries",

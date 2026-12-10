@@ -19,11 +19,12 @@ export const notificationsService = {
   },
 
   async unreadCount(): Promise<number> {
-    const response = await apiClient.get<ApiResponse<UnreadCountResponse>>(
-      API_ENDPOINTS.NOTIFICATIONS.UNREAD_COUNT,
-    );
-    return unwrap(response).count;
-  },
+  const response = await apiClient.get<ApiResponse<UnreadCountResponse>>(
+    API_ENDPOINTS.NOTIFICATIONS.UNREAD_COUNT,
+  );
+
+  return unwrap(response).unreadCount;
+},
 
   async markRead(id: ID): Promise<AppNotification> {
     return unwrap(

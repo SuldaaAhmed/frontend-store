@@ -9,7 +9,7 @@ export const APP_DESCRIPTION =
 export const APP_VERSION = "0.1.0";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
-export const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || "USD";
+export const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || "KES";
 
 /* Storage ---------------------------------------------------------------- */
 export const AUTH_TOKEN_COOKIE = "stockflow_token";
@@ -238,6 +238,7 @@ export const REPORT_TYPES = [
   "inventory",
   "stock_in",
   "stock_out",
+  "transfers",
   "deliveries",
   "verification",
   "adjustments",
@@ -258,16 +259,16 @@ export const USER_STATUS_LABELS: Record<UserStatusValue, string> = {
 };
 
 export const STOCK_IN_TYPE_LABELS: Record<StockInType, string> = {
-  purchase: "Purchase",
+  purchase: "New Stock",
   customer_return: "Customer Return",
   transfer_in: "Transfer In",
   opening_balance: "Opening Balance",
 };
 
 export const STOCK_OUT_TYPE_LABELS: Record<StockOutType, string> = {
-  credit_sale: "Credit Sale",
-  cash_sale: "Cash Sale",
-  sample: "Sample",
+  credit_sale: "Customer Order",
+  cash_sale: "Cash Customer",
+  sample: "Gift",
   transfer_out: "Transfer Out",
   delivery: "Delivery",
 };
@@ -400,6 +401,7 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   inventory: "Inventory Report",
   stock_in: "Stock In Report",
   stock_out: "Stock Out Report",
+  transfers: "Transfer Report",
   deliveries: "Deliveries Report",
   verification: "Verification Report",
   adjustments: "Adjustments Report",
@@ -409,6 +411,7 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
 export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
   inventory: "Current stock levels, valuation and status per product.",
   stock_in: "All goods received within the selected period.",
+  transfers: "Incoming and outgoing stock transfers.",
   stock_out: "All goods issued within the selected period.",
   deliveries: "Delivery performance, status and staff workload.",
   verification: "Verification queue outcomes and reviewer activity.",

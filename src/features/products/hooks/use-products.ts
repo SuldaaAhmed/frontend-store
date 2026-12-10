@@ -34,8 +34,14 @@ export function useProductOptions(enabled = true) {
   return useApiQuery(
     productKeys.options(),
     async () => {
-      const result = await productsService.list({ limit: 200, sortBy: "name", sortOrder: "asc" });
-      return result.data;
+      const params = { limit: 100, sortBy: "name", sortOrder: "asc" } as const;
+      const first = await productsService.list(params);
+      const remaining = await Promise.all(
+        Array.from({ length: Math.max(0, first.meta.totalPages - 1) }, (_, index) =>
+          productsService.list({ ...params, page: index + 2 }),
+        ),
+      );
+      return [...first.data, ...remaining.flatMap((page) => page.data)];
     },
     { enabled, staleTime: QUERY_STALE_TIME_LONG },
   );

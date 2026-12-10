@@ -46,9 +46,9 @@ export function UserDetailsView({ userId }: UserDetailsViewProps) {
 
   const handleDelete = async () => {
     const ok = await confirm({
-      title: `Delete ${user.name}?`,
-      description: "Their account will be removed permanently. This cannot be undone.",
-      confirmText: "Delete user",
+      title: `Deactivate ${user.name}?`,
+      description: "The user will be signed out and can be reactivated later.",
+      confirmText: "Deactivate",
       variant: "destructive",
       onConfirm: () => deleteUser.mutateAsync(user.id).then(() => undefined),
     });

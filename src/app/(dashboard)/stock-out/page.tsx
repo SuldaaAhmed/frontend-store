@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-import { MOVEMENT_STATUS_LABELS, STOCK_OUT_TYPE_LABELS, optionsFromLabels, type MovementStatus, type StockOutType } from "@/lib/constants";
+import { STOCK_OUT_TYPE_LABELS, optionsFromLabels, type StockOutType } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useListParams } from "@/hooks/use-list-params";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -11,7 +11,7 @@ import { useDateRange } from "@/hooks/use-date-range";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { useDeleteStockOut, useStockOut } from "@/features/stock-out/hooks/use-stock-out";
 import { StockOutTable } from "@/features/stock-out/components/stock-out-table";
-import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
+import { stockOutStatusLabels, type StockOutStatus, type StockOutRecord } from "@/features/stock-out/types/stock-out.types";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,7 +37,7 @@ export default function StockOutPage() {
     limit,
     search: filters.search || undefined,
     type: filters.type !== "all" ? (filters.type as StockOutType) : undefined,
-    status: filters.status !== "all" ? (filters.status as MovementStatus) : undefined,
+    status: filters.status !== "all" ? (filters.status as StockOutStatus) : undefined,
     from: dateRange.from,
     to: dateRange.to,
   });
@@ -71,7 +71,7 @@ export default function StockOutPage() {
 
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
-          <FilterBar onReset={resetFilters} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
+          <FilterBar onReset={() => { resetFilters(); dateRange.clear(); }} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
             <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, product or customer…" />
             <Select value={filters.type} onValueChange={(value) => setFilter("type", value)}>
               <SelectTrigger size="sm" className="w-40" aria-label="Filter by type">
@@ -79,7 +79,7 @@ export default function StockOutPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All types</SelectItem>
-                {optionsFromLabels(STOCK_OUT_TYPE_LABELS).map((option) => (
+                {optionsFromLabels(STOCK_OUT_TYPE_LABELS).filter(({ value }) => value !== "delivery").map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
@@ -92,14 +92,14 @@ export default function StockOutPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                {optionsFromLabels(MOVEMENT_STATUS_LABELS).map((option) => (
+                {optionsFromLabels(stockOutStatusLabels).map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <DateRangeFilter value={dateRange.value} onChange={dateRange.onChange} />
+            <DateRangeFilter value={dateRange.value} onChange={(range) => { dateRange.onChange(range); setPage(1); }} />
           </FilterBar>
 
           {error ? (

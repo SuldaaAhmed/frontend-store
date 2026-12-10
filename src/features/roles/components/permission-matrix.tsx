@@ -32,7 +32,7 @@ function stateFor(groupPermissions: string[], selected: Set<string>): TriState {
  * `<module>:<action>` permission string.
  */
 export function PermissionMatrix({ value, onChange, disabled, disabledReason, error, className }: PermissionMatrixProps) {
-  const { data: groups, isLoading, error: loadError, refetch } = usePermissionGroups(!disabled);
+  const { data: groups, isLoading, error: loadError, refetch } = usePermissionGroups();
   const selected = React.useMemo(() => new Set(value), [value]);
 
   const toggle = (permission: string) => {
@@ -77,7 +77,7 @@ export function PermissionMatrix({ value, onChange, disabled, disabledReason, er
           </p>
         </div>
         {!disabled && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" onClick={selectAll} disabled={!groups} className="hover:text-foreground text-muted-foreground text-xs underline-offset-2 hover:underline disabled:opacity-50">
               Select all
             </button>
@@ -96,7 +96,7 @@ export function PermissionMatrix({ value, onChange, disabled, disabledReason, er
           ))}
         </div>
       ) : loadError ? (
-        <div className="text-destructive flex items-center justify-between rounded-lg border border-dashed px-3 py-4 text-sm">
+        <div className="text-destructive flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-4 text-sm">
           <span>Could not load the permission catalogue.</span>
           <button type="button" onClick={() => void refetch()} className="underline underline-offset-2">
             Retry
@@ -108,7 +108,7 @@ export function PermissionMatrix({ value, onChange, disabled, disabledReason, er
             const names = group.permissions.map((p) => p.name);
             const state = stateFor(names, selected);
             return (
-              <div key={group.module} className={cn("grid grid-cols-[minmax(0,220px)_1fr] gap-3 px-3 py-3 sm:grid-cols-[minmax(0,260px)_1fr]", index > 0 && "border-t")}>
+              <div key={group.module} className={cn("grid min-w-0 grid-cols-1 gap-3 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", index > 0 && "border-t")}>
                 <label className={cn("flex items-start gap-3", disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer")}>
                   <span className="relative mt-0.5 inline-flex">
                     <Checkbox

@@ -33,7 +33,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: (credentials: LoginRequest) => login(credentials),
     onSuccess: (user) => {
-      toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
+      toast.success(`Welcome back, ${(user.name?.trim().split(" ")[0] || "there")}!`);
       router.replace(getRedirectTarget());
       router.refresh();
     },

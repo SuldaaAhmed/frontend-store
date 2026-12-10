@@ -8,6 +8,7 @@ import { printDocument } from "@/lib/pdf-utils";
 import { Button } from "@/components/ui/button";
 
 export interface PrintButtonProps {
+  disabled?: boolean;
   label?: string;
   className?: string;
   variant?: React.ComponentProps<typeof Button>["variant"];
@@ -16,6 +17,7 @@ export interface PrintButtonProps {
 
 /** Opens the browser print dialog. Hidden on paper via `print:hidden`. */
 export function PrintButton({
+  disabled,
   label = "Print",
   className,
   variant = "outline",
@@ -26,6 +28,7 @@ export function PrintButton({
       type="button"
       variant={variant}
       size={size}
+      disabled={disabled}
       onClick={printDocument}
       className={cn("print:hidden", className)}
     >

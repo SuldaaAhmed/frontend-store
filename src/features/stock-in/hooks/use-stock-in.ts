@@ -6,6 +6,7 @@ import type { ID } from "@/types/common.types";
 import type {
   CreateStockInInput,
   StockInListParams,
+  StockInRecord,
   UpdateStockInInput,
 } from "@/features/stock-in/types/stock-in.types";
 
@@ -29,25 +30,17 @@ export function useStockInRecord(id?: ID | null) {
 }
 
 export function useCreateStockIn() {
-  return useApiMutation<CreateStockInInput, unknown>({
+  return useApiMutation<CreateStockInInput, StockInRecord>({
     mutationFn: (input) => stockInService.create(input),
     invalidate: [stockInKeys.lists(), ...INVENTORY_RELATED_KEYS],
-    successMessage: (_data, vars) => `Stock received (${vars.type.replace("_", " ")})`,
+    successMessage: "Stock received",
   });
 }
 
 export function useUpdateStockIn() {
-  return useApiMutation<{ id: ID; input: UpdateStockInInput }, unknown>({
+  return useApiMutation<{ id: ID; input: UpdateStockInInput }, StockInRecord>({
     mutationFn: ({ id, input }) => stockInService.update(id, input),
     invalidate: [stockInKeys.lists(), stockInKeys.details(), ...INVENTORY_RELATED_KEYS],
     successMessage: "Stock-in record updated",
-  });
-}
-
-export function useDeleteStockIn() {
-  return useApiMutation<ID, void>({
-    mutationFn: (id) => stockInService.remove(id).then(() => undefined),
-    invalidate: [stockInKeys.lists(), stockInKeys.details(), ...INVENTORY_RELATED_KEYS],
-    successMessage: "Stock-in record deleted",
   });
 }

@@ -5,16 +5,19 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
 
-import { USER_STATUS_LABELS, optionsFromLabels } from "@/lib/constants";
+import { useAuth } from "@/providers/auth-provider";
+import { useConfirm } from "@/hooks/use-confirm";
+import { PERMISSIONS } from "@/lib/permissions";
+import { PermissionDenied } from "@/components/shared/permission-guard";
+import { ErrorState } from "@/components/shared/error-state";
 import type { User } from "@/features/users/types/user.types";
 import {
   createUserSchema,
   updateUserSchema,
   userDefaultValues,
   type CreateUserFormSchema,
-  type UpdateUserFormSchema,
 } from "@/features/users/schemas/user.schema";
-import { useCreateUser, useUpdateUser } from "@/features/users/hooks/use-users";
+import { useCreateUser, useResetUserPassword, useUpdateUser } from "@/features/users/hooks/use-users";
 import { useRoleOptions } from "@/features/roles/hooks/use-roles";
 import {
   FormActions,
@@ -39,9 +42,10 @@ function toFormValues(user: User | null | undefined): UserFormShape {
   if (!user) return userDefaultValues;
   return {
     name: user.name,
-    email: user.email,
+    username: user.username ?? "",
+    email: user.email ?? "",
     phone: user.phone ?? "",
-    roleId: user.roleId,
+    roleId: user.roleId ?? "",
     status: user.status,
     password: "",
   };
@@ -51,7 +55,13 @@ export function UserForm({ user, onSuccess, onCancel, className, submitLabel }: 
   const isEdit = Boolean(user?.id);
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
-  const { data: roles, isLoading: rolesLoading } = useRoleOptions();
+  const resetPassword = useResetUserPassword();
+  const { user: actor, hasPermission } = useAuth();
+  const allowed = actor?.role?.name === "Super Admin" &&
+    hasPermission(isEdit ? PERMISSIONS.USER_UPDATE : PERMISSIONS.USER_CREATE) &&
+    (!user || (actor.id !== user.id && user.role?.name !== "Super Admin"));
+  const { data: roles, isLoading: rolesLoading, error: rolesError, refetch } = useRoleOptions(allowed);
+  const { confirm, dialog } = useConfirm();
 
   const schema = isEdit ? updateUserSchema : createUserSchema;
   const form = useForm<UserFormShape>({
@@ -65,22 +75,46 @@ export function UserForm({ user, onSuccess, onCancel, className, submitLabel }: 
   }, [user, form]);
 
   const onSubmit = async (values: UserFormShape) => {
-    const payload = {
-      ...values,
-      phone: values.phone?.trim() || undefined,
-      // Only send a password on create, or when the admin typed a new one.
-      password: values.password?.trim() ? values.password : undefined,
-    };
-    const result = isEdit && user
-      ? await updateUser.mutateAsync({ id: user.id, input: payload as UpdateUserFormSchema })
-      : await createUser.mutateAsync(payload as CreateUserFormSchema);
-    onSuccess?.(result);
+    if (!allowed || rolesLoading || rolesError) return;
+    const { name, username, email, roleId, password } = values;
+    const profile = { name, username, email, roleId };
+    try {
+      if (!user) {
+        onSuccess?.(await createUser.mutateAsync({ ...profile, password, status: "active" }));
+        return;
+      }
+
+      const save = async () => {
+        const result = await updateUser.mutateAsync({ id: user.id, input: profile });
+        if (password) await resetPassword.mutateAsync({ id: user.id, newPassword: password });
+        onSuccess?.(result);
+      };
+
+      if (password || roleId !== user.roleId) {
+        await confirm({
+          title: "Confirm account changes",
+          description: "Existing sessions for this user will end.",
+          confirmText: "Save changes",
+          onConfirm: save,
+        });
+      } else {
+        await save();
+      }
+    } catch {
+      // The mutation hooks display the server error.
+    }
   };
 
-  const submitting = createUser.isPending || updateUser.isPending;
-  const roleOptions = (roles ?? []).map((role) => ({ value: role.id, label: role.name }));
+  const submitting = form.formState.isSubmitting || createUser.isPending || updateUser.isPending || resetPassword.isPending;
+  const roleOptions = (roles ?? [])
+    .filter((role) => role.name !== "Super Admin" && (role.status ?? "ACTIVE") === "ACTIVE" &&
+      (isEdit || (role.isSystem && ["Admin", "Manager", "Storekeeper"].includes(role.name))))
+    .map((role) => ({ value: role.id, label: role.name }));
   const selectedRoleId = useWatch({ control: form.control, name: "roleId" });
   const selectedRole = roles?.find((role) => role.id === selectedRoleId);
+
+  if (!allowed) return <PermissionDenied />;
+  if (rolesError) return <ErrorState error={rolesError} onRetry={() => void refetch()} />;
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className={className}>
@@ -88,9 +122,8 @@ export function UserForm({ user, onSuccess, onCancel, className, submitLabel }: 
         <FormSection title="Account" description="The basics of who this person is." icon={UserRound}>
           <FormRow cols={2}>
             <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Hodan Yusuf" required autoFocus />
-            <TextField control={form.control} name="email" label="Email address" placeholder="name@stockflow.io" type="email" required description={isEdit ? "Used to sign in" : "They will use this to sign in"} />
-            <TextField control={form.control} name="phone" label="Phone" placeholder="+252 63 123 4567" />
-            <SelectField control={form.control} name="status" label="Status" options={optionsFromLabels(USER_STATUS_LABELS)} required />
+            <TextField control={form.control} name="username" label="Username" required />
+            <TextField control={form.control} name="email" label="Email address" placeholder="name@stockflow.io" type="email" description={isEdit ? "Used to sign in" : "They will use this to sign in"} />
           </FormRow>
         </FormSection>
 
@@ -133,6 +166,7 @@ export function UserForm({ user, onSuccess, onCancel, className, submitLabel }: 
         submitLabel={submitLabel ?? (isEdit ? "Save changes" : "Create user")}
         isSubmitting={submitting}
       />
+      {dialog}
     </form>
   );
 }

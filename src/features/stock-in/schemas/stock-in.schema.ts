@@ -1,50 +1,68 @@
 import { z } from "zod";
+import { STOCK_IN_TYPES } from "@/lib/constants";
 
-import { MOVEMENT_STATUSES, STOCK_IN_TYPES } from "@/lib/constants";
+const quantity = z.number();
+const positiveQuantity = (value?: number) => value != null && Number.isInteger(value) && value >= 1 && value <= 2147483647;
+const note = z.string().trim().max(500).optional();
 
-export const stockInSchema = z
-  .object({
-    type: z.enum(STOCK_IN_TYPES),
-    productId: z.string().min(1, "Select a product"),
-    quantity: z
-      .number({ error: "Enter the quantity received" })
-      .int("Quantity must be a whole number")
-      .min(1, "Quantity must be at least 1"),
-    supplierName: z.string().trim().max(120, "Supplier name must be at most 120 characters").optional(),
-    customerId: z.string().optional(),
-    sourceLocation: z.string().trim().max(120, "Source location must be at most 120 characters").optional(),
-    destinationLocation: z
-      .string()
-      .trim()
-      .max(120, "Destination location must be at most 120 characters")
-      .optional(),
-    invoiceNumber: z.string().trim().max(60, "Invoice number must be at most 60 characters").optional(),
-    note: z.string().trim().max(500, "Note must be at most 500 characters").optional(),
-    status: z.enum(MOVEMENT_STATUSES),
-  })
-  .superRefine((values, ctx) => {
-    if (values.type === "purchase" && !values.supplierName?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["supplierName"], message: "Enter the supplier name" });
-    }
-    if (values.type === "customer_return" && !values.customerId) {
-      ctx.addIssue({ code: "custom", path: ["customerId"], message: "Select the customer returning the goods" });
-    }
-    if (values.type === "transfer_in" && !values.sourceLocation?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["sourceLocation"], message: "Enter the source location" });
-    }
-  });
+export const stockInEditSchema = z.object({
+  note,
+  contactPerson: z.string().trim().max(120).optional(),
+  phone: z.string().trim().max(50).optional(),
+  transferReference: z.string().trim().max(100).optional(),
+});
+
+export const stockInSchema = stockInEditSchema.extend({
+  type: z.enum(STOCK_IN_TYPES),
+  productId: z.string(),
+  quantity: quantity.optional(),
+  supplierName: z.string().trim().max(120),
+  invoiceNumber: z.string().trim().max(60),
+  customerId: z.string(),
+  returnReason: z.string().trim().max(500),
+  sourceStoreName: z.string().trim().max(150),
+  date: z.date().optional(),
+  items: z.array(z.object({
+    productId: z.string(),
+    receivedQuantity: quantity.optional(),
+    expectedQuantity: quantity.optional(),
+    note,
+  })).max(100),
+}).superRefine((values, ctx) => {
+  const required = (key: keyof typeof values, message: string) => {
+    if (!values[key]) ctx.addIssue({ code: "custom", path: [key], message });
+  };
+
+  if (values.type === "transfer_in") {
+    required("sourceStoreName", "Enter the source store");
+    const products = new Set<string>();
+    values.items.forEach((item, index) => {
+      if (!item.productId || products.has(item.productId)) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "productId"], message: item.productId ? "Select a different product" : "Select a product" });
+      }
+      products.add(item.productId);
+      if (item.expectedQuantity != null && !positiveQuantity(item.expectedQuantity)) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "expectedQuantity"], message: "Enter a positive whole number" });
+      }
+      if (!positiveQuantity(item.receivedQuantity)) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "receivedQuantity"], message: "Enter a positive whole number" });
+      } else if (item.expectedQuantity != null && item.receivedQuantity! > item.expectedQuantity) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "receivedQuantity"], message: item.receivedQuantity ? "Received quantity cannot exceed expected quantity" : "Enter the received quantity" });
+      }
+    });
+    return;
+  }
+
+  required("productId", "Select a product");
+  if (!positiveQuantity(values.quantity)) {
+    ctx.addIssue({ code: "custom", path: ["quantity"], message: "Enter a positive whole number" });
+  }
+  if (values.type === "purchase") required("supplierName", "Enter the supplier name");
+  if (values.type === "customer_return") {
+    required("customerId", "Select the customer");
+    required("returnReason", "Enter the return reason");
+  }
+});
 
 export type StockInFormSchema = z.infer<typeof stockInSchema>;
-
-export const stockInDefaultValues: StockInFormSchema = {
-  type: "purchase",
-  productId: "",
-  quantity: 1,
-  supplierName: "",
-  customerId: undefined,
-  sourceLocation: "",
-  destinationLocation: "",
-  invoiceNumber: "",
-  note: "",
-  status: "completed",
-};
+export type StockInEditSchema = z.infer<typeof stockInEditSchema>;

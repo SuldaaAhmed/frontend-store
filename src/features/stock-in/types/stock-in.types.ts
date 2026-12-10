@@ -1,49 +1,69 @@
-import type { BaseEntity, NamedRef } from "@/types/common.types";
+import type { BaseEntity } from "@/types/common.types";
 import type { ListParams } from "@/types/pagination.types";
-import type { MovementStatus, ProductUnit, StockInType } from "@/lib/constants";
+import type { StockInType } from "@/lib/constants";
+
+export const stockInApiTypes = {
+  purchase: "NEW_STOCK",
+  opening_balance: "OPENING_BALANCE",
+  customer_return: "CUSTOMER_RETURN",
+  transfer_in: "TRANSFER_IN",
+} as const satisfies Record<StockInType, string>;
 
 export interface StockInRecord extends BaseEntity {
-  reference: string;
-  type: StockInType;
-  productId: string;
-  product?: NamedRef;
-  sku?: string | null;
-  unit?: ProductUnit;
-  quantity: number;
-  /** Out of scope (price-derived) — may be returned by the API, never rendered or submitted. */
-  unitCost?: number;
-  totalCost?: number;
+  referenceNumber: string;
+  type: (typeof stockInApiTypes)[StockInType];
+  status: "RECEIVED";
+  date: string;
+  items: {
+    id: string;
+    productId: string;
+    product: { name: string; unit: string };
+    receivedQuantity: number;
+    expectedQuantity?: number | null;
+    note?: string | null;
+  }[];
+  customer?: { fullName: string } | null;
+  receivedBy?: { name: string } | null;
   supplierName?: string | null;
-  customerId?: string | null;
-  customer?: NamedRef | null;
-  sourceLocation?: string | null;
-  destinationLocation?: string | null;
+  sourceStoreName?: string | null;
   invoiceNumber?: string | null;
+  contactPerson?: string | null;
+  phone?: string | null;
+  transferReference?: string | null;
   note?: string | null;
-  status: MovementStatus;
-  receivedBy?: string | null;
-  receivedAt: string;
 }
 
 export interface StockInListParams extends ListParams {
   type?: StockInType;
-  status?: MovementStatus;
-  productId?: string;
 }
 
-export interface CreateStockInInput {
-  type: StockInType;
+interface ReceiptFields {
+  date?: string;
+  note?: string;
+}
+
+interface SingleProduct {
   productId: string;
   quantity: number;
-  supplierName?: string;
-  customerId?: string;
-  sourceLocation?: string;
-  destinationLocation?: string;
-  invoiceNumber?: string;
-  note?: string;
-  status?: MovementStatus;
-  receivedAt?: string;
 }
 
-export type UpdateStockInInput = Partial<CreateStockInInput>;
-export type StockInFormValues = CreateStockInInput;
+export type CreateStockInInput = ReceiptFields & (
+  | (SingleProduct & { type: "purchase"; supplierName: string; invoiceNumber?: string })
+  | (SingleProduct & { type: "customer_return"; customerId: string; returnReason: string })
+  | (SingleProduct & { type: "opening_balance" })
+  | {
+      type: "transfer_in";
+      sourceStoreName: string;
+      contactPerson?: string;
+      phone?: string;
+      transferReference?: string;
+      items: { productId: string; receivedQuantity: number; expectedQuantity?: number; note?: string }[];
+    }
+);
+
+export interface UpdateStockInInput {
+  note?: string | null;
+  contactPerson?: string | null;
+  phone?: string | null;
+  transferReference?: string | null;
+}

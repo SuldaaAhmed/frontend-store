@@ -33,8 +33,7 @@ export function NewStockInView({ defaultProductId, defaultType }: NewStockInView
             type={defaultType}
             defaultProductId={defaultProductId}
             onSuccess={(saved) => {
-              const id = (saved as { id?: string } | null)?.id;
-              router.push(id ? `/stock-in/${id}` : "/stock-in");
+              router.push(`/stock-in/${saved.id}`);
               router.refresh();
             }}
             onCancel={() => router.push("/stock-in")}

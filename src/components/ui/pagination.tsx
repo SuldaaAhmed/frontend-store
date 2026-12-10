@@ -61,11 +61,11 @@ export function Pagination({
     <div
       data-slot="pagination"
       className={cn(
-        "flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between",
+        "flex min-w-0 flex-wrap-reverse items-center justify-center gap-2 sm:justify-between",
         className,
       )}
     >
-      <div className="text-muted-foreground flex items-center gap-3 text-sm">
+      <div className="text-muted-foreground flex min-w-0 flex-wrap items-center justify-center gap-2 text-sm">
         <span className="tabular-nums">
           Showing{" "}
           <span className="text-foreground font-medium">
@@ -96,7 +96,7 @@ export function Pagination({
         )}
       </div>
 
-      <nav aria-label="Pagination" className="flex items-center gap-1">
+      <nav aria-label="Pagination" className="flex max-w-full flex-wrap items-center justify-center gap-1">
         <Button
           type="button"
           variant="ghost"

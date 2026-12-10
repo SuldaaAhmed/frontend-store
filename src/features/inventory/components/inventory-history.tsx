@@ -98,7 +98,7 @@ export function InventoryHistory({ productId, limit = 15, compact = false, class
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All movement types</SelectItem>
-              {INVENTORY_MOVEMENT_TYPES.map((movement) => (
+              {INVENTORY_MOVEMENT_TYPES.filter((movement) => ["stock_in", "stock_out", "adjustment", "damage"].includes(movement)).map((movement) => (
                 <SelectItem key={movement} value={movement}>
                   {INVENTORY_MOVEMENT_TYPE_LABELS[movement]}
                 </SelectItem>

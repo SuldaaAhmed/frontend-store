@@ -51,7 +51,7 @@ function Value({ item }: { item: DetailItem }) {
   const { value, mono, copyable } = item;
   const isEmpty = value === null || value === undefined || value === "" || value === false;
   return (
-    <dd className={cn("text-sm font-medium break-words", mono && "font-mono text-[13px]", item.className)}>
+    <dd className={cn("min-w-0 text-sm font-medium wrap-anywhere", mono && "font-mono text-[13px]", item.className)}>
       {isEmpty && value !== false ? (
         <span className="text-muted-foreground font-normal">—</span>
       ) : (
@@ -81,7 +81,7 @@ export function DetailList({ items, columns = 2, className, bordered = false }: 
     return (
       <dl className={cn("divide-y", className)}>
         {items.map((item, index) => (
-          <div key={index} className="flex items-start justify-between gap-6 py-3 first:pt-0 last:pb-0">
+          <div key={index} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
             <dt className="text-muted-foreground shrink-0 text-sm">{item.label}</dt>
             <Value item={item} />
           </div>
@@ -121,7 +121,7 @@ export function DetailSection({
   return (
     <section className={cn("rounded-xl border bg-card p-5 shadow-xs", className)}>
       {(title || actions) && (
-        <header className="mb-4 flex items-start justify-between gap-4">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             {title && <h3 className="text-sm font-semibold">{title}</h3>}
             {description && <p className="text-muted-foreground text-xs">{description}</p>}

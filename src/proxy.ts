@@ -1,15 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { AUTH_TOKEN_COOKIE } from "@/lib/constants";
 import { DASHBOARD_HOME, LOGIN_PATH } from "@/lib/navigation";
 
-/**
- * Route protection (Next.js 16 "proxy", formerly `middleware.ts`).
- *
- * The access token is mirrored into a JS-readable cookie on login so this
- * server-side check can run without a network call. API routes are left
- * untouched — they enforce authentication themselves.
- */
 const PUBLIC_ROUTES = [LOGIN_PATH];
 
 function isPublic(pathname: string): boolean {
@@ -31,21 +23,17 @@ export async function proxy(request: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
-  const hasToken = Boolean(request.cookies.get(AUTH_TOKEN_COOKIE)?.value);
+  const hasSession = Boolean(request.cookies.get("store_session")?.value);
 
   if (pathname === "/") {
-    const target = new URL(hasToken ? DASHBOARD_HOME : LOGIN_PATH, request.url);
+    const target = new URL(hasSession ? DASHBOARD_HOME : LOGIN_PATH, request.url);
     return NextResponse.redirect(target);
   }
 
-  if (!hasToken && !isPublic(pathname)) {
+  if (!hasSession && !isPublic(pathname)) {
     const login = new URL(LOGIN_PATH, request.url);
     login.searchParams.set("redirect", `${pathname}${search}`);
     return NextResponse.redirect(login);
-  }
-
-  if (hasToken && isPublic(pathname)) {
-    return NextResponse.redirect(new URL(DASHBOARD_HOME, request.url));
   }
 
   return NextResponse.next();

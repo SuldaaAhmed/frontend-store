@@ -8,12 +8,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const backend = process.env.BACKEND_ORIGIN;
     if (!backend) return [];
-    return [
+    return { beforeFiles: [
       {
         source: "/api/v1/:path*",
         destination: `${backend.replace(/\/$/, "")}/api/v1/:path*`,
       },
-    ];
+    ] };
   },
 };
 

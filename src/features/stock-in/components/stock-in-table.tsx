@@ -1,116 +1,78 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Pencil, Trash2 } from "lucide-react";
-
+import { Eye, Pencil } from "lucide-react";
 import { formatDate } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
-import { MOVEMENT_STATUS_LABELS, STOCK_IN_TYPE_LABELS, type MovementStatus, type StockInType } from "@/lib/constants";
+import { STOCK_IN_TYPE_LABELS } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { StockInRecord } from "@/features/stock-in/types/stock-in.types";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
-import { InlineActions, type RowAction } from "@/components/shared/row-actions";
+import { InlineActions } from "@/components/shared/row-actions";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 
-export interface StockInTableProps {
-  data: StockInRecord[];
-  isLoading?: boolean;
-  onEdit?: (record: StockInRecord) => void;
-  onDelete?: (record: StockInRecord) => void;
+const typePresentation = {
+  NEW_STOCK: { label: "New Stock", variant: "success" },
+  OPENING_BALANCE: { label: STOCK_IN_TYPE_LABELS.opening_balance, variant: "outline" },
+  CUSTOMER_RETURN: { label: STOCK_IN_TYPE_LABELS.customer_return, variant: "info" },
+  TRANSFER_IN: { label: STOCK_IN_TYPE_LABELS.transfer_in, variant: "secondary" },
+} as const;
+
+export function StockInTypeBadge({ type }: { type: StockInRecord["type"] }) {
+  const { label, variant } = typePresentation[type];
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
-export function StockInTypeBadge({ type }: { type: StockInType }) {
-  const variant = type === "customer_return" ? "info" : type === "transfer_in" ? "secondary" : type === "opening_balance" ? "outline" : "success";
-  return <Badge variant={variant}>{STOCK_IN_TYPE_LABELS[type] ?? type}</Badge>;
-}
+const columns: ColumnDef<StockInRecord>[] = [
+  { key: "referenceNumber", header: "Reference", sortable: true },
+  { key: "type", header: "Type", cell: (row) => <StockInTypeBadge type={row.type} /> },
+  {
+    key: "items",
+    header: "Products",
+    cell: (row) => row.items.map((item) => (
+      <div key={item.id}>
+        {item.product.name} <span className="text-muted-foreground">· {formatQuantity(item.receivedQuantity, item.product.unit)}</span>
+      </div>
+    )),
+  },
+  { key: "status", header: "Status", cell: () => <StatusBadge status="completed" label="Completed" /> },
+  {
+    key: "party",
+    header: "Supplier / customer / source",
+    hideBelow: "lg",
+    cell: (row) => row.supplierName ?? row.customer?.fullName ?? row.sourceStoreName ?? "—",
+  },
+  {
+    key: "date",
+    header: "Received",
+    hideBelow: "lg",
+    sortable: true,
+    cell: (row) => (
+      <div className="text-muted-foreground">
+        {formatDate(row.date)}
+        {row.receivedBy && <div className="text-xs">by {row.receivedBy.name}</div>}
+      </div>
+    ),
+  },
+  {
+    key: "actions",
+    header: <span className="sr-only">Actions</span>,
+    align: "right",
+    cell: (row) => (
+      <InlineActions actions={[
+        { label: "View", icon: Eye, href: `/stock-in/${row.id}` },
+        { label: "Edit", icon: Pencil, href: `/stock-in/${row.id}/edit`, permission: PERMISSIONS.STOCK_IN_UPDATE },
+      ]} />
+    ),
+  },
+];
 
-export function StockInTable({ data, isLoading, onEdit, onDelete }: StockInTableProps) {
+export function StockInTable({ data, isLoading }: { data: StockInRecord[]; isLoading?: boolean }) {
   const router = useRouter();
-
-  const columns: ColumnDef<StockInRecord>[] = [
-    {
-      key: "reference",
-      header: "Reference",
-      sortable: true,
-      cell: (row) => (
-        <button type="button" onClick={() => router.push(`/stock-in/${row.id}`)} className="hover:text-primary font-mono text-xs font-medium">
-          {row.reference}
-        </button>
-      ),
-    },
-    { key: "type", header: "Type", cell: (row) => <StockInTypeBadge type={row.type} /> },
-    {
-      key: "product.name",
-      header: "Product",
-      sortable: true,
-      cell: (row) => (
-        <span className="block min-w-0">
-          <span className="block truncate font-medium">{row.product?.name ?? "—"}</span>
-        </span>
-      ),
-    },
-    {
-      key: "quantity",
-      header: "Quantity",
-      align: "right",
-      sortable: true,
-      cell: (row) => <span className="tabular-nums font-medium text-success">+{formatQuantity(row.quantity, row.unit)}</span>,
-    },
-    {
-      key: "party",
-      header: "Supplier / customer",
-      hideBelow: "lg",
-      sortable: false,
-      cell: (row) => (
-        <span className="text-muted-foreground block max-w-[200px] truncate">
-          {row.supplierName ?? row.customer?.name ?? row.sourceLocation ?? "—"}
-        </span>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      cell: (row) => <StatusBadge status={row.status} label={MOVEMENT_STATUS_LABELS[row.status as MovementStatus] ?? row.status} />,
-    },
-    {
-      key: "receivedAt",
-      header: "Received",
-      hideBelow: "lg",
-      sortable: true,
-      cell: (row) => (
-        <span className="text-muted-foreground block">
-          {formatDate(row.receivedAt)}
-          {row.receivedBy && <span className="block text-[11px]">by {row.receivedBy}</span>}
-        </span>
-      ),
-    },
-    {
-      key: "actions",
-      header: <span className="sr-only">Actions</span>,
-      align: "right",
-      cell: (row) => (
-        <InlineActions
-          actions={[
-            { label: "View", icon: Eye, href: `/stock-in/${row.id}` },
-            { label: "Edit", icon: Pencil, permission: PERMISSIONS.STOCK_IN_UPDATE, onClick: () => onEdit?.(row) },
-            { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.STOCK_IN_DELETE, onClick: () => onDelete?.(row) },
-          ] as RowAction[]}
-        />
-      ),
-    },
-  ];
-
   return (
-    <DataTable
-      columns={columns}
-      data={data}
-      rowKey={(row) => row.id}
-      isLoading={isLoading}
-      emptyTitle="No stock-in records"
-      emptyDescription="Goods you receive will be listed here."
-      onRowClick={(row) => router.push(`/stock-in/${row.id}`)}
-    />
+    <DataTable columns={columns} data={data} rowKey={(row) => row.id} isLoading={isLoading}
+      emptyTitle="No stock-in records" emptyDescription="Goods you receive will be listed here."
+      onRowClick={(row) => router.push(`/stock-in/${row.id}`)} />
   );
 }

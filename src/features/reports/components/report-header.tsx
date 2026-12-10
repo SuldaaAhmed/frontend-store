@@ -26,17 +26,17 @@ export function ReportHeader({ report, onRefresh, isFetching, className }: Repor
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <CalendarDays className="size-3.5" />
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <CalendarDays className="size-3.5 shrink-0" />
             {periodLabel(report.period)}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <FileText className="size-3.5" />
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <FileText className="size-3.5 shrink-0" />
             Generated {formatDateTime(report.generatedAt)}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Hash className="size-3.5" />
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <Hash className="size-3.5 shrink-0" />
             {report.totalRows} row{report.totalRows === 1 ? "" : "s"}
           </span>
         </div>
@@ -49,11 +49,11 @@ export function ReportHeader({ report, onRefresh, isFetching, className }: Repor
       </div>
 
       {report.summary.length > 0 && (
-        <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="mt-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
           {report.summary.map((item) => (
             <div key={item.label} className="bg-muted/40 rounded-lg border px-3 py-2">
-              <dt className="text-muted-foreground truncate text-[11px] uppercase tracking-wide">{item.label}</dt>
-              <dd className="truncate text-base font-semibold tabular-nums">{item.value}</dd>
+              <dt className="text-muted-foreground wrap-anywhere text-[11px] uppercase tracking-wide">{item.label}</dt>
+              <dd className="wrap-anywhere text-base font-semibold tabular-nums">{item.value}</dd>
             </div>
           ))}
         </dl>

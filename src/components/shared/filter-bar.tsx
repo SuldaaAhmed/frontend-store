@@ -20,10 +20,10 @@ export function FilterBar({ children, onReset, activeCount = 0, right, className
   return (
     <div
       data-slot="filter-bar"
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}
     >
-      <div className="flex flex-1 flex-wrap items-center gap-2">{children}</div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-2">{children}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {activeCount > 0 && onReset && (
           <Button type="button" variant="ghost" size="sm" onClick={onReset} className="text-muted-foreground">
             <RotateCcw className="size-3.5" />

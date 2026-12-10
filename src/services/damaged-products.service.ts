@@ -39,30 +39,21 @@ export const damagedProductsService = {
   },
 
   async approve(id: ID, input?: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.post<ApiResponse<DamagedProduct>>(
-        API_ENDPOINTS.DAMAGED_PRODUCTS.APPROVE(id),
-        input ?? {},
-      ),
-    );
+    void id;
+    void input;
+    throw new Error("Damaged product approval is not implemented by the backend.");
   },
 
   async reject(id: ID, input?: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.post<ApiResponse<DamagedProduct>>(
-        API_ENDPOINTS.DAMAGED_PRODUCTS.REJECT(id),
-        input ?? {},
-      ),
-    );
+    void id;
+    void input;
+    throw new Error("Damaged product rejection is not implemented by the backend.");
   },
 
   async dispose(id: ID, input: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.post<ApiResponse<DamagedProduct>>(
-        API_ENDPOINTS.DAMAGED_PRODUCTS.DISPOSE(id),
-        input,
-      ),
-    );
+    void id;
+    void input;
+    throw new Error("Damaged product disposal is not implemented by the backend.");
   },
 
   async remove(id: ID): Promise<void> {

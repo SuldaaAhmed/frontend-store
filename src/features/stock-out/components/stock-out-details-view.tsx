@@ -5,7 +5,7 @@ import { ArrowUpFromLine, MapPin, Pencil, StickyNote, Trash2, Truck } from "luci
 
 import { formatDate, formatDateTime } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
-import { MOVEMENT_STATUS_LABELS, STOCK_OUT_TYPE_LABELS, type MovementStatus } from "@/lib/constants";
+import { STOCK_OUT_TYPE_LABELS } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import { StockOutTypeBadge } from "@/features/stock-out/components/stock-out-table";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -13,6 +13,7 @@ import { useDeleteStockOut, useStockOutRecord } from "@/features/stock-out/hooks
 import { PageHeader } from "@/components/layout/page-header";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ErrorState } from "@/components/shared/error-state";
+import { stockOutStatusLabels, type StockOutStatus } from "@/features/stock-out/types/stock-out.types";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DetailList, DetailSection } from "@/components/shared/detail-list";
 import { PermissionGuard } from "@/components/shared/permission-guard";
@@ -54,7 +55,7 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
 
   const items = [
     { label: "Type", value: <StockOutTypeBadge type={record.type} /> },
-    { label: "Status", value: <StatusBadge status={record.status} label={MOVEMENT_STATUS_LABELS[record.status as MovementStatus] ?? record.status} /> },
+    { label: "Status", value: <StatusBadge status={record.status} label={stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} /> },
     { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "—"}</button> },
     { label: "Quantity", value: <span className="font-semibold text-destructive tabular-nums">−{formatQuantity(record.quantity, record.unit)}</span> },
     { label: "Issued at", value: formatDateTime(record.issuedAt) },
@@ -74,7 +75,7 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
         description={`${STOCK_OUT_TYPE_LABELS[record.type] ?? record.type} · issued ${formatDateTime(record.issuedAt)}`}
         backHref="/stock-out"
         backLabel="Back to stock out"
-        badge={<StatusBadge status={record.status} label={MOVEMENT_STATUS_LABELS[record.status as MovementStatus] ?? record.status} />}
+        badge={<StatusBadge status={record.status} label={stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} />}
         actions={
           <div className="flex gap-2">
             <PermissionGuard permission={PERMISSIONS.STOCK_OUT_UPDATE}>

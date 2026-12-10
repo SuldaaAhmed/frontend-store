@@ -13,6 +13,7 @@ import {
   type CustomerFormSchema,
 } from "@/features/customers/schemas/customer.schema";
 import { useCreateCustomer, useUpdateCustomer } from "@/features/customers/hooks/use-customers";
+import { getErrorMessage, getFieldErrors } from "@/types/api.types";
 import {
   FormActions,
   FormRow,
@@ -77,13 +78,27 @@ export function CustomerForm({ customer, onSuccess, onCancel, className, submitL
       city: clean(values.city),
       notes: clean(values.notes),
     };
-    const result = isEdit && customer
-      ? await updateCustomer.mutateAsync({ id: customer.id, input: payload })
-      : await createCustomer.mutateAsync(payload);
+    let result: unknown;
+    try {
+      result = isEdit && customer
+        ? await updateCustomer.mutateAsync({ id: customer.id, input: payload })
+        : await createCustomer.mutateAsync(payload);
+    } catch (error) {
+      if (!isEdit) {
+        const { phone, email } = getFieldErrors(error);
+        if (phone) form.setError("phone", { type: "server", message: phone });
+        if (email) form.setError("email", { type: "server", message: email });
+        if (!phone && !email) {
+          form.setError("root.server", { message: getErrorMessage(error, "Failed to create customer.") });
+        }
+      }
+      return;
+    }
     onSuccess?.(result);
   };
 
-  const submitting = createCustomer.isPending || updateCustomer.isPending;
+  const submitting = form.formState.isSubmitting || createCustomer.isPending || updateCustomer.isPending;
+  const submitError = form.formState.errors.root?.server?.message;
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className={className}>
@@ -124,6 +139,7 @@ export function CustomerForm({ customer, onSuccess, onCancel, className, submitL
         </FormSection>
       </div>
 
+      {submitError && <p role="alert" className="mt-6 text-sm text-destructive">{submitError}</p>}
       <FormActions
         className="mt-8"
         onCancel={onCancel}

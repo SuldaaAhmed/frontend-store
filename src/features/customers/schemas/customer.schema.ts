@@ -5,6 +5,8 @@ import { ENTITY_STATUSES } from "@/lib/constants";
 const optionalEmail = z
   .string()
   .trim()
+  .toLowerCase()
+  .max(254, "Email must be at most 254 characters")
   .refine((value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "Enter a valid email address")
   .optional();
 
@@ -19,7 +21,7 @@ export const customerSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(3, "Phone is required")
+    .min(1, "Phone is required")
     .max(30, "Phone must be at most 30 characters"),
   address: z.string().trim().max(200, "Address must be at most 200 characters").optional(),
   city: z.string().trim().max(80, "City must be at most 80 characters").optional(),

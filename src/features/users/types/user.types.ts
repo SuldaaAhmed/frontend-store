@@ -4,12 +4,14 @@ import type { UserStatus } from "@/types/api.types";
 
 export interface User extends BaseEntity {
   name: string;
+  username?: string | null;
   email: string;
   phone?: string | null;
   roleId: string;
   role: NamedRef;
   status: UserStatus;
   avatarUrl?: string | null;
+  permissions?: string[];
   lastLoginAt?: string | null;
 }
 
@@ -20,6 +22,7 @@ export interface UserListParams extends ListParams {
 
 export interface CreateUserInput {
   name: string;
+  username: string;
   email: string;
   phone?: string;
   roleId: string;

@@ -12,6 +12,7 @@ const ICONS: Record<ReportType, React.ComponentType<{ className?: string }>> = {
   inventory: Package,
   stock_in: ArrowDownToLine,
   stock_out: ArrowUpFromLine,
+  transfers: Truck,
   deliveries: Truck,
   verification: ClipboardCheck,
   adjustments: SlidersHorizontal,
@@ -22,6 +23,23 @@ const ICONS: Record<ReportType, React.ComponentType<{ className?: string }>> = {
 export function ReportsOverview() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Card className="transition-shadow hover:shadow-md">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <span className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
+              <Package className="size-4" />
+            </span>
+            Daily stock movement
+          </CardTitle>
+          <CardDescription>Opening stock, receipts, issues and closing stock by product and day.</CardDescription>
+          <CardAction><Badge variant="outline"><FileText className="size-3" /> PDF</Badge></CardAction>
+        </CardHeader>
+        <CardContent>
+          <Link href="/reports/daily-stock-movement" className="hover:bg-primary hover:text-primary-foreground inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors">
+            Open daily stock movement report
+          </Link>
+        </CardContent>
+      </Card>
       {REPORT_TYPES.map((type) => {
         const meta = REPORT_META[type];
         const Icon = ICONS[type];

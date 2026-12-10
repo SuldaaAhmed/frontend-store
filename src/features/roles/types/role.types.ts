@@ -8,6 +8,7 @@ export interface Role extends BaseEntity {
   userCount: number;
   /** Built-in roles cannot be deleted. */
   isSystem: boolean;
+  status?: "ACTIVE" | "INACTIVE";
 }
 
 export type RoleListParams = ListParams;

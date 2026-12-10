@@ -62,9 +62,9 @@ export function NotificationList() {
           </TabsList>
         </Tabs>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <Select value={params.type ?? "all"} onValueChange={(value) => setFilter("type", value)}>
-            <SelectTrigger size="sm" className="w-44" aria-label="Filter by type">
+            <SelectTrigger size="sm" className="w-full max-w-full min-[400px]:w-44" aria-label="Filter by type">
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>

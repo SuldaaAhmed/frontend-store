@@ -1,56 +1,75 @@
+
 "use client";
 
-import * as React from "react";
 import { RefreshCw } from "lucide-react";
 
+import { PermissionGuard } from "@/components/shared/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
+import { RecentActivities } from "@/features/dashboard/components/recent-activities";
+import { RecentStockInWidget, RecentStockOutWidget } from "@/features/dashboard/components/recent-movements";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/error-state";
 import { useDashboardSummary } from "@/features/dashboard/hooks/use-dashboard";
 import { SummaryCards } from "@/features/dashboard/components/summary-cards";
-import { RecentStockInWidget, RecentStockOutWidget } from "@/features/dashboard/components/recent-movements";
-import { InventorySummary } from "@/features/dashboard/components/inventory-summary";
-import { LowStockWidget, OutOfStockWidget } from "@/features/dashboard/components/low-stock-widget";
-import { RecentActivities } from "@/features/dashboard/components/recent-activities";
+import {
+  LowStockWidget,
+  OutOfStockWidget,
+} from "@/features/dashboard/components/low-stock-widget";
 
-/** Full dashboard page composition. */
 export function DashboardOverview() {
-  const { data: summary, isLoading, error, refetch, isFetching } = useDashboardSummary();
-  const [days, setDays] = React.useState(14);
+  const {
+    data: summary,
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = useDashboardSummary();
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         title="Dashboard"
-        description="A live snapshot of your inventory and stock movements."
+        description="A live overview of your products and inventory."
         actions={
-          <Button type="button" variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
-            <RefreshCw className={isFetching ? "size-4 animate-spin" : "size-4"} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={
+                isFetching ? "size-4 animate-spin" : "size-4"
+              }
+            />
             Refresh
           </Button>
         }
       />
 
       {error && !summary ? (
-        <ErrorState error={error} onRetry={() => void refetch()} />
+        <ErrorState
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <>
-          <SummaryCards summary={summary} loading={isLoading} />
+          <SummaryCards
+            summary={summary}
+            loading={isLoading}
+          />
 
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-            <InventorySummary days={days} onDaysChange={setDays} className="xl:col-span-2" />
-            <RecentActivities limit={8} />
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <PermissionGuard permission={PERMISSIONS.INVENTORY_VIEW}>
+              <LowStockWidget limit={5} />
+              <OutOfStockWidget limit={5} />
+            </PermissionGuard>
+            <PermissionGuard permission={PERMISSIONS.STOCK_IN_VIEW}><RecentStockInWidget /></PermissionGuard>
+            <PermissionGuard permission={PERMISSIONS.STOCK_OUT_VIEW}><RecentStockOutWidget /></PermissionGuard>
           </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <RecentStockInWidget limit={5} />
-            <RecentStockOutWidget limit={5} />
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <LowStockWidget />
-            <OutOfStockWidget />
-          </div>
+          <PermissionGuard permission={PERMISSIONS.ACTIVITY_LOG_VIEW}><RecentActivities /></PermissionGuard>
         </>
       )}
     </div>

@@ -1,54 +1,68 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-
-import { useStockInRecord } from "@/features/stock-in/hooks/use-stock-in";
-import { StockInForm } from "@/features/stock-in/components/stock-in-form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useStockInRecord, useUpdateStockIn } from "@/features/stock-in/hooks/use-stock-in";
+import { stockInEditSchema, type StockInEditSchema } from "@/features/stock-in/schemas/stock-in.schema";
+import type { StockInRecord } from "@/features/stock-in/types/stock-in.types";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ErrorState } from "@/components/shared/error-state";
+import { FormActions, FormRow, TextareaField, TextField } from "@/components/shared/form-fields";
 
-export interface EditStockInViewProps {
-  recordId: string;
+function StockInEditForm({ record, onDone }: { record: StockInRecord; onDone: () => void }) {
+  const update = useUpdateStockIn();
+  const { control, handleSubmit } = useForm<StockInEditSchema>({
+    resolver: zodResolver(stockInEditSchema),
+    defaultValues: {
+      note: record.note ?? "",
+      contactPerson: record.contactPerson ?? "",
+      phone: record.phone ?? "",
+      transferReference: record.transferReference ?? "",
+    },
+  });
+  const isTransfer = record.type === "TRANSFER_IN";
+
+  return (
+    <form className="space-y-6" onSubmit={handleSubmit(({ note, contactPerson, phone, transferReference }) => {
+      const input = { note: note || null, ...(isTransfer && {
+        contactPerson: contactPerson || null,
+        phone: phone || null,
+        transferReference: transferReference || null,
+      }) };
+      update.mutate({ id: record.id, input }, { onSuccess: onDone });
+    })}>
+      <TextareaField control={control} name="note" label="Note" />
+      {isTransfer && (
+        <FormRow cols={2}>
+          <TextField control={control} name="contactPerson" label="Contact person" />
+          <TextField control={control} name="phone" label="Phone" />
+          <TextField control={control} name="transferReference" label="Transfer reference" />
+        </FormRow>
+      )}
+      <FormActions onCancel={onDone} submitLabel="Save changes" isSubmitting={update.isPending} />
+    </form>
+  );
 }
 
-/** `/stock-in/[id]/edit` page body. */
-export function EditStockInView({ recordId }: EditStockInViewProps) {
+export function EditStockInView({ recordId }: { recordId: string }) {
   const router = useRouter();
   const { data: record, isLoading, error, refetch } = useStockInRecord(recordId);
 
   if (isLoading) return <PageLoader label="Loading record…" />;
   if (error || !record) {
-    return <ErrorState error={error} title="Stock-in record not found" onRetry={() => void refetch()} />;
+    return <ErrorState error={error} title="Stock-in record unavailable" onRetry={() => void refetch()} />;
   }
 
+  const href = `/stock-in/${record.id}`;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <PageHeader
-        title={`Edit ${record.reference}`}
-        description="Update the quantity, cost or reference details."
-        backHref={`/stock-in/${record.id}`}
-        backLabel="Back to record"
-      />
-      <Card>
-        <CardHeader>
-          <CardTitle>Stock-in details</CardTitle>
-          <CardDescription>Changing the quantity here does not adjust stock levels already applied.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <StockInForm
-            record={record}
-            type={record.type}
-            submitLabel="Save changes"
-            onSuccess={() => {
-              router.push(`/stock-in/${record.id}`);
-              router.refresh();
-            }}
-            onCancel={() => router.push(`/stock-in/${record.id}`)}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader title={`Edit ${record.referenceNumber}`} backHref={href} backLabel="Back to record" />
+      <Card><CardContent>
+        <StockInEditForm key={record.id} record={record} onDone={() => router.push(href)} />
+      </CardContent></Card>
     </div>
   );
 }

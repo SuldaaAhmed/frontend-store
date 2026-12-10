@@ -93,8 +93,8 @@ export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 export const QUICK_LINKS: QuickLink[] = [
   { title: "Low Stock", url: "/inventory/low-stock", icon: Boxes, permission: PERMISSIONS.INVENTORY_VIEW, description: "Products at or below their minimum level", keywords: ["inventory", "reorder"] },
   { title: "Out of Stock", url: "/inventory/out-of-stock", icon: Boxes, permission: PERMISSIONS.INVENTORY_VIEW, description: "Products with zero quantity", keywords: ["inventory", "empty"] },
-  { title: "Inventory History", url: "/inventory/history", icon: History, permission: PERMISSIONS.INVENTORY_VIEW, description: "All stock movements", keywords: ["movements", "log"] },
-  { title: "Delivery Staff", url: "/deliveries/delivery-staff", icon: Users, permission: PERMISSIONS.DELIVERY_VIEW, description: "Manage delivery personnel", keywords: ["riders", "drivers"] },
+  { title: "Inventory History", url: "/inventory/history", icon: History, permission: PERMISSIONS.INVENTORY_UPDATE, description: "All stock movements", keywords: ["movements", "log"] },
+  { title: "Delivery Staff", url: "/deliveries/delivery-staff", icon: Users, permission: PERMISSIONS.DELIVERY_STAFF_VIEW, description: "Manage delivery personnel", keywords: ["riders", "drivers"] },
   { title: "Profile", url: "/settings/profile", icon: UserCog, permission: PERMISSIONS.SETTING_VIEW, description: "Your profile & password", keywords: ["account", "password"] },
   { title: "Notification Settings", url: "/settings/notifications", icon: Bell, permission: PERMISSIONS.SETTING_VIEW, description: "Alert preferences", keywords: ["alerts", "preferences"] },
   { title: "Bookkeeping Guide", url: "/reports/inventory", icon: BookOpenText, permission: PERMISSIONS.REPORT_VIEW, description: "Inventory valuation report", keywords: ["report", "valuation"] },

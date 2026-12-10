@@ -1,63 +1,75 @@
+
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
-import { MOVEMENT_STATUS_LABELS, STOCK_IN_TYPE_LABELS, optionsFromLabels, type MovementStatus, type StockInType } from "@/lib/constants";
+import {
+  STOCK_IN_TYPE_LABELS,
+  optionsFromLabels,
+  type StockInType,
+} from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useListParams } from "@/hooks/use-list-params";
-import { useConfirm } from "@/hooks/use-confirm";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { useDateRange } from "@/hooks/use-date-range";
-import { useDeleteStockIn, useStockIn } from "@/features/stock-in/hooks/use-stock-in";
+import { useStockIn } from "@/features/stock-in/hooks/use-stock-in";
 import { StockInTable } from "@/features/stock-in/components/stock-in-table";
-import type { StockInRecord } from "@/features/stock-in/types/stock-in.types";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchInput } from "@/components/shared/search-input";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { ErrorState } from "@/components/shared/error-state";
 
-type StockInFilters = { search: string; type: string; status: string };
+type StockInFilters = {
+  search: string;
+  type: string;
+};
 
 export default function StockInPage() {
-  const { filters, setFilter, resetFilters, activeFilterCount, page, setPage, limit, setLimit } =
-    useListParams<StockInFilters>({ search: "", type: "all", status: "all" });
-  const dateRange = useDateRange();
+  const {
+    filters,
+    setFilter,
+    resetFilters,
+    activeFilterCount,
+    page,
+    setPage,
+    limit,
+    setLimit,
+  } = useListParams<StockInFilters>({
+    search: "",
+    type: "all",
+  });
 
-  const deleteStockIn = useDeleteStockIn();
-  const { confirm, dialog: confirmDialog } = useConfirm();
+  const dateRange = useDateRange();
 
   const { data, isLoading, error, refetch } = useStockIn({
     page,
     limit,
     search: filters.search || undefined,
-    type: filters.type !== "all" ? (filters.type as StockInType) : undefined,
-    status: filters.status !== "all" ? (filters.status as MovementStatus) : undefined,
+    type:
+      filters.type !== "all"
+        ? (filters.type as StockInType)
+        : undefined,
     from: dateRange.from,
     to: dateRange.to,
   });
-
-  const handleDelete = async (record: StockInRecord) => {
-    await confirm({
-      title: `Delete ${record.reference}?`,
-      description: "This removes the record but does not reverse the stock it added.",
-      confirmText: "Delete record",
-      variant: "destructive",
-      onConfirm: () => deleteStockIn.mutateAsync(record.id).then(() => undefined),
-    });
-  };
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         title="Stock In"
-        description="Everything that has entered your inventory: purchases, returns, transfers and opening balances."
+        description="Completed stock received into your inventory: new stock, customer returns, transfers and opening balances."
         actions={
           <PermissionGuard permission={PERMISSIONS.STOCK_IN_CREATE}>
             <Button asChild>
@@ -72,41 +84,60 @@ export default function StockInPage() {
 
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
-          <FilterBar onReset={resetFilters} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
-            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, product or supplier…" />
-            <Select value={filters.type} onValueChange={(value) => setFilter("type", value)}>
-              <SelectTrigger size="sm" className="w-40" aria-label="Filter by type">
+          <FilterBar
+            onReset={() => { resetFilters(); dateRange.clear(); }}
+            activeCount={
+              activeFilterCount + (dateRange.isActive ? 1 : 0)
+            }
+          >
+            <SearchInput
+              value={filters.search}
+              onChange={(value) => setFilter("search", value)}
+              placeholder="Search reference, product or supplier..."
+            />
+
+            <Select
+              value={filters.type}
+              onValueChange={(value) => setFilter("type", value)}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-40"
+                aria-label="Filter by type"
+              >
                 <SelectValue />
               </SelectTrigger>
+
               <SelectContent>
                 <SelectItem value="all">All types</SelectItem>
+
                 {optionsFromLabels(STOCK_IN_TYPE_LABELS).map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Select value={filters.status} onValueChange={(value) => setFilter("status", value)}>
-              <SelectTrigger size="sm" className="w-36" aria-label="Filter by status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                {optionsFromLabels(MOVEMENT_STATUS_LABELS).map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <DateRangeFilter value={dateRange.value} onChange={dateRange.onChange} />
+
+            <DateRangeFilter
+              value={dateRange.value}
+              onChange={(range) => { dateRange.onChange(range); setPage(1); }}
+            />
           </FilterBar>
 
           {error ? (
-            <ErrorState error={error} onRetry={() => void refetch()} />
+            <ErrorState
+              error={error}
+              onRetry={() => void refetch()}
+            />
           ) : (
-            <StockInTable data={data?.data ?? []} isLoading={isLoading} onDelete={(record) => void handleDelete(record)} />
+            <StockInTable
+              data={data?.data ?? []}
+              isLoading={isLoading}
+            />
           )}
 
           <Pagination
@@ -120,7 +151,6 @@ export default function StockInPage() {
           />
         </CardContent>
       </Card>
-      {confirmDialog}
     </div>
   );
 }

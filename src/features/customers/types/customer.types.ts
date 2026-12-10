@@ -13,8 +13,14 @@ export interface Customer extends BaseEntity {
   country?: string | null;
   status: EntityStatus;
   notes?: string | null;
+
+  /** Number of stock-out records associated with this customer. */
   totalOrders: number;
-  outstandingBalance: number;
+
+  /** Not currently provided by the backend. */
+  outstandingBalance: number | null;
+
+  /** Not currently provided by the backend. */
   lastOrderAt?: string | null;
 }
 
@@ -38,7 +44,11 @@ export interface CreateCustomerInput {
 export type UpdateCustomerInput = Partial<CreateCustomerInput>;
 export type CustomerFormValues = CreateCustomerInput;
 
-export type CustomerHistoryType = "stock_out" | "delivery" | "reservation" | "payment";
+export type CustomerHistoryType =
+  | "stock_out"
+  | "delivery"
+  | "reservation"
+  | "payment";
 
 export interface CustomerHistoryEntry {
   id: string;

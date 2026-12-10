@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -92,6 +93,8 @@ export function DataTable<T>({
   tableClassName,
   dense = false,
 }: DataTableProps<T>) {
+  const [showAllColumns, setShowAllColumns] = React.useState(false);
+  const canRevealColumns = columns.some((column) => column.hideBelow);
   const [internalSort, setInternalSort] = React.useState<SortState | null>(null);
   const effectiveSort = onSortChange ? (sort ?? null) : internalSort;
 
@@ -116,7 +119,15 @@ export function DataTable<T>({
   };
 
   return (
-    <div data-slot="data-table" className={cn("w-full", className)}>
+    <div data-slot="data-table" className={cn("w-full min-w-0", className)}>
+      {canRevealColumns && sorted.length > 0 && (
+        <div className="flex justify-end px-2 pb-1 xl:hidden print:hidden">
+          <Button type="button" variant="ghost" size="sm" aria-pressed={showAllColumns}
+            onClick={() => setShowAllColumns((show) => !show)}>
+            {showAllColumns ? "Use compact columns" : "Show all columns"}
+          </Button>
+        </div>
+      )}
       <Table className={cn(tableClassName)}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -126,7 +137,7 @@ export function DataTable<T>({
                 scope="col"
                 className={cn(
                   ALIGN_CLASS[column.align ?? "left"],
-                  column.hideBelow && HIDE_CLASS[column.hideBelow],
+                  !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow],
                   column.headerClassName,
                 )}
                 aria-sort={
@@ -171,7 +182,7 @@ export function DataTable<T>({
                 {columns.map((column, colIndex) => (
                   <TableCell
                     key={`${column.key}-${colIndex}`}
-                    className={cn(dense && "py-2", column.hideBelow && HIDE_CLASS[column.hideBelow])}
+                    className={cn(dense && "py-2", !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow])}
                   >
                     <Skeleton className="h-4 w-full max-w-[160px]" />
                   </TableCell>
@@ -180,7 +191,7 @@ export function DataTable<T>({
             ))
           ) : sorted.length === 0 ? (
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={columns.length} className="p-0">
+              <TableCell colSpan={columns.length} className="p-0 whitespace-normal">
                 <EmptyState
                   icon={emptyIcon ?? <Inbox className="size-6" />}
                   title={emptyTitle}
@@ -204,7 +215,7 @@ export function DataTable<T>({
                     className={cn(
                       ALIGN_CLASS[column.align ?? "left"],
                       dense && "py-2",
-                      column.hideBelow && HIDE_CLASS[column.hideBelow],
+                      !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow],
                       column.className,
                     )}
                   >

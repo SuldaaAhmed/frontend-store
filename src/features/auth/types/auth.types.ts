@@ -4,7 +4,7 @@ export type { AuthUser, ChangePasswordRequest, LoginRequest, LoginResponse };
 
 /** Shape of the login form before validation. */
 export interface LoginFormData {
-  email: string;
+  identifier: string;
   password: string;
   remember: boolean;
 }
@@ -18,7 +18,6 @@ export interface UpdateProfileInput {
 
 export interface AuthSession {
   user: AuthUser;
-  token: string;
 }
 
 /** Demo credentials surfaced on the sign-in page when using the bundled mock API. */

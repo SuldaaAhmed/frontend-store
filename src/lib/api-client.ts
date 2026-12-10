@@ -1,5 +1,4 @@
 import { API_BASE_URL, UNAUTHORIZED_EVENT } from "@/lib/constants";
-import { getToken } from "@/lib/auth";
 import { isBrowser } from "@/lib/utils";
 import { ApiError, type ApiListResponse, type HttpMethod, type RequestOptions } from "@/types/api.types";
 import type { PaginatedResponse } from "@/types/pagination.types";
@@ -38,11 +37,9 @@ export class ApiClient {
   }
 
   async request<T>(method: HttpMethod, path: string, options: RequestOptions = {}): Promise<T> {
-    const token = getToken();
     const headers: Record<string, string> = {
       Accept: "application/json",
       ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers ?? {}),
     };
 
@@ -66,7 +63,7 @@ export class ApiClient {
 
     if (!response.ok) {
       const apiError = ApiError.fromResponse(response.status, payload);
-      if (response.status === 401 && isBrowser() && !path.startsWith("/auth/")) {
+      if (response.status === 401 && isBrowser()) {
         window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
       }
       throw apiError;
@@ -97,14 +94,14 @@ export class ApiClient {
 
   /** Downloads a binary resource (PDF/CSV exports). */
   async download(path: string, options?: Omit<RequestOptions, "body">): Promise<Blob> {
-    const token = getToken();
     const response = await fetch(this.buildUrl(path, options?.params), {
+      method: "GET",
       headers: {
         Accept: "*/*",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options?.headers ?? {}),
       },
       cache: "no-store",
+      credentials: "include",
       signal: options?.signal,
     });
     if (!response.ok) {
@@ -130,6 +127,29 @@ export function unwrap<T>(response: { data: T }): T {
 }
 
 /** Normalises a list envelope into `{ data, meta }`. */
-export function toPaginated<T>(response: ApiListResponse<T>): PaginatedResponse<T> {
-  return { data: response.data ?? [], meta: response.meta };
+export function toPaginated<T>(
+  response: ApiListResponse<T>,
+): PaginatedResponse<T> {
+  const pagination = response.meta ?? response.pagination;
+
+  if (!pagination) {
+    throw new Error(
+      "Invalid API list response: pagination metadata is missing.",
+    );
+  }
+
+  const page = pagination.page;
+  const totalPages = pagination.totalPages;
+
+  return {
+    data: Array.isArray(response.data) ? response.data : [],
+    meta: {
+      page,
+      limit: pagination.limit,
+      total: pagination.total,
+      totalPages,
+      hasNextPage: pagination.hasNextPage ?? page < totalPages,
+      hasPrevPage: pagination.hasPrevPage ?? page > 1,
+    },
+  };
 }

@@ -14,7 +14,10 @@ export interface MobileSidebarProps {
 export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="bg-sidebar text-sidebar-foreground w-72 gap-0 border-sidebar-border p-0 sm:max-w-xs">
+      <SheetContent side="left" aria-describedby={undefined} onCloseAutoFocus={(event) => {
+        event.preventDefault();
+        document.getElementById("sidebar-toggle")?.focus();
+      }} className="bg-sidebar text-sidebar-foreground w-72 gap-0 border-sidebar-border p-0 sm:max-w-xs">
         <SheetTitle className="sr-only">Navigation</SheetTitle>
         <div className="h-full overflow-hidden">
           <AppSidebar collapsed={false} />

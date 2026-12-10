@@ -1,4 +1,28 @@
-import type { ActivityAction } from "@/lib/constants";
+
+import type { ProductUnit, ActivityAction } from "@/lib/constants";
+
+export interface DashboardSummary {
+  totalProducts: number;
+  totalCustomers: number;
+  inventoryUnits: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+}
+
+export interface LowStockItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  minStockLevel: number;
+  unit: ProductUnit;
+  category?: string | null;
+}
+
+export type OutOfStockItem = LowStockItem;
+
+export interface DashboardSummaryParams {
+  days?: number;
+}
 
 export interface DashboardTrends {
   products: number;
@@ -8,29 +32,8 @@ export interface DashboardTrends {
   deliveries: number;
 }
 
-export interface DashboardSummary {
-  totalProducts: number;
-  totalCustomers: number;
-  lowStockCount: number;
-  outOfStockCount: number;
-  pendingDeliveries: number;
-  inTransitDeliveries: number;
-  pendingVerifications: number;
-  pendingReservations: number;
-  pendingAdjustments: number;
-  stockInToday: number;
-  stockOutToday: number;
-  stockInValueToday: number;
-  stockOutValueToday: number;
-  inventoryValue: number;
-  inventoryUnits: number;
-  trends: DashboardTrends;
-}
-
 export interface InventorySummaryPoint {
-  /** ISO date (start of day). */
   date: string;
-  /** Short label for charts, e.g. "Mar 3". */
   label: string;
   stockIn: number;
   stockOut: number;
@@ -44,20 +47,6 @@ export interface InventorySummaryResponse {
   totalOut: number;
 }
 
-export interface LowStockItem {
-  productId: string;
-  name: string;
-  sku: string;
-  quantity: number;
-  minStockLevel: number;
-  unit: string;
-  category?: string | null;
-}
-
-export interface OutOfStockItem extends LowStockItem {
-  lastStockOutAt?: string | null;
-}
-
 export interface RecentActivity {
   id: string;
   action: ActivityAction;
@@ -66,8 +55,4 @@ export interface RecentActivity {
   description: string;
   userName?: string | null;
   createdAt: string;
-}
-
-export interface DashboardSummaryParams {
-  days?: number;
 }

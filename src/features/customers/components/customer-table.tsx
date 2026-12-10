@@ -82,7 +82,7 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
     },
     {
       key: "totalOrders",
-      header: "Orders",
+      header: "Stock-outs",
       align: "right",
       hideBelow: "md",
       sortable: true,
@@ -94,8 +94,10 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
       align: "right",
       sortable: true,
       cell: (row) => (
-        <span className={row.outstandingBalance > 0 ? "font-medium text-warning tabular-nums" : "text-muted-foreground tabular-nums"}>
-          {formatCurrency(row.outstandingBalance)}
+        <span className="text-muted-foreground tabular-nums">
+          {row.outstandingBalance === null
+            ? "—"
+            : formatCurrency(row.outstandingBalance)}
         </span>
       ),
     },
@@ -104,7 +106,11 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
       header: "Last order",
       hideBelow: "xl",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{row.lastOrderAt ? formatDate(row.lastOrderAt) : "Never"}</span>,
+      cell: (row) => (
+        <span className="text-muted-foreground">
+          {row.lastOrderAt ? formatDate(row.lastOrderAt) : "—"}
+        </span>
+      ),
     },
     {
       key: "status",

@@ -29,7 +29,7 @@ export interface UserDetailsProps {
 export function summarisePermissions(permissions: string[], groups: PermissionGroup[] | undefined) {
   const byModule = new Map<string, Set<string>>();
   for (const permission of permissions) {
-    const [module, action] = permission.split(":");
+    const [module, action] = permission.split(".");
     if (!module || !action) continue;
     if (!byModule.has(module)) byModule.set(module, new Set());
     byModule.get(module)!.add(action);
@@ -48,6 +48,7 @@ export function summarisePermissions(permissions: string[], groups: PermissionGr
 export function UserDetails({ user, groups, onEdit, onDelete, onToggleStatus }: UserDetailsProps) {
   const { user: currentUser } = useAuth();
   const isSelf = currentUser?.id === user.id;
+  const canManage = currentUser?.role?.name === "Super Admin" && !isSelf && user.role?.name !== "Super Admin";
   const permissions = user.permissions ?? [];
   const modules = summarisePermissions(permissions, groups);
 
@@ -58,7 +59,7 @@ export function UserDetails({ user, groups, onEdit, onDelete, onToggleStatus }: 
           title="Account"
           description="Identity and sign-in details"
           actions={
-            <div className="flex gap-2">
+            canManage && <div className="flex flex-wrap gap-2">
               <PermissionGuard permission={PERMISSIONS.USER_UPDATE}>
                 <Button variant="outline" size="sm" onClick={onEdit} disabled={isSelf} title={isSelf ? "Edit your own profile from Settings" : undefined}>
                   <Pencil className="size-4" />
@@ -80,7 +81,7 @@ export function UserDetails({ user, groups, onEdit, onDelete, onToggleStatus }: 
               <PermissionGuard permission={PERMISSIONS.USER_DELETE}>
                 <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" onClick={onDelete} disabled={isSelf} title={isSelf ? "You cannot delete your own account" : undefined}>
                   <Trash2 className="size-4" />
-                  Delete
+                  Deactivate account
                 </Button>
               </PermissionGuard>
             </div>
@@ -91,7 +92,7 @@ export function UserDetails({ user, groups, onEdit, onDelete, onToggleStatus }: 
             items={[
               { label: "Full name", value: user.name },
               { label: "Email", value: user.email, copyable: true },
-              { label: "Phone", value: user.phone },
+              { label: "Username", value: user.username },
               {
                 label: "Status",
                 value: <StatusBadge status={user.status} label={USER_STATUS_LABELS[user.status as UserStatusValue] ?? user.status} />,
@@ -105,7 +106,7 @@ export function UserDetails({ user, groups, onEdit, onDelete, onToggleStatus }: 
                   </Link>
                 ),
               },
-              { label: "Last login", value: user.lastLoginAt ? formatDate(user.lastLoginAt) : "Never signed in" },
+              { label: "Last login", value: user.lastLoginAt ? formatDate(user.lastLoginAt) : "Unavailable" },
               { label: "Created", value: formatDate(user.createdAt) },
               { label: "Updated", value: formatDate(user.updatedAt) },
             ]}

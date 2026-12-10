@@ -73,10 +73,10 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
       ),
     },
     {
-      key: "phone",
-      header: "Phone",
+      key: "username",
+      header: "Username",
       hideBelow: "lg",
-      cell: (row) => <span className="text-muted-foreground">{row.phone ?? "—"}</span>,
+      cell: (row) => <span className="text-muted-foreground">{row.username ?? "—"}</span>,
     },
     {
       key: "lastLoginAt",
@@ -98,6 +98,7 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
         <InlineActions
           actions={[
             { label: "View", icon: Eye, href: `/users/${row.id}` },
+            ...(row.role?.name === "Super Admin" || row.id === currentUserId ? [] : [
             { label: "Edit", icon: Pencil, permission: PERMISSIONS.USER_UPDATE, onClick: () => onEdit?.(row) },
             {
               label: row.status === "active" ? "Deactivate" : "Activate",
@@ -107,7 +108,8 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
               description: row.id === currentUserId ? "You cannot change your own status" : undefined,
               onClick: () => onToggleStatus?.(row),
             },
-            { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.USER_DELETE, disabled: row.id === currentUserId, onClick: () => onDelete?.(row) },
+            ...(row.status === "active" && !onToggleStatus ? [{ label: "Deactivate", icon: Trash2, variant: "destructive", permission: PERMISSIONS.USER_DELETE, onClick: () => onDelete?.(row) }] : []),
+            ]),
           ] as RowAction[]}
         />
       ),

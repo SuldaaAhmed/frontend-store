@@ -35,7 +35,7 @@ import type {
   Delivery,
   DeliveryStaff,
 } from "@/features/deliveries/types/delivery.types";
-import type { StockInRecord } from "@/features/stock-in/types/stock-in.types";
+
 import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
 import type { Verification } from "@/features/verification/types/verification.types";
 import type { Reservation } from "@/features/reservations/types/reservation.types";
@@ -283,14 +283,14 @@ const STAFF_NAMES = [
 ];
 
 const USER_DEFS: { name: string; email: string; role: string; phone: string; password?: string }[] = [
-  { name: "Suldaan Ahmed", email: "admin@stockflow.io", role: "Administrator", phone: "+254 700 111 222", password: "admin123" },
+  { name: "Suldaan Ahmed", email: "admin@stockflow.io", role: "Super Admin", phone: "+254 700 111 222", password: "admin123" },
   { name: "Layla Jama", email: "manager@stockflow.io", role: "Manager", phone: "+254 700 222 333" },
-  { name: "Hassan Omar", email: "hassan@stockflow.io", role: "Inventory Clerk", phone: "+252 63 442 1100" },
-  { name: "Maryam Yusuf", email: "maryam@stockflow.io", role: "Inventory Clerk", phone: "+252 63 442 1101" },
-  { name: "Abdirahman Farah", email: "rider1@stockflow.io", role: "Delivery Staff", phone: "+252 63 555 0101" },
-  { name: "Grace Wanjiru", email: "rider2@stockflow.io", role: "Delivery Staff", phone: "+254 712 555 0102" },
-  { name: "Ahmed Nur", email: "accounts@stockflow.io", role: "Accountant", phone: "+252 63 442 1102" },
-  { name: "View Only", email: "viewer@stockflow.io", role: "Viewer", phone: "+252 63 442 1103" },
+  { name: "Hassan Omar", email: "hassan@stockflow.io", role: "Storekeeper", phone: "+252 63 442 1100" },
+  { name: "Maryam Yusuf", email: "maryam@stockflow.io", role: "Storekeeper", phone: "+252 63 442 1101" },
+  { name: "Abdirahman Farah", email: "rider1@stockflow.io", role: "Storekeeper", phone: "+252 63 555 0101" },
+  { name: "Grace Wanjiru", email: "rider2@stockflow.io", role: "Storekeeper", phone: "+254 712 555 0102" },
+  { name: "Ahmed Nur", email: "accounts@stockflow.io", role: "Manager", phone: "+252 63 442 1102" },
+  { name: "View Only", email: "viewer@stockflow.io", role: "Storekeeper", phone: "+252 63 442 1103" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -839,3 +839,30 @@ export function resetDb(): MockDb {
 }
 
 export { MOVEMENT_STATUSES, STOCK_IN_TYPES, STOCK_OUT_TYPES };
+
+import type { BaseEntity as StockInBase, NamedRef as StockInParty } from "@/types/common.types";
+
+import type { MovementStatus as StockInStatus, ProductUnit as StockInUnit, StockInType as DemoStockInType } from "@/lib/constants";
+
+export interface StockInRecord extends StockInBase {
+  reference: string;
+  type: DemoStockInType;
+  productId: string;
+  product?: StockInParty;
+  sku?: string | null;
+  unit?: StockInUnit;
+  quantity: number;
+  /** Out of scope (price-derived) — may be returned by the API, never rendered or submitted. */
+  unitCost?: number;
+  totalCost?: number;
+  supplierName?: string | null;
+  customerId?: string | null;
+  customer?: StockInParty | null;
+  sourceLocation?: string | null;
+  destinationLocation?: string | null;
+  invoiceNumber?: string | null;
+  note?: string | null;
+  status: StockInStatus;
+  receivedBy?: string | null;
+  receivedAt: string;
+}

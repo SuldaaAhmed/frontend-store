@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine } from "lucide-react";
 
-import { STOCK_IN_TYPE_LABELS, STOCK_OUT_TYPE_LABELS } from "@/lib/constants";
+import { STOCK_OUT_TYPE_LABELS } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
 import { useStockIn } from "@/features/stock-in/hooks/use-stock-in";
@@ -21,7 +21,7 @@ export interface RecentMovementsProps {
 
 /** Dashboard widget: the most recent Stock In records (backend-sorted, newest first). */
 export function RecentStockInWidget({ limit = 5, className }: RecentMovementsProps) {
-  const { data, isLoading, error, refetch } = useStockIn({ limit, sortBy: "receivedAt", sortOrder: "desc" });
+  const { data, isLoading, error, refetch } = useStockIn({ limit });
   const items = data?.data ?? [];
 
   return (
@@ -58,14 +58,14 @@ export function RecentStockInWidget({ limit = 5, className }: RecentMovementsPro
               <li key={record.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                 <div className="min-w-0 flex-1">
                   <Link href={`/stock-in/${record.id}`} className="hover:text-primary block truncate text-sm font-medium">
-                    {record.product?.name ?? "Product"}
+                    {record.items.map((item) => item.product.name).join(", ")}
                   </Link>
                   <p className="text-muted-foreground truncate text-xs">
-                    {record.reference} · {STOCK_IN_TYPE_LABELS[record.type] ?? record.type} · {formatRelativeTime(record.receivedAt)}
+                    {record.referenceNumber} · {formatRelativeTime(record.date)}
                   </p>
                 </div>
                 <span className="shrink-0 text-sm font-medium text-success tabular-nums">
-                  +{formatQuantity(record.quantity, record.unit)}
+                  {record.items.map((item) => formatQuantity(item.receivedQuantity, item.product.unit)).join(", ")}
                 </span>
               </li>
             ))}

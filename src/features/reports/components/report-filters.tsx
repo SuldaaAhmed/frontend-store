@@ -1,9 +1,9 @@
 "use client";
 
-import * as React from "react";
+import { Input } from "@/components/ui/input";
 import { Filter, RotateCcw } from "lucide-react";
 
-import { DELIVERY_STATUS_LABELS, MOVEMENT_STATUS_LABELS, VERIFICATION_STATUS_LABELS, ADJUSTMENT_STATUS_LABELS, DAMAGED_STATUS_LABELS, optionsFromLabels, type ReportType } from "@/lib/constants";
+import { DELIVERY_STATUS_LABELS, VERIFICATION_STATUS_LABELS, ADJUSTMENT_STATUS_LABELS, DAMAGED_STATUS_LABELS, optionsFromLabels, type ReportType } from "@/lib/constants";
 import type { DateRange } from "@/types/common.types";
 import type { ReportParams } from "@/features/reports/types/report.types";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export interface ReportFiltersValue {
   range: DateRange | undefined;
   status: string;
+  search?: string;
 }
 
 export interface ReportFiltersProps {
@@ -28,10 +29,10 @@ export interface ReportFiltersProps {
 function statusOptionsFor(type: ReportType) {
   switch (type) {
     case "deliveries":
-      return optionsFromLabels(DELIVERY_STATUS_LABELS);
-    case "stock_in":
+      return optionsFromLabels(DELIVERY_STATUS_LABELS).filter(({ value }) => ["in_transit", "delivered", "failed"].includes(value));
     case "stock_out":
-      return optionsFromLabels(MOVEMENT_STATUS_LABELS);
+    case "transfers":
+      return [{ value: "partially_completed", label: "Partially Completed" }, { value: "completed", label: "Completed" }];
     case "verification":
       return optionsFromLabels(VERIFICATION_STATUS_LABELS);
     case "adjustments":
@@ -50,26 +51,23 @@ const UNDATED: ReportType[] = ["inventory"];
 export function ReportFilters({ type, value, onChange, onApply, className }: ReportFiltersProps) {
   const statuses = statusOptionsFor(type);
   const dated = !UNDATED.includes(type);
-  const dirty = React.useRef(false);
 
   const patch = (next: Partial<ReportFiltersValue>) => {
-    dirty.current = true;
     onChange({ ...value, ...next });
   };
 
   const handleApply = () => {
-    dirty.current = false;
     onApply();
   };
 
   const handleReset = () => {
-    dirty.current = true;
     onChange({ range: undefined, status: "all" });
   };
 
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-2">
+        <Input aria-label="Search report" placeholder="Search report" className="h-8 w-48" value={value.search ?? ""} onChange={(event) => patch({ search: event.target.value })} />
         {dated && <DateRangeFilter value={value.range} onChange={(range) => patch({ range })} placeholder="All time" />}
         {statuses && (
           <Select value={value.status} onValueChange={(status) => patch({ status })}>
@@ -104,6 +102,7 @@ export function toReportParams(value: ReportFiltersValue): ReportParams {
   return {
     from: value.range?.from ? new Date(value.range.from).toISOString() : undefined,
     to: value.range?.to ? new Date(new Date(value.range.to).setHours(23, 59, 59, 999)).toISOString() : undefined,
+    search: value.search?.trim() || undefined,
     status: value.status !== "all" ? value.status : undefined,
   };
 }

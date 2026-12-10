@@ -17,5 +17,5 @@ export interface NotificationListParams extends ListParams {
 }
 
 export interface UnreadCountResponse {
-  count: number;
+  unreadCount: number;
 }

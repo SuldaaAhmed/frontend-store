@@ -25,7 +25,7 @@ export interface RoleDetailsProps {
 export function summariseRolePermissions(permissions: string[], groups: PermissionGroup[] | undefined) {
   const byModule = new Map<string, string[]>();
   for (const permission of permissions) {
-    const [module, action] = permission.split(":");
+    const [module, action] = permission.split(".");
     if (!module || !action) continue;
     byModule.set(module, [...(byModule.get(module) ?? []), action]);
   }

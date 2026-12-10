@@ -13,7 +13,15 @@ export interface ApiResponse<T = unknown> {
 export interface ApiListResponse<T = unknown> {
   success: boolean;
   data: T[];
-  meta: PaginationMeta;
+  meta?: PaginationMeta;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage?: boolean;
+    hasPrevPage?: boolean;
+  };
   message?: string;
 }
 
@@ -123,7 +131,7 @@ export function getFieldErrors(error: unknown): Record<string, string> {
 /* ------------------------------------------------------------------ */
 
 export interface LoginRequest {
-  email: string;
+  identifier: string;
   password: string;
 }
 
@@ -132,25 +140,32 @@ export interface AuthRole {
   name: string;
 }
 
+export type AuthUserStatus = "ACTIVE" | "INACTIVE";
 export type UserStatus = "active" | "inactive" | "suspended";
 
 export interface AuthUser {
   id: string;
-  name: string;
-  email: string;
+  name: string | null;
+  username?: string | null;
+  email: string | null;
   phone?: string | null;
   avatarUrl?: string | null;
-  role: AuthRole;
+  roleId: string | null;
+  role: AuthRole | null;
+  roleName?: string | null;
   permissions: string[];
-  status: UserStatus;
-  lastLoginAt?: string | null;
-  createdAt: string;
+  status: AuthUserStatus;
 }
 
 export interface LoginResponse {
-  token: string;
-  refreshToken?: string;
-  expiresAt?: string;
+  success: true;
+  message: string;
+  user: AuthUser;
+}
+
+export interface SessionMeResponse {
+  success: true;
+  message: string;
   user: AuthUser;
 }
 

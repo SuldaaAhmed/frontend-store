@@ -18,7 +18,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.17 0.01 260);
 
-  --primary: oklch(0.52 0.11 178);
+  --primary: #123d63;
   --primary-foreground: oklch(0.985 0.005 180);
 
   --secondary: oklch(0.96 0.004 260);
@@ -42,7 +42,7 @@
 
   --border: oklch(0.91 0.005 260);
   --input: oklch(0.9 0.005 260);
-  --ring: oklch(0.52 0.11 178);
+  --ring: #123d63;
 
   --chart-1: oklch(0.52 0.11 178);
   --chart-2: oklch(0.6 0.14 250);
@@ -52,8 +52,8 @@
 
   --sidebar: oklch(0.21 0.02 260);
   --sidebar-foreground: oklch(0.86 0.005 260);
-  --sidebar-primary: oklch(0.52 0.11 178);
-  --sidebar-primary-foreground: oklch(0.985 0.005 180);
+  --sidebar-primary: #62d88a;
+  --sidebar-primary-foreground: #123d63;
   --sidebar-accent: oklch(0.27 0.02 260);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
@@ -75,7 +75,7 @@
   --popover: oklch(0.2 0.012 260);
   --popover-foreground: oklch(0.96 0.003 260);
 
-  --primary: oklch(0.7 0.11 178);
+  --primary: #62d88a;
   --primary-foreground: oklch(0.16 0.02 200);
 
   --secondary: oklch(0.27 0.012 260);
@@ -109,7 +109,7 @@
 
   --sidebar: oklch(0.17 0.012 260);
   --sidebar-foreground: oklch(0.86 0.005 260);
-  --sidebar-primary: oklch(0.7 0.11 178);
+  --sidebar-primary: #62d88a;
   --sidebar-primary-foreground: oklch(0.16 0.02 200);
   --sidebar-accent: oklch(0.24 0.015 260);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -286,6 +286,42 @@
   @page {
     margin: 12mm;
     size: A4;
+  }
+
+  @page daily-stock {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  body:has([data-daily-stock]) :not([data-daily-stock], [data-daily-stock] *, :has([data-daily-stock])) {
+    display: none !important;
+  }
+
+  body:has([data-daily-stock]),
+  body :has([data-daily-stock]) {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+  }
+
+  #print-area[data-daily-stock] {
+    page: daily-stock;
+    position: static;
+    width: 100%;
+    break-inside: avoid;
+  }
+
+  .daily-stock-print-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 209.8mm;
+    object-fit: contain;
+    print-color-adjust: exact;
   }
 
   html,

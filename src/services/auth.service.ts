@@ -1,23 +1,22 @@
-import { apiClient, unwrap } from "@/lib/api-client";
+import { apiClient } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import type {
-  ApiResponse,
   AuthUser,
   ChangePasswordRequest,
   LoginRequest,
   LoginResponse,
+  SessionMeResponse,
 } from "@/types/api.types";
 import type { UpdateProfileInput } from "@/features/auth/types/auth.types";
 
 export const authService = {
   async login(input: LoginRequest): Promise<LoginResponse> {
-    const response = await apiClient.post<ApiResponse<LoginResponse>>(API_ENDPOINTS.AUTH.LOGIN, input);
-    return unwrap(response);
+    return apiClient.post<LoginResponse>(API_ENDPOINTS.AUTH.LOGIN, input);
   },
 
   async me(): Promise<AuthUser> {
-    const response = await apiClient.get<ApiResponse<AuthUser>>(API_ENDPOINTS.AUTH.ME);
-    return unwrap(response);
+    const response = await apiClient.get<SessionMeResponse>(API_ENDPOINTS.AUTH.ME);
+    return response.user;
   },
 
   async logout(): Promise<void> {
@@ -25,11 +24,10 @@ export const authService = {
   },
 
   async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
-    const response = await apiClient.put<ApiResponse<AuthUser>>(API_ENDPOINTS.AUTH.PROFILE, input);
-    return unwrap(response);
+    return apiClient.put<AuthUser>(API_ENDPOINTS.AUTH.PROFILE, input);
   },
 
   async changePassword(input: ChangePasswordRequest): Promise<void> {
-    await apiClient.put(API_ENDPOINTS.AUTH.PASSWORD, input);
+    await apiClient.patch(API_ENDPOINTS.AUTH.PASSWORD, input);
   },
 };

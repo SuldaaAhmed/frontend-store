@@ -4,18 +4,10 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { UNAUTHORIZED_EVENT } from "@/lib/constants";
-import {
-  clearSession,
-  getStoredUser,
-  getToken,
-  isAuthenticated,
-  setStoredUser,
-  setToken,
-} from "@/lib/auth";
 import { hasAllPermissions, hasPermission } from "@/lib/permissions";
 import type { Permission } from "@/lib/permissions";
 import { authService } from "@/services/auth.service";
-import { ApiError, type AuthUser, type LoginRequest, type LoginResponse } from "@/types/api.types";
+import { ApiError, type AuthUser, type LoginRequest } from "@/types/api.types";
 import type { UpdateProfileInput } from "@/features/auth/types/auth.types";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
@@ -38,27 +30,18 @@ const AuthContext = React.createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const [user, setUser] = React.useState<AuthUser | null>(() => getStoredUser());
-  const [status, setStatus] = React.useState<AuthStatus>(() =>
-    isAuthenticated() ? "loading" : "unauthenticated",
-  );
+  const [user, setUser] = React.useState<AuthUser | null>(null);
+  const [status, setStatus] = React.useState<AuthStatus>("loading");
 
   const clear = React.useCallback(() => {
-    clearSession();
     setUser(null);
     setStatus("unauthenticated");
     queryClient.clear();
   }, [queryClient]);
 
   const refreshUser = React.useCallback(async () => {
-    if (!isAuthenticated()) {
-      setUser(null);
-      setStatus("unauthenticated");
-      return;
-    }
     try {
       const me = await authService.me();
-      setStoredUser(me);
       setUser(me);
       setStatus("authenticated");
     } catch (error) {
@@ -66,13 +49,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         clear();
         return;
       }
-      // Network / server issue: keep the cached session and let the UI retry later.
-      setStatus("authenticated");
+      setUser(null);
+      setStatus("unauthenticated");
     }
   }, [clear]);
 
   React.useEffect(() => {
-    // Defer one tick so the initial render is not followed by a synchronous state cascade.
     const id = window.setTimeout(() => void refreshUser(), 0);
     return () => window.clearTimeout(id);
   }, [refreshUser]);
@@ -85,9 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [clear]);
 
   const login = React.useCallback(async (credentials: LoginRequest) => {
-    const response: LoginResponse = await authService.login(credentials);
-    setToken(response.token);
-    setStoredUser(response.user);
+    const response = await authService.login(credentials);
     setUser(response.user);
     setStatus("authenticated");
     return response.user;
@@ -98,12 +78,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await authService.logout();
     } catch {
       /* best-effort */
+    } finally {
+      clear();
     }
-    clear();
   }, [clear]);
 
   const updateUser = React.useCallback((next: AuthUser) => {
-    setStoredUser(next);
     setUser(next);
   }, []);
 
@@ -141,11 +121,6 @@ export function useAuth(): AuthContextValue {
   const ctx = React.useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
   return ctx;
-}
-
-/** Reads the raw token (useful for download links that need Authorization). */
-export function useAuthToken(): string | null {
-  return getToken();
 }
 
 export type { UpdateProfileInput };

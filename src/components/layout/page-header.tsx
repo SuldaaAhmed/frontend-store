@@ -26,8 +26,8 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div data-slot="page-header" className={cn("flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between", className)}>
-      <div className="min-w-0 space-y-1.5">
+    <div data-slot="page-header" className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
+      <div className="min-w-0 flex-[1_1_18rem] space-y-1.5">
         {backHref && (
           <Link
             href={backHref}
@@ -38,12 +38,12 @@ export function PageHeader({
           </Link>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{title}</h1>
+          <h1 className="min-w-0 wrap-anywhere text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{title}</h1>
           {badge}
         </div>
         {description && <p className="text-muted-foreground max-w-3xl text-sm">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

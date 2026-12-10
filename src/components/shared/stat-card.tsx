@@ -53,18 +53,18 @@ export function StatCard({
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">{title}</p>
+        <p className="text-muted-foreground wrap-anywhere text-xs font-medium tracking-wide uppercase">{title}</p>
         {Icon && (
           <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONE_CLASS[tone])}>
             <Icon className="size-4.5" />
           </span>
         )}
       </div>
-      <div className="mt-2 flex items-end justify-between gap-3">
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
         {loading ? (
           <Skeleton className="h-8 w-24" />
         ) : (
-          <p className={cn("font-semibold tabular-nums tracking-tight", compact ? "text-xl" : "text-2xl")}>{value}</p>
+          <p className={cn("min-w-0 wrap-anywhere font-semibold tabular-nums tracking-tight", compact ? "text-xl" : "text-2xl")}>{value}</p>
         )}
         {trend && !loading && (
           <span
@@ -84,12 +84,12 @@ export function StatCard({
           </span>
         )}
       </div>
-      {hint && !loading && <p className="text-muted-foreground mt-1.5 truncate text-xs">{hint}</p>}
+      {hint && !loading && <p className="text-muted-foreground mt-1.5 wrap-anywhere text-xs">{hint}</p>}
     </>
   );
 
   const classes = cn(
-    "bg-card text-card-foreground rounded-xl border p-4 shadow-xs transition-colors",
+    "bg-card text-card-foreground min-w-0 rounded-xl border p-3.5 shadow-xs transition-colors",
     (to || onClick) && "hover:border-ring/40 hover:bg-accent/30 cursor-pointer",
     compact ? "p-4" : "sm:p-5",
     className,
@@ -113,5 +113,5 @@ export function StatCard({
 }
 
 export function StatCardGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4", className)}>{children}</div>;
+  return <div className={cn("grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4", className)}>{children}</div>;
 }

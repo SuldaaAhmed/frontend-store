@@ -15,12 +15,11 @@ import {
   VERIFICATION_TYPE_LABELS,
   ADJUSTMENT_STATUS_LABELS,
   DAMAGED_STATUS_LABELS,
-  RESERVATION_STATUS_LABELS,
   DELIVERY_STATUS_LABELS,
   REPORT_TYPES,
   type ReportType,
 } from "@/lib/constants";
-import { PERMISSION_MODULES, parsePermission } from "@/lib/permissions";
+import { PERMISSION_MODULES } from "@/lib/permissions";
 import { compareValues, getPath, slugify } from "@/lib/utils";
 import type { InventoryMovementType } from "@/lib/constants";
 
@@ -29,7 +28,7 @@ import type { Category } from "@/features/categories/types/category.types";
 import type { Product } from "@/features/products/types/product.types";
 import type { Customer } from "@/features/customers/types/customer.types";
 import type { Role } from "@/features/roles/types/role.types";
-import type { StockInRecord } from "@/features/stock-in/types/stock-in.types";
+import type { StockInRecord } from "./db";
 import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
 import type { Delivery, DeliveryStaff } from "@/features/deliveries/types/delivery.types";
 import type { Verification } from "@/features/verification/types/verification.types";
@@ -616,7 +615,9 @@ const RESOURCES: Record<string, ResourceConfig<AnyRecord>> = {
         const customer = ctx.db.customers.find((c) => c.id === record.customerId);
         if (customer) {
           customer.totalOrders += 1;
-          customer.outstandingBalance = round2(customer.outstandingBalance + (record.totalAmount ?? 0));
+          customer.outstandingBalance = round2(
+            (customer.outstandingBalance ?? 0) + (record.totalAmount ?? 0),
+          );
           customer.lastOrderAt = record.issuedAt;
         }
       }
@@ -775,7 +776,7 @@ function permissionCatalogue(): PermissionRecord[] {
       name: `${m.id}:${action}`,
       module: m.id,
       action,
-      description: `${m.label} · ${action.replace(/_/g, " ")}`,
+      description: null,
       createdAt: "2025-01-01T00:00:00.000Z",
       updatedAt: "2025-01-01T00:00:00.000Z",
     })),
@@ -788,21 +789,30 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
     pattern: /^POST \/auth\/login$/,
     handler: ({ req, db }) => {
       const body = asRecord(req.body);
-      const email = str(body.email)?.toLowerCase();
+      const identifier = str(body.identifier) ?? str(body.email) ?? str(body.username);
       const password = str(body.password);
-      const user = db.users.find((u) => u.email.toLowerCase() === email);
-      if (!user || user.password !== password) return fail(401, "Invalid email or password.", "INVALID_CREDENTIALS");
+      const normalizedIdentifier = identifier?.trim().toLowerCase();
+      const user = db.users.find((u) =>
+        u.email.toLowerCase() === normalizedIdentifier ||
+        u.name.toLowerCase() === normalizedIdentifier,
+      );
+      if (!user || user.password !== password) return fail(401, "Invalid username/email or password.", "INVALID_CREDENTIALS");
       if (user.status !== "active") return fail(403, "This account has been deactivated.", "ACCOUNT_DISABLED");
       const token = `mock-${user.id}-${Math.random().toString(36).slice(2, 10)}`;
       db.sessions.set(token, user.id);
       user.lastLoginAt = nowIso();
       logActivity(db, user, "login", "auth", user.id, `${user.name} signed in`);
       const role = db.roles.find((r) => r.id === user.roleId);
-      return ok({
-        token,
-        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
-        user: { ...toPublicUser(user), permissions: role?.permissions ?? [] },
-      });
+      return {
+        status: 200,
+        body: {
+          success: true,
+          message: "Login successful.",
+          token,
+          expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+          user: { ...toPublicUser(user), permissions: role?.permissions ?? [] },
+        },
+      };
     },
   },
   {
@@ -810,7 +820,14 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
     handler: ({ user }) => {
       if (!user) return fail(401, "Not authenticated.", "UNAUTHORIZED");
       const role = defaultDb.roles.find((r) => r.id === user.roleId);
-      return ok({ ...toPublicUser(user), permissions: role?.permissions ?? [] });
+      return {
+        status: 200,
+        body: {
+          success: true,
+          message: "Authenticated successfully.",
+          user: { ...toPublicUser(user), permissions: role?.permissions ?? [] },
+        },
+      };
     },
   },
   {
@@ -1089,7 +1106,7 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
       const groups: PermissionGroup[] = PERMISSION_MODULES.map((m, index) => ({
         module: m.id,
         label: m.label,
-        description: m.description ?? null,
+        description: null,
         permissions: catalogue
           .filter((permission) => permission.module === m.id)
           .map((permission, i) => ({ ...permission, id: `perm_${index}_${i}` })),
@@ -1544,6 +1561,7 @@ function buildInventorySummary(d: MockDb, days: number) {
 
 function buildReport(d: MockDb, type: ReportType, from: string | null, to: string | null, status: string | null): ReportResult {
   const titles: Record<ReportType, string> = {
+    transfers: "Transfer Report",
     inventory: "Inventory Report",
     stock_in: "Stock In Report",
     stock_out: "Stock Out Report",
@@ -1625,7 +1643,7 @@ function buildReport(d: MockDb, type: ReportType, from: string | null, to: strin
       const items = byStatus(d.stockOuts.filter((s) => inRange(s.issuedAt, from, to)));
       rows = items.map((s) => ({
         reference: s.reference, date: s.issuedAt, type: STOCK_OUT_TYPE_LABELS[s.type], product: s.product?.name ?? "—", quantity: s.quantity, unit: s.unit,
-        party: s.customer?.name ?? s.customerName ?? "—", totalAmount: s.totalAmount ?? 0, status: MOVEMENT_STATUS_LABELS[s.status],
+        party: s.customer?.name ?? s.customerName ?? "—", totalAmount: s.totalAmount ?? 0, status: s.status === "partially_completed" ? "Partially Completed" : MOVEMENT_STATUS_LABELS[s.status],
       }));
       summary.push(
         { label: "Records", value: String(items.length) },
@@ -1746,27 +1764,19 @@ function buildReport(d: MockDb, type: ReportType, from: string | null, to: strin
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Entry point                                                         */
-/* ------------------------------------------------------------------ */
-
-export function handleApiRequest(req: MockRequest, database: MockDb = defaultDb): MockResponse {
-  const segments = req.path.split("/").filter(Boolean).map((s) => decodeURIComponent(s));
-  const route = `${req.method} /${segments.join("/")}`;
-
-  const user = parseToken(req.token);
-  const isAuthRoute = segments[0] === "auth" && segments[1] === "login";
-  if (!user && !isAuthRoute) {
-    return fail(401, "Authentication required.", "UNAUTHORIZED");
-  }
-
-  const ctx: Ctx = { req, db: database, user, segments };
+export function handleApiRequest(req: MockRequest): MockResponse {
+  const segments = req.path.split("/").filter(Boolean);
+  const ctx: Ctx = {
+    req,
+    db: defaultDb,
+    user: parseToken(req.token),
+    segments,
+  };
+  const requestKey = `${req.method} /${segments.join("/")}`;
 
   for (const special of SPECIALS) {
-    if (special.pattern.test(route)) return special.handler(ctx);
+    if (special.pattern.test(requestKey)) return special.handler(ctx);
   }
 
   return handleResource(ctx);
 }
-
-export { parsePermission, RESERVATION_STATUS_LABELS };

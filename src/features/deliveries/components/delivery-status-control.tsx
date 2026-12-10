@@ -4,7 +4,7 @@ import * as React from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { DELIVERY_STATUS_FLOW, DELIVERY_STATUS_LABELS, type DeliveryStatus } from "@/lib/constants";
+import { DELIVERY_STATUS_LABELS, type DeliveryStatus } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useUpdateDeliveryStatus } from "@/features/deliveries/hooks/use-deliveries";
 import { Button } from "@/components/ui/button";
@@ -22,11 +22,11 @@ export interface DeliveryStatusControlProps {
 }
 
 const NEXT_LABELS: Record<DeliveryStatus, Partial<Record<DeliveryStatus, string>>> = {
-  pending: { assigned: "Assign rider", cancelled: "Cancel delivery" },
-  assigned: { in_transit: "Mark in transit", cancelled: "Cancel delivery" },
+  pending: {},
+  assigned: {},
   in_transit: { delivered: "Mark delivered", failed: "Mark failed" },
   delivered: {},
-  failed: { assigned: "Reassign", cancelled: "Cancel delivery" },
+  failed: { in_transit: "Resume delivery" },
   cancelled: {},
 };
 
@@ -39,7 +39,7 @@ export function DeliveryStatusControl({ deliveryId, status, className, onUpdated
   const [pendingTarget, setPendingTarget] = React.useState<DeliveryStatus | null>(null);
   const [note, setNote] = React.useState("");
 
-  const allowed = DELIVERY_STATUS_FLOW[status] ?? [];
+  const allowed = Object.keys(NEXT_LABELS[status]) as DeliveryStatus[];
   const isTerminal = allowed.length === 0;
   const needsNote = pendingTarget === "failed";
 

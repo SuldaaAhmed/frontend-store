@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { Plus } from "lucide-react";
 
@@ -57,9 +58,9 @@ export default function UsersPage() {
 
   const handleDelete = async (user: User) => {
     await confirm({
-      title: `Delete ${user.name}?`,
-      description: "Their account will be removed permanently. This cannot be undone.",
-      confirmText: "Delete user",
+      title: `Deactivate ${user.name}?`,
+      description: "The user will be signed out and can be reactivated later.",
+      confirmText: "Deactivate",
       variant: "destructive",
       onConfirm: () => deleteUser.mutateAsync(user.id).then(() => undefined),
     });
@@ -71,19 +72,20 @@ export default function UsersPage() {
         title="Users"
         description="Team members who can sign in to StockFlow and what they can do."
         actions={
-          <PermissionGuard permission={PERMISSIONS.USER_CREATE}>
-            <Button type="button" onClick={() => setDialog({ open: true, user: null })}>
-              <Plus className="size-4" />
-              New user
-            </Button>
-          </PermissionGuard>
+          currentUser?.role?.name === "Super Admin" && (
+            <PermissionGuard permission={PERMISSIONS.USER_CREATE}>
+              <Button asChild>
+                <Link href="/users/new"><Plus className="size-4" />New user</Link>
+              </Button>
+            </PermissionGuard>
+          )
         }
       />
 
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
           <FilterBar onReset={resetFilters} activeCount={activeFilterCount}>
-            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search name or email…" />
+            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search name, username or email…" />
             <Select value={filters.roleId} onValueChange={(value) => setFilter("roleId", value)}>
               <SelectTrigger size="sm" className="w-44" aria-label="Filter by role">
                 <SelectValue />
@@ -103,7 +105,7 @@ export default function UsersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                {optionsFromLabels(USER_STATUS_LABELS).map((option) => (
+                {optionsFromLabels(USER_STATUS_LABELS).filter((option) => option.value !== "suspended").map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>

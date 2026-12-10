@@ -24,14 +24,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", remember: true },
+    defaultValues: { identifier: "", password: "", remember: true },
     mode: "onTouched",
   });
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
     try {
-      await login.mutateAsync({ email: values.email.trim(), password: values.password });
+      await login.mutateAsync({ identifier: values.identifier.trim(), password: values.password });
       onSuccess?.();
     } catch (error) {
       setServerError(getErrorMessage(error, "Unable to sign in. Please try again."));
@@ -39,7 +39,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   };
 
   const fillDemo = () => {
-    form.setValue("email", DEMO_CREDENTIALS.email, { shouldValidate: true });
+    form.setValue("identifier", DEMO_CREDENTIALS.email, { shouldValidate: true });
     form.setValue("password", DEMO_CREDENTIALS.password, { shouldValidate: true });
     setServerError(null);
   };
@@ -63,21 +63,15 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       <div className="space-y-4">
         <TextField
           control={form.control}
-          name="email"
-          label="Email address"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="you@company.com"
+          name="identifier"
+          label="Username or email"
+          type="text"
+          inputMode="text"
+          autoComplete="username"
+          placeholder="username or you@company.com"
           required
         />
-        <PasswordField
-          control={form.control}
-          name="password"
-          label="Password"
-          autoComplete="current-password"
-          required
-        />
+        <PasswordField control={form.control} name="password" label="Password" autoComplete="current-password" required />
         <CheckboxField control={form.control} name="remember" label="Keep me signed in on this device" />
       </div>
 

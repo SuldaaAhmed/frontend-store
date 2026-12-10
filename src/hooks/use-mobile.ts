@@ -2,24 +2,21 @@
 
 import * as React from "react";
 
-import { isBrowser } from "@/lib/utils";
+const DESKTOP_BREAKPOINT = 1024; // Tailwind's lg breakpoint.
 
-const DESKTOP_BREAKPOINT = 1024; // `lg` — sidebar becomes visible
+function getServerSnapshot(): boolean {
+  return false;
+}
 
-/** True when the viewport is narrower than the desktop breakpoint. */
+/** The viewport for client interactions. Use CSS breakpoints for layout. */
 export function useIsMobile(breakpoint: number = DESKTOP_BREAKPOINT): boolean {
-  const [isMobile, setIsMobile] = React.useState<boolean>(() =>
-    isBrowser() ? window.innerWidth < breakpoint : false,
-  );
-
-  React.useEffect(() => {
-    if (!isBrowser()) return;
-    const query = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const onChange = (event: MediaQueryListEvent | MediaQueryList) => setIsMobile(event.matches);
-    onChange(query);
+  const mediaQuery = "(width < " + breakpoint + "px)";
+  const subscribe = React.useCallback((onChange: () => void) => {
+    const query = window.matchMedia(mediaQuery);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, [breakpoint]);
+  }, [mediaQuery]);
+  const getSnapshot = React.useCallback(() => window.matchMedia(mediaQuery).matches, [mediaQuery]);
 
-  return isMobile;
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

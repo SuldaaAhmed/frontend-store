@@ -4,6 +4,7 @@ import * as React from "react";
 import { CalendarIcon, X } from "lucide-react";
 import { type DateRange as RdpDateRange } from "react-day-picker";
 
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -38,6 +39,7 @@ export function DateRangeFilter({
   numberOfMonths = 2,
 }: DateRangeFilterProps) {
   const [open, setOpen] = React.useState(false);
+  const compact = useIsMobile(640);
   const preset = detectPreset(value ?? undefined);
 
   const handleSelect = (range: RdpDateRange | undefined) => {
@@ -46,20 +48,20 @@ export function DateRangeFilter({
   };
 
   return (
-    <div className={cn("flex items-center gap-1", className)}>
+    <div className={cn("flex min-w-0 max-w-full items-center gap-1", className)}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
             variant="outline"
-            className={cn("justify-start px-3 font-normal", !value?.from && !value?.to && "text-muted-foreground")}
+            className={cn("min-w-0 max-w-full justify-start px-3 font-normal", !value?.from && !value?.to && "text-muted-foreground")}
           >
             <CalendarIcon className="text-muted-foreground size-4" />
-            <span className="hidden sm:inline">{formatDateRange(value)}</span>
-            <span className="sm:hidden">{placeholder}</span>
+            <span className="hidden truncate sm:inline">{formatDateRange(value)}</span>
+            <span className="truncate sm:hidden">{value?.from ? formatDateRange(value) : placeholder}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="flex w-auto flex-col gap-3 p-3" align={align}>
+        <PopoverContent className="flex w-auto min-w-0 flex-col gap-3 p-2 sm:p-3" align={align}>
           {showPresets && (
             <div className="flex flex-wrap gap-1">
               {DATE_RANGE_PRESETS.map((item) => (
@@ -83,7 +85,7 @@ export function DateRangeFilter({
             mode="range"
             selected={value?.from ? { from: value.from, to: value.to } : undefined}
             onSelect={handleSelect}
-            numberOfMonths={numberOfMonths}
+            numberOfMonths={compact ? 1 : numberOfMonths}
             defaultMonth={value?.from ?? new Date()}
           />
           <div className="flex items-center justify-end gap-2 border-t pt-3">

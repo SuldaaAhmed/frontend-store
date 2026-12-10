@@ -74,6 +74,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
     setMobileOpen(false);
+  } else if (mobileOpen && !isMobile) {
+    setMobileOpen(false);
   }
 
   const value = React.useMemo<SidebarContextValue>(
@@ -83,29 +85,30 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarContext.Provider value={value}>
-      <div className="bg-muted/30 min-h-screen">
-        {!isMobile && (
-          <aside
-            data-slot="desktop-sidebar"
-            className={cn(
-              "bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden border-r border-sidebar-border transition-[width] duration-200 ease-linear lg:block",
-              collapsed ? "w-sidebar-collapsed" : "w-sidebar",
-            )}
-          >
-            <AppSidebar collapsed={collapsed} onToggle={toggle} />
-          </aside>
-        )}
+      <div className="bg-muted/30 min-h-dvh">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2">
+          Skip to content
+        </a>
+        <aside
+          data-slot="desktop-sidebar"
+          className={cn(
+            "bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden border-r border-sidebar-border transition-[width] duration-200 ease-linear lg:block",
+            collapsed ? "w-sidebar-collapsed" : "w-sidebar",
+          )}
+        >
+          <AppSidebar collapsed={collapsed} onToggle={toggle} />
+        </aside>
 
         <MobileSidebar open={mobileOpen} onOpenChange={setMobileOpen} />
 
         <div
           className={cn(
-            "flex min-h-screen flex-col transition-[padding] duration-200 ease-linear",
-            !isMobile && (collapsed ? "lg:pl-sidebar-collapsed" : "lg:pl-sidebar"),
+            "flex min-h-dvh min-w-0 flex-col transition-[padding] duration-200 ease-linear",
+            collapsed ? "lg:pl-sidebar-collapsed" : "lg:pl-sidebar",
           )}
         >
           <Topbar onToggleSidebar={() => (isMobile ? setMobileOpen(true) : toggle())} />
-          <main className="flex-1 p-4 md:p-6 xl:p-8">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-3 py-4 sm:p-5 md:p-6 xl:p-8">{children}</main>
         </div>
       </div>
     </SidebarContext.Provider>

@@ -50,6 +50,7 @@ export function useCreateCustomer() {
     mutationFn: (input) => customersService.create(input),
     invalidate: [customerKeys.lists(), customerKeys.options()],
     successMessage: "Customer created successfully",
+    showErrorToast: false,
   });
 }
 

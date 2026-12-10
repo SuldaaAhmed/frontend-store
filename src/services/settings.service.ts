@@ -31,7 +31,7 @@ export const settingsService = {
   },
 
   async changePassword(input: ChangePasswordInput): Promise<void> {
-    await apiClient.put(API_ENDPOINTS.AUTH.PASSWORD, {
+    await apiClient.patch(API_ENDPOINTS.AUTH.PASSWORD, {
       currentPassword: input.currentPassword,
       newPassword: input.newPassword,
     });

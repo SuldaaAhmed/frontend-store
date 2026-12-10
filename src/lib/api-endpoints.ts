@@ -12,15 +12,17 @@ export const API_ENDPOINTS = {
     LOGOUT: "/auth/logout",
     ME: "/auth/me",
     PROFILE: "/auth/profile",
-    PASSWORD: "/auth/password",
+    PASSWORD: "/auth/change-password",
   },
+
   DASHBOARD: {
-    SUMMARY: "/dashboard/summary",
+    SUMMARY: "/dashboard/overview",
     INVENTORY_SUMMARY: "/dashboard/inventory-summary",
-    LOW_STOCK: "/dashboard/low-stock",
-    OUT_OF_STOCK: "/dashboard/out-of-stock",
+    LOW_STOCK: "/inventory/low-stock",
+    OUT_OF_STOCK: "/inventory/out-of-stock",
     RECENT_ACTIVITIES: "/dashboard/recent-activities",
   },
+
   CATEGORIES: {
     LIST: "/categories",
     DETAIL: (categoryId: ID) => `/categories/${id(categoryId)}`,
@@ -38,6 +40,7 @@ export const API_ENDPOINTS = {
   USERS: {
     LIST: "/users",
     DETAIL: (userId: ID) => `/users/${id(userId)}`,
+    PASSWORD: (userId: ID) => `/users/${id(userId)}/password`,
     STATUS: (userId: ID) => `/users/${id(userId)}/status`,
   },
   ROLES: {
@@ -67,47 +70,55 @@ export const API_ENDPOINTS = {
     LIST: "/deliveries",
     DETAIL: (deliveryId: ID) => `/deliveries/${id(deliveryId)}`,
     STATUS: (deliveryId: ID) => `/deliveries/${id(deliveryId)}/status`,
-    STAFF_LIST: "/deliveries/delivery-staff",
-    STAFF_DETAIL: (staffId: ID) => `/deliveries/delivery-staff/${id(staffId)}`,
+    STAFF_LIST: "/deliveries/staff",
+    STAFF_DETAIL: (staffId: ID) => `/deliveries/staff/${id(staffId)}`,
   },
   VERIFICATION: {
-    LIST: "/verification",
-    DETAIL: (recordId: ID) => `/verification/${id(recordId)}`,
-    APPROVE: (recordId: ID) => `/verification/${id(recordId)}/approve`,
-    REJECT: (recordId: ID) => `/verification/${id(recordId)}/reject`,
+    LIST: "/verifications",
+    DETAIL: (recordId: ID) => `/verifications/${id(recordId)}`,
+    APPROVE: (recordId: ID) => `/verifications/${id(recordId)}/approve`,
+    REJECT: (recordId: ID) => `/verifications/${id(recordId)}/review`,
   },
   RESERVATIONS: {
     LIST: "/reservations",
     DETAIL: (reservationId: ID) => `/reservations/${id(reservationId)}`,
-    APPROVE: (reservationId: ID) => `/reservations/${id(reservationId)}/approve`,
-    REJECT: (reservationId: ID) => `/reservations/${id(reservationId)}/reject`,
-    FULFILL: (reservationId: ID) => `/reservations/${id(reservationId)}/fulfill`,
+    APPROVE: (reservationId: ID) => `/reservations/${id(reservationId)}/complete`,
+    REJECT: (reservationId: ID) => `/reservations/${id(reservationId)}/cancel`,
+    FULFILL: (reservationId: ID) => `/reservations/${id(reservationId)}/complete`,
     CANCEL: (reservationId: ID) => `/reservations/${id(reservationId)}/cancel`,
   },
   ADJUSTMENTS: {
     LIST: "/adjustments",
     DETAIL: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}`,
     APPROVE: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}/approve`,
-    REJECT: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}/reject`,
+    REJECT: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}`,
   },
-  DAMAGED_PRODUCTS: {
-    LIST: "/damaged-products",
-    DETAIL: (recordId: ID) => `/damaged-products/${id(recordId)}`,
-    APPROVE: (recordId: ID) => `/damaged-products/${id(recordId)}/approve`,
-    REJECT: (recordId: ID) => `/damaged-products/${id(recordId)}/reject`,
-    DISPOSE: (recordId: ID) => `/damaged-products/${id(recordId)}/dispose`,
-  },
+  DAMAGED_PRODUCTS: { LIST: "/damaged-products", DETAIL: (recordId: ID) => `/damaged-products/${id(recordId)}` },
   NOTIFICATIONS: {
     LIST: "/notifications",
     UNREAD_COUNT: "/notifications/unread-count",
-    READ: (notificationId: ID) => `/notifications/${id(notificationId)}/read`,
-    READ_ALL: "/notifications/read-all",
+    READ: (notificationId: ID) => `/notifications/${id(notificationId)}`,
+    READ_ALL: "/notifications/mark-all-read",
   },
   ACTIVITY_LOGS: {
     LIST: "/activity-logs",
   },
   REPORTS: {
-    GENERATE: (type: string) => `/reports/${id(type)}`,
+    GENERATE: (type: string) => {
+      const reportRoutes: Record<string, string> = {
+        inventory: "inventory",
+        stock_in: "stock-in",
+        stock_out: "stock-out",
+        deliveries: "deliveries",
+        verification: "verifications",
+        adjustments: "adjustments",
+        damaged_products: "damaged-products",
+      };
+
+      const route = reportRoutes[type] ?? type;
+
+      return `/reports/${id(route)}`;
+    },
   },
   SETTINGS: {
     STORE: "/settings/store",

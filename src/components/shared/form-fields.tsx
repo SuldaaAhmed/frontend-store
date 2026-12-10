@@ -73,7 +73,7 @@ interface FieldShellProps {
 
 function FieldShell({ id, label, required, description, error, className, children }: FieldShellProps) {
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("min-w-0 space-y-2 wrap-anywhere", className)}>
       {label !== undefined && label !== null && (
         <Label htmlFor={id}>
           {label}
@@ -521,7 +521,7 @@ export function SwitchField<TFieldValues extends FieldValues = FieldValues>({
       render={({ field, fieldState }) => {
         const f = erase(field);
         return (
-          <div className={cn("flex items-start justify-between gap-4 rounded-lg border p-3", className)}>
+          <div className={cn("flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3", className)}>
             <div className="space-y-1">
               {label && <Label htmlFor={id}>{label}</Label>}
               {description && <p className="text-muted-foreground text-xs">{description}</p>}
@@ -634,7 +634,7 @@ export function RadioGroupField<TFieldValues extends FieldValues = FieldValues>(
                 <Label
                   key={option.value}
                   htmlFor={`${id}-${option.value}`}
-                  className="hover:bg-accent/50 flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-medium has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                  className="hover:bg-accent/50 flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-medium has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5"
                 >
                   <RadioGroupItem value={option.value} id={`${id}-${option.value}`} className="mt-0.5" />
                   <span className="space-y-1">
@@ -731,7 +731,7 @@ export function FormSection({
 }) {
   return (
     <section className={cn("space-y-4", className)}>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             {Icon && <Icon className="text-muted-foreground size-4" />}
@@ -759,14 +759,13 @@ export function FormRow({
     1: "grid-cols-1",
     2: "grid-cols-1 sm:grid-cols-2",
     3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
-    4: "grid-cols-2 lg:grid-cols-4",
+    4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
   }[cols];
-  return <div className={cn("grid gap-4", colsClass, className)}>{children}</div>;
+  return <div className={cn("grid min-w-0 gap-4", colsClass, className)}>{children}</div>;
 }
 
 export interface FormActionsProps {
   onCancel?: () => void;
-  onSubmit?: () => void;
   submitLabel?: React.ReactNode;
   cancelLabel?: React.ReactNode;
   isSubmitting?: boolean;
@@ -777,7 +776,6 @@ export interface FormActionsProps {
 
 export function FormActions({
   onCancel,
-  onSubmit,
   submitLabel = "Save changes",
   cancelLabel = "Cancel",
   isSubmitting = false,
@@ -788,22 +786,20 @@ export function FormActions({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col-reverse gap-2 border-t bg-background py-3 sm:sticky sm:bottom-0 sm:z-10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
         className,
       )}
     >
       <div className="flex items-center gap-2">{extra}</div>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
             {cancelLabel}
           </Button>
         )}
-        {onSubmit && (
-          <Button type="submit" onClick={onSubmit} disabled={isSubmitting || submitDisabled}>
-            {isSubmitting ? "Saving…" : submitLabel}
-          </Button>
-        )}
+        <Button type="submit" disabled={isSubmitting || submitDisabled}>
+          {isSubmitting ? "Saving…" : submitLabel}
+        </Button>
       </div>
     </div>
   );

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Loader2, Save, ShieldCheck } from "lucide-react";
 
+import { useAuth } from "@/providers/auth-provider";
+import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/features/roles/types/role.types";
 import { useRolePermissions, useUpdateRolePermissions } from "@/features/roles/hooks/use-roles";
@@ -20,6 +22,7 @@ export interface RolePermissionsEditorProps {
 
 /** Standalone permission editor for a role (used on `/roles/[id]/permissions`). */
 export function RolePermissionsEditor({ role, className, onSave }: RolePermissionsEditorProps) {
+  const { user, hasPermission } = useAuth();
   const { data: stored, isLoading, error, refetch } = useRolePermissions(role.id);
   const updatePermissions = useUpdateRolePermissions();
   const [draft, setDraft] = React.useState<string[] | null>(null);
@@ -35,7 +38,7 @@ export function RolePermissionsEditor({ role, className, onSave }: RolePermissio
     onSave?.();
   };
 
-  const locked = role.isSystem;
+  const locked = role.isSystem || user?.role?.name !== "Super Admin" || !hasPermission(PERMISSIONS.ROLE_MANAGE);
 
   return (
     <Card className={className}>
@@ -45,7 +48,7 @@ export function RolePermissionsEditor({ role, className, onSave }: RolePermissio
           Permissions for {role.name}
         </CardTitle>
         <CardDescription>
-          {locked ? "System roles are locked to protect core workflows." : "Tick the actions users with this role should be allowed to perform."}
+          {locked ? "You can view the permissions assigned to this role." : "Tick the actions users with this role should be allowed to perform."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -70,7 +73,7 @@ export function RolePermissionsEditor({ role, className, onSave }: RolePermissio
             value={current}
             onChange={(permissions) => setDraft(permissions)}
             disabled={locked}
-            disabledReason="System role — cannot be modified"
+            disabledReason="Read only — cannot be modified"
           />
         )}
 

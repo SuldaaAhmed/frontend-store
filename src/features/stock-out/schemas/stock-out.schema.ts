@@ -12,6 +12,8 @@ export const stockOutSchema = z
       .min(1, "Quantity must be at least 1"),
     customerId: z.string().optional(),
     customerName: z.string().trim().max(120, "Customer name must be at most 120 characters").optional(),
+    sampleTakenBy: z.string().trim().max(120).optional(),
+    samplePurpose: z.string().trim().max(500).optional(),
     deliveryStaffId: z.string().optional(),
     destination: z.string().trim().max(200, "Destination must be at most 200 characters").optional(),
     note: z.string().trim().max(500, "Note must be at most 500 characters").optional(),
@@ -32,8 +34,14 @@ export const stockOutSchema = z
     if (values.type === "transfer_out" && !values.destination?.trim()) {
       ctx.addIssue({ code: "custom", path: ["destination"], message: "Enter the destination location" });
     }
-    if (values.type === "sample" && !values.customerName?.trim() && !values.customerId) {
-      ctx.addIssue({ code: "custom", path: ["customerName"], message: "Enter who received the sample" });
+    if (values.type === "sample" && !values.customerName?.trim()) {
+      ctx.addIssue({ code: "custom", path: ["customerName"], message: "Enter who received the gift" });
+    }
+    if (values.type === "sample" && !values.sampleTakenBy) {
+      ctx.addIssue({ code: "custom", path: ["sampleTakenBy"], message: "Enter who issued the gift" });
+    }
+    if (values.type === "sample" && !values.samplePurpose) {
+      ctx.addIssue({ code: "custom", path: ["samplePurpose"], message: "Enter the purpose" });
     }
   });
 

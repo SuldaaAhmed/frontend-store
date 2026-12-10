@@ -27,7 +27,7 @@ export function EditStockOutView({ recordId }: EditStockOutViewProps) {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
         title={`Edit ${record.reference}`}
-        description="Update the quantity, price or recipient."
+        description="Update the note or recipient details."
         backHref={`/stock-out/${record.id}`}
         backLabel="Back to record"
       />
