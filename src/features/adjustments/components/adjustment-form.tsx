@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,7 +38,6 @@ export interface AdjustmentFormProps {
 const TYPE_OPTIONS: { value: AdjustmentType; label: string; description: string }[] = [
   { value: "increase", label: ADJUSTMENT_TYPE_LABELS.increase, description: "Add units — found stock, mis-pick returned, etc." },
   { value: "decrease", label: ADJUSTMENT_TYPE_LABELS.decrease, description: "Remove units — loss, expiry, theft, count error…" },
-  { value: "recount", label: ADJUSTMENT_TYPE_LABELS.recount, description: "Set the stock to an exact counted quantity" },
 ];
 
 export function AdjustmentForm({ defaultProductId, onSuccess, onCancel, className, submitLabel }: AdjustmentFormProps) {
@@ -59,9 +59,7 @@ export function AdjustmentForm({ defaultProductId, onSuccess, onCancel, classNam
   const projected = selectedProduct
     ? type === "increase"
       ? selectedProduct.quantity + quantity
-      : type === "decrease"
-        ? Math.max(0, selectedProduct.quantity - quantity)
-        : quantity
+      : Math.max(0, selectedProduct.quantity - quantity)
     : null;
 
   const onSubmit = async (values: AdjustmentFormSchema) => {
@@ -108,17 +106,17 @@ export function AdjustmentForm({ defaultProductId, onSuccess, onCancel, classNam
         </FormSection>
 
         <FormSection title="Correction" description="What kind of change and how large." icon={SlidersHorizontal}>
+          <p className="text-sm">For an exact physical count, use <Link href="/verification/new" className="underline">Stock Verification</Link>.</p>
           <RadioGroupField control={form.control} name="type" options={TYPE_OPTIONS} orientation="horizontal" />
           <FormRow cols={2} className="mt-4">
             <NumberField
               control={form.control}
               name="quantity"
-              label={type === "recount" ? "Counted quantity" : `Quantity${selectedProduct ? ` (${selectedProduct.unit})` : ""}`}
-              min={type === "recount" ? 0 : 1}
+              label={`Quantity${selectedProduct ? ` (${selectedProduct.unit})` : ""}`}
+              min={1}
               max={type === "decrease" ? selectedProduct?.quantity || undefined : undefined}
               required
               suffix={selectedProduct?.unit}
-              description={type === "recount" ? "The stock level will be set to exactly this number." : undefined}
             />
             <SelectField control={form.control} name="reason" label="Reason" options={optionsFromLabels(ADJUSTMENT_REASON_LABELS).filter((option) => option.value !== ("" as AdjustmentReason))} required />
           </FormRow>

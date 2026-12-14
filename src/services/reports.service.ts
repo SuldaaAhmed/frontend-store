@@ -4,6 +4,7 @@ import type { ApiResponse } from "@/types/api.types";
 import type { ReportType } from "@/lib/constants";
 import {
   REPORT_META,
+  type DailyOperationsResult,
   type ReportColumn,
   type ReportParams,
   type ReportResult,
@@ -18,7 +19,11 @@ const status: ReportColumn = { key: "status", label: "Status", format: "status" 
 const columns: Record<ReportType, ReportColumn[]> = {
   stock_in: [reference, date, { key: "type", label: "Type" }, products, { key: "party", label: "Source" }, status],
   stock_out: [reference, date, { key: "type", label: "Type" }, products, { key: "party", label: "Recipient" }, status],
-  transfers: [reference, date, { key: "direction", label: "Direction" }, { key: "party", label: "Store" }, products, status],
+  transfers: [reference, { key: "direction", label: "Transfer type" }, { key: "date", label: "Date and time", format: "datetime" },
+    { key: "source", label: "From" }, { key: "destination", label: "To" },
+    { key: "productCount", label: "Products", format: "number" }, { key: "totalQuantity", label: "Total quantity", format: "number" },
+    { key: "good", label: "Good", format: "number" }, { key: "damaged", label: "Damaged", format: "number" },
+    { key: "missing", label: "Missing", format: "number" }, { key: "createdBy", label: "Created by" }, status],
   inventory: [products, { key: "currentQuantity", label: "Quantity", format: "number" }, status],
   deliveries: [reference, { key: "pickedUpAt", label: "Picked up", format: "date" }, { key: "staff", label: "Delivery staff" }, status],
   verification: [reference, { key: "verificationDate", label: "Date", format: "date" }, status],
@@ -30,7 +35,7 @@ interface ReportRow extends ReportRecord {
   status?: string;
   product?: { name: string; minimumStock?: number };
   currentQuantity?: number;
-  items?: { product?: { name: string; unit?: string }; receivedQuantity?: number; quantity?: number }[];
+  items?: { product?: { name: string; unit?: string }; receivedQuantity?: number; quantity?: number; good?: number; damaged?: number; missing?: number }[];
   deliveryStaff?: { fullName: string };
   customer?: { fullName: string };
 }
@@ -52,6 +57,12 @@ export interface DailyStockMovementResult {
 }
 
 export const reportsService = {
+  async dailyOperations(date?: string) {
+    return unwrap(await apiClient.get<ApiResponse<DailyOperationsResult>>(
+      "/reports/daily-operations", { params: { date } },
+    ));
+  },
+
   async dailyStockMovement(startDate: string, endDate: string): Promise<DailyStockMovementResult> {
     return unwrap(await apiClient.get<ApiResponse<DailyStockMovementResult>>(
       "/reports/daily-stock-movement",
@@ -70,12 +81,17 @@ export const reportsService = {
     const rows = data.map((row) => ({
       ...row,
       type: typeNames[String(row.type)] ?? row.type,
-      direction: row.direction === "IN" ? "In" : row.direction === "OUT" ? "Out" : undefined,
+      direction: row.direction === "IN" ? "Transfer In" : row.direction === "OUT" ? "Transfer Out" : undefined,
       party: row.sourceStoreName ?? row.destinationStoreName ?? row.supplierName ??
         row.customer?.fullName ?? row.cashCustomerName ?? row.sampleGivenTo,
       products: row.product?.name ?? row.items?.map((item) => {
         const quantity = item.receivedQuantity ?? item.quantity;
-        return [item.product?.name, quantity, item.product?.unit].filter((part) => part != null).join(" ");
+        const name = [item.product?.name, quantity, item.product?.unit].filter((part) => part != null).join(" ");
+        if (type === "transfers" && item.good !== undefined) {
+          const pending = (quantity ?? 0) - item.good - (item.damaged ?? 0) - (item.missing ?? 0);
+          return `${name} sent (${item.good} received, ${item.damaged} damaged, ${item.missing} missing, ${pending} pending)`;
+        }
+        return name;
       }).join(", "),
       staff: row.deliveryStaff?.fullName,
       status: row.status === "RECEIVED" ? "completed" : row.status === "ON_DELIVERY" ? "in_transit" :

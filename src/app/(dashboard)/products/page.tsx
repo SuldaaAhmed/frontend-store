@@ -45,7 +45,7 @@ export default function ProductsPage() {
   const handleDelete = async (product: Product) => {
     await confirm({
       title: `Delete "${product.name}"?`,
-      description: "This will permanently remove the product and its stock history.",
+      description: "This makes the product inactive and preserves its stock history.",
       confirmText: "Delete product",
       variant: "destructive",
       onConfirm: () => deleteProduct.mutateAsync(product.id).then(() => undefined),
@@ -56,7 +56,7 @@ export default function ProductsPage() {
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         title="Products"
-        description="Manage your catalogue: pricing, stock levels and suppliers."
+        description="Manage products, categories and stock levels."
         actions={
           <PermissionGuard permission={PERMISSIONS.PRODUCT_CREATE}>
             <Button type="button" onClick={() => setDialog({ open: true, product: null })}>
@@ -70,7 +70,7 @@ export default function ProductsPage() {
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
           <FilterBar onReset={resetFilters} activeCount={activeFilterCount}>
-            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search name or SKU…" />
+            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search product name…" />
             <Select value={filters.categoryId} onValueChange={(value) => setFilter("categoryId", value)}>
               <SelectTrigger size="sm" className="w-44" aria-label="Filter by category">
                 <SelectValue />

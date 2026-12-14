@@ -14,6 +14,10 @@ export interface ReportFiltersValue {
   range: DateRange | undefined;
   status: string;
   search?: string;
+  direction?: "IN" | "OUT";
+  reference?: string;
+  store?: string;
+  product?: string;
 }
 
 export interface ReportFiltersProps {
@@ -30,8 +34,14 @@ function statusOptionsFor(type: ReportType) {
   switch (type) {
     case "deliveries":
       return optionsFromLabels(DELIVERY_STATUS_LABELS).filter(({ value }) => ["in_transit", "delivered", "failed"].includes(value));
-    case "stock_out":
     case "transfers":
+      return [
+        { value: "dispatched", label: "Dispatched" },
+        { value: "partially_received", label: "Partially Received" },
+        { value: "partially_completed", label: "Partially Completed" },
+        { value: "completed", label: "Completed" },
+      ];
+    case "stock_out":
       return [{ value: "partially_completed", label: "Partially Completed" }, { value: "completed", label: "Completed" }];
     case "verification":
       return optionsFromLabels(VERIFICATION_STATUS_LABELS);
@@ -67,7 +77,14 @@ export function ReportFilters({ type, value, onChange, onApply, className }: Rep
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label="Search report" placeholder="Search report" className="h-8 w-48" value={value.search ?? ""} onChange={(event) => patch({ search: event.target.value })} />
+        {type === "transfers" ? <>
+          <Select value={value.direction ?? "all"} onValueChange={direction => patch({ direction: direction === "IN" || direction === "OUT" ? direction : undefined })}>
+            <SelectTrigger size="sm" className="w-40" aria-label="Transfer type"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">All transfers</SelectItem><SelectItem value="IN">Transfer In</SelectItem><SelectItem value="OUT">Transfer Out</SelectItem></SelectContent>
+          </Select>
+          {([["reference", "Transfer reference"], ["store", "External store"], ["product", "Product name"]] as const).map(([key, label]) =>
+            <Input key={key} aria-label={label} placeholder={label} className="h-8 w-44" value={value[key] ?? ""} onChange={event => patch({ [key]: event.target.value })} />)}
+        </> : <Input aria-label="Search report" placeholder="Search report" className="h-8 w-48" value={value.search ?? ""} onChange={(event) => patch({ search: event.target.value })} />}
         {dated && <DateRangeFilter value={value.range} onChange={(range) => patch({ range })} placeholder="All time" />}
         {statuses && (
           <Select value={value.status} onValueChange={(status) => patch({ status })}>
@@ -102,6 +119,10 @@ export function toReportParams(value: ReportFiltersValue): ReportParams {
   return {
     from: value.range?.from ? new Date(value.range.from).toISOString() : undefined,
     to: value.range?.to ? new Date(new Date(value.range.to).setHours(23, 59, 59, 999)).toISOString() : undefined,
+    direction: value.direction,
+    reference: value.reference?.trim() || undefined,
+    store: value.store?.trim() || undefined,
+    product: value.product?.trim() || undefined,
     search: value.search?.trim() || undefined,
     status: value.status !== "all" ? value.status : undefined,
   };

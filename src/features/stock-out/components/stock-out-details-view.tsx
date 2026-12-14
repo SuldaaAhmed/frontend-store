@@ -55,8 +55,16 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
 
   const items = [
     { label: "Type", value: <StockOutTypeBadge type={record.type} /> },
-    { label: "Status", value: <StatusBadge status={record.status} label={stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} /> },
-    { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "—"}</button> },
+    { label: "Status", value: <StatusBadge status={record.transferStatus ?? record.status} label={record.transferStatus ? undefined : stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} /> },
+    ...(record.items ?? []).flatMap(item => item.itemCorrection ? [{
+      label: "Audited correction", value: item.product?.name + " / " + item.itemCorrection.id,
+    }] : []),
+    ...(record.transferStatus ? [
+      { label: "Source warehouse", value: record.sourceWarehouse?.name },
+      { label: "Products", value: <ul>{record.items?.map(item => <li key={item.productId}>{item.product?.name} ? {formatQuantity(item.quantity, item.product?.unit)}{item.note ? ` ? ${item.note}` : ""}</li>)}</ul> },
+    ] : [
+      { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "?"}</button> },
+    ]),
     { label: "Quantity", value: <span className="font-semibold text-destructive tabular-nums">−{formatQuantity(record.quantity, record.unit)}</span> },
     { label: "Issued at", value: formatDateTime(record.issuedAt) },
     { label: "Issued by", value: record.createdBy ?? "System" },
@@ -65,6 +73,11 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
     ...(record.deliveryStaff?.name ? [{ label: "Delivery staff", value: <span className="inline-flex items-center gap-1.5"><Truck className="size-3.5" />{record.deliveryStaff.name}</span> }] : []),
     ...(record.deliveryId ? [{ label: "Delivery", value: <button type="button" className="hover:text-primary font-mono text-xs" onClick={() => router.push(`/deliveries/${record.deliveryId}`)}>View delivery →</button> }] : []),
     ...(record.destination ? [{ label: record.type === "transfer_out" ? "Destination location" : "Destination", value: <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 size-3.5 shrink-0" />{record.destination}</span>, span: 2 as const }] : []),
+    ...[
+      ["Transfer reason", record.transferReason], ["Recipient phone", record.phone],
+      ["Recipient position", record.recipientPosition], ["Driver", record.driverName],
+      ["Driver phone", record.driverPhone], ["Vehicle registration", record.vehicleRegistration], ["Vehicle type", record.vehicleType],
+    ].filter(([, value]) => value).map(([label, value]) => ({ label: label!, value })),
     ...(record.note ? [{ label: "Note", value: <span className="inline-flex items-start gap-1.5"><StickyNote className="mt-0.5 size-3.5 shrink-0" />{record.note}</span>, span: 2 as const }] : []),
   ];
 
@@ -75,8 +88,8 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
         description={`${STOCK_OUT_TYPE_LABELS[record.type] ?? record.type} · issued ${formatDateTime(record.issuedAt)}`}
         backHref="/stock-out"
         backLabel="Back to stock out"
-        badge={<StatusBadge status={record.status} label={stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} />}
-        actions={
+        badge={<StatusBadge status={record.transferStatus ?? record.status} label={record.transferStatus ? undefined : stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} />}
+        actions={!record.transferStatus && (
           <div className="flex gap-2">
             <PermissionGuard permission={PERMISSIONS.STOCK_OUT_UPDATE}>
               <Button variant="outline" size="sm" onClick={() => router.push(`/stock-out/${record.id}/edit`)}>
@@ -91,7 +104,7 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
               </Button>
             </PermissionGuard>
           </div>
-        }
+        )}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

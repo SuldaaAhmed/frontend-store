@@ -7,49 +7,51 @@ import type {
   CreateVerificationInput,
   UpdateVerificationInput,
   Verification,
-  VerificationDecisionInput,
   VerificationListParams,
 } from "@/features/verification/types/verification.types";
 
+type Count = Pick<Verification, "id" | "createdAt" | "updatedAt" | "note" | "approvedBy" | "approvedAt"> & {
+  referenceNumber: string;
+  status: "DRAFT" | "REVIEWED" | "APPROVED" | "CANCELLED";
+  createdBy: Verification["requestedBy"];
+  reviewedBy?: Verification["verifiedBy"];
+  reviewedAt?: string | null;
+  items: { id: string; product: { name: string; unit: string }; systemQuantity: number; physicalQuantity: number; note?: string }[];
+};
+
+function mapCount(row: Count): Verification {
+  return {
+    ...row, type: "physical_count", reference: row.referenceNumber,
+    status: ({ DRAFT: "draft", REVIEWED: "reviewed", APPROVED: "approved", CANCELLED: "cancelled" } as const)[row.status],
+    requestedBy: row.createdBy, verifiedBy: row.reviewedBy, verifiedAt: row.reviewedAt,
+    items: row.items.map(i => ({ id: i.id, productName: i.product.name + " (" + i.product.unit + ")",
+      expectedQuantity: i.systemQuantity, receivedQuantity: i.physicalQuantity, note: i.note })),
+    totalExpected: row.items.reduce((n, i) => n + i.systemQuantity, 0),
+    totalVerified: row.items.reduce((n, i) => n + i.physicalQuantity, 0),
+  };
+}
+
+const routes = API_ENDPOINTS.VERIFICATION;
 export const verificationService = {
-  async list(params?: VerificationListParams): Promise<PaginatedResponse<Verification>> {
-    const response = await apiClient.get<ApiListResponse<Verification>>(API_ENDPOINTS.VERIFICATION.LIST, {
-      params,
-    });
-    return toPaginated(response);
+  async list({ from, to, status, ...params }: VerificationListParams = {}): Promise<PaginatedResponse<Verification>> {
+    const page = toPaginated(await apiClient.get<ApiListResponse<Count>>(routes.LIST, {
+      params: { ...params, startDate: from, endDate: to, status: status?.toUpperCase() },
+    }));
+    return { ...page, data: page.data.map(mapCount) };
   },
-
-  async getById(id: ID): Promise<Verification> {
-    return unwrap(
-      await apiClient.get<ApiResponse<Verification>>(API_ENDPOINTS.VERIFICATION.DETAIL(id)),
-    );
+  async getById(id: ID) {
+    return mapCount(unwrap(await apiClient.get<ApiResponse<Count>>(routes.DETAIL(id))));
   },
-
-  async create(input: CreateVerificationInput): Promise<Verification> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Verification>>(API_ENDPOINTS.VERIFICATION.LIST, input),
-    );
+  async create(input: CreateVerificationInput) {
+    return mapCount(unwrap(await apiClient.post<ApiResponse<Count>>(routes.LIST, input)));
   },
-
-  async update(id: ID, input: UpdateVerificationInput): Promise<Verification> {
-    return unwrap(
-      await apiClient.patch<ApiResponse<Verification>>(API_ENDPOINTS.VERIFICATION.DETAIL(id), input),
-    );
+  async update(id: ID, input: UpdateVerificationInput) {
+    return mapCount(unwrap(await apiClient.patch<ApiResponse<Count>>(routes.DETAIL(id), input)));
   },
-
-  async approve(id: ID, input?: VerificationDecisionInput): Promise<Verification> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Verification>>(API_ENDPOINTS.VERIFICATION.APPROVE(id), input ?? {}),
-    );
+  async review(id: ID) {
+    return apiClient.patch(routes.REVIEW(id), {});
   },
-
-  async reject(id: ID, input?: VerificationDecisionInput): Promise<Verification> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Verification>>(API_ENDPOINTS.VERIFICATION.REJECT(id), input ?? {}),
-    );
-  },
-
-  async remove(id: ID): Promise<void> {
-    await apiClient.delete(API_ENDPOINTS.VERIFICATION.DETAIL(id));
+  async approve(id: ID) {
+    return apiClient.patch(routes.APPROVE(id), {});
   },
 };

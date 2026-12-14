@@ -5,12 +5,10 @@ export interface StoreSettings {
   phone?: string;
   email?: string;
   website?: string;
-  currency: string;
+  currency: "KES";
   timezone?: string;
-  lowStockAlerts: boolean;
   lowStockThreshold: number;
   receiptFooter?: string;
-  taxRate: number;
   openingTime?: string;
   closingTime?: string;
   logoUrl?: string | null;
@@ -30,14 +28,14 @@ export interface ProfileSettings {
 export interface NotificationSettings {
   lowStock: boolean;
   outOfStock: boolean;
-  deliveries: boolean;
-  verifications: boolean;
-  reservations: boolean;
-  adjustments: boolean;
-  damagedProducts: boolean;
-  email: boolean;
-  push: boolean;
-  weeklyDigest: boolean;
+  stockIn: boolean;
+  stockOut: boolean;
+  delivery: boolean;
+  adjustment: boolean;
+  damagedProduct: boolean;
+  newProduct: boolean;
+  transferReceived: boolean;
+  stockVerification: boolean;
 }
 
 export type UpdateProfileInput = Partial<Pick<ProfileSettings, "name" | "email" | "phone" | "avatarUrl">>;
@@ -59,12 +57,10 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   phone: "+254 700 000 000",
   email: "hello@stockflow.io",
   website: "https://stockflow.io",
-  currency: "USD",
+  currency: "KES",
   timezone: "Africa/Nairobi",
-  lowStockAlerts: true,
-  lowStockThreshold: 10,
+  lowStockThreshold: 5,
   receiptFooter: "Thank you for shopping with us!",
-  taxRate: 16,
   openingTime: "08:00",
   closingTime: "20:00",
   logoUrl: null,
@@ -73,14 +69,14 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   lowStock: true,
   outOfStock: true,
-  deliveries: true,
-  verifications: true,
-  reservations: false,
-  adjustments: true,
-  damagedProducts: true,
-  email: true,
-  push: false,
-  weeklyDigest: true,
+  stockIn: true,
+  stockOut: true,
+  delivery: true,
+  adjustment: true,
+  damagedProduct: true,
+  newProduct: true,
+  transferReceived: true,
+  stockVerification: true,
 };
 
 export const TIMEZONES = [

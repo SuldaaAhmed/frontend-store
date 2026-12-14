@@ -29,6 +29,8 @@ export interface PdfPreviewProps {
   className?: string;
   /** Body padding class. */
   bodyClassName?: string;
+  printButtonClassName?: string;
+  exportButtonClassName?: string;
 }
 
 /**
@@ -49,6 +51,8 @@ export function PdfPreview({
   children,
   className,
   bodyClassName,
+  printButtonClassName,
+  exportButtonClassName,
 }: PdfPreviewProps) {
   const canExport = Boolean(columns?.length && rows?.length);
 
@@ -76,10 +80,10 @@ export function PdfPreview({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <PrintButton disabled={Boolean(dailyStockPage && !dailyStockPage.image)} />
+          <PrintButton className={printButtonClassName} disabled={Boolean(dailyStockPage && !dailyStockPage.image)} />
           {canExport && (
             <>
-              <Button type="button" variant="outline" size="sm"
+              <Button type="button" variant="outline" size="sm" className={exportButtonClassName}
                 disabled={Boolean(dailyStockPage && !dailyStockPage.image)}
                 onClick={() => {
                   if (dailyStockPage?.image) exportDailyStockPdf(dailyStockPage.image);
@@ -102,7 +106,7 @@ export function PdfPreview({
                   Export PNG
                 </Button>
               )}
-              <Button type="button" variant="outline" size="sm" onClick={() => exportTableToCsv(buildOptions())}>
+              <Button type="button" variant="outline" size="sm" className={exportButtonClassName} onClick={() => exportTableToCsv(buildOptions())}>
                 <FileSpreadsheet className="size-4" />
                 CSV
               </Button>

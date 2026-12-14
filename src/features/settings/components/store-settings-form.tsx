@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Globe, Percent, Store, TriangleAlert } from "lucide-react";
+import { Globe, Clock, Store, TriangleAlert } from "lucide-react";
 
 import { TIMEZONES, type StoreSettings } from "@/features/settings/types/settings.types";
 import { storeSettingsSchema, type StoreSettingsFormSchema } from "@/features/settings/schemas/settings.schema";
@@ -14,14 +14,12 @@ import {
   FormSection,
   NumberField,
   SelectField,
-  SwitchField,
   TextField,
 } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageLoader } from "@/components/shared/page-loader";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "KES", "SOS", "ETB", "AED", "SAR"];
 
 /** Fields excluded from the form (server-managed or not editable). */
 type EditableStoreSettings = StoreSettingsFormSchema;
@@ -34,12 +32,9 @@ function toFormValues(settings: StoreSettings): EditableStoreSettings {
     phone: settings.phone ?? "",
     email: settings.email ?? "",
     website: settings.website ?? "",
-    currency: settings.currency,
-    timezone: settings.timezone ?? "UTC",
-    lowStockAlerts: settings.lowStockAlerts,
+    timezone: settings.timezone ?? "Africa/Nairobi",
     lowStockThreshold: settings.lowStockThreshold,
     receiptFooter: settings.receiptFooter ?? "",
-    taxRate: settings.taxRate,
     openingTime: settings.openingTime ?? "",
     closingTime: settings.closingTime ?? "",
   };
@@ -56,7 +51,7 @@ export function StoreSettingsForm({ className }: StoreSettingsFormProps) {
 
   const form = useForm<EditableStoreSettings>({
     resolver: zodResolver(storeSettingsSchema),
-    defaultValues: toFormValues({ storeName: "", email: "", currency: "USD", timezone: "UTC", lowStockAlerts: true, lowStockThreshold: 10, taxRate: 0 } as StoreSettings),
+    defaultValues: toFormValues({ storeName: "", email: "", currency: "KES", timezone: "Africa/Nairobi", lowStockThreshold: 5 } as StoreSettings),
     mode: "onTouched",
   });
 
@@ -65,7 +60,7 @@ export function StoreSettingsForm({ className }: StoreSettingsFormProps) {
   }, [settings, form]);
 
   const onSubmit = async (values: EditableStoreSettings) => {
-    const clean = (value: string | undefined) => (value && value.trim() ? value.trim() : undefined);
+    const clean = (value: string | undefined) => (value?.trim() ?? "");
     await updateStore.mutateAsync({
       ...values,
       tagline: clean(values.tagline),
@@ -88,22 +83,16 @@ export function StoreSettingsForm({ className }: StoreSettingsFormProps) {
           <FormRow cols={2}>
             <TextField control={form.control} name="storeName" label="Store name" required />
             <TextField control={form.control} name="tagline" label="Tagline" />
-            <TextField control={form.control} name="email" label="Contact email" type="email" required />
+            <TextField control={form.control} name="email" label="Contact email" type="email" />
             <TextField control={form.control} name="phone" label="Phone" />
             <TextField control={form.control} name="website" label="Website" placeholder="https://…" />
             <TextField control={form.control} name="address" label="Address" />
           </FormRow>
         </FormSection>
 
-        <FormSection title="Locale" description="Currency and timezone used across the app." icon={Globe}>
+        <FormSection title="Locale" description="Store currency and local timezone." icon={Globe}>
           <FormRow cols={2}>
-            <SelectField
-              control={form.control}
-              name="currency"
-              label="Currency"
-              options={CURRENCIES.map((currency) => ({ value: currency, label: currency }))}
-              required
-            />
+            <p className="text-sm">Currency <strong>KES (Kenyan shilling)</strong></p>
             <SelectField
               control={form.control}
               name="timezone"
@@ -114,18 +103,16 @@ export function StoreSettingsForm({ className }: StoreSettingsFormProps) {
           </FormRow>
         </FormSection>
 
-        <FormSection title="Low-stock alerts" description="When products fall to or below the threshold, they are flagged on the dashboard." icon={TriangleAlert}>
+        <FormSection title="Low-stock alerts" description="Set the default for new products. Manage personal alerts in Notifications." icon={TriangleAlert}>
           <div className="space-y-4">
-            <SwitchField control={form.control} name="lowStockAlerts" label="Enable low-stock alerts" description="Highlight products at or below their minimum level" />
             <FormRow cols={2}>
               <NumberField control={form.control} name="lowStockThreshold" label="Default threshold (units)" min={0} required description="Applied to new products as their minimum stock level" />
             </FormRow>
           </div>
         </FormSection>
 
-        <FormSection title="Receipts & hours" description="Tax and the footer printed on receipts." icon={Percent}>
+        <FormSection title="Receipts & hours" description="Store hours and receipt footer." icon={Clock}>
           <FormRow cols={3}>
-            <NumberField control={form.control} name="taxRate" label="Tax rate (%)" min={0} max={100} step={0.5} suffix="%" required />
             <TextField control={form.control} name="openingTime" label="Opening time" type="time" />
             <TextField control={form.control} name="closingTime" label="Closing time" type="time" />
             <TextField control={form.control} name="receiptFooter" label="Receipt footer" placeholder="Thank you for shopping with us!" className="sm:col-span-3" />

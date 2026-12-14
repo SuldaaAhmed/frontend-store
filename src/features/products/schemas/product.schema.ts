@@ -24,6 +24,6 @@ export const productDefaultValues: ProductFormSchema = {
   name: "",
   categoryId: "",
   unit: "pcs",
-  minStockLevel: 10,
+  minStockLevel: 5,
   status: "active",
 };

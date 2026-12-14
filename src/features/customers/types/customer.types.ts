@@ -1,3 +1,4 @@
+
 import type { BaseEntity, EntityStatus } from "@/types/common.types";
 import type { ListParams } from "@/types/pagination.types";
 
@@ -44,11 +45,11 @@ export interface CreateCustomerInput {
 export type UpdateCustomerInput = Partial<CreateCustomerInput>;
 export type CustomerFormValues = CreateCustomerInput;
 
-export type CustomerHistoryType =
-  | "stock_out"
-  | "delivery"
-  | "reservation"
-  | "payment";
+/* -------------------------------------------------------------------------- */
+/* Customer history                                                           */
+/* -------------------------------------------------------------------------- */
+
+export type CustomerHistoryType = "stock_out" | "stock_in" | "reservation";
 
 export interface CustomerHistoryEntry {
   id: string;
@@ -56,7 +57,7 @@ export interface CustomerHistoryEntry {
   reference: string;
   description: string;
   quantity: number;
-  amount: number;
+  amount: number | null;
   status: string;
   createdAt: string;
 }

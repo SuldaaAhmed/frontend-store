@@ -9,7 +9,7 @@ export const APP_DESCRIPTION =
 export const APP_VERSION = "0.1.0";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
-export const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || "KES";
+export const DEFAULT_CURRENCY = "KES";
 
 /* Storage ---------------------------------------------------------------- */
 export const AUTH_TOKEN_COOKIE = "stockflow_token";
@@ -97,7 +97,7 @@ export const DELIVERY_STATUS_FLOW: Record<DeliveryStatus, DeliveryStatus[]> = {
   cancelled: [],
 };
 
-export const VERIFICATION_STATUSES = ["pending", "approved", "rejected"] as const;
+export const VERIFICATION_STATUSES = ["draft", "reviewed", "approved", "cancelled"] as const;
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
 
 export const VERIFICATION_TYPES = [
@@ -109,20 +109,13 @@ export const VERIFICATION_TYPES = [
 ] as const;
 export type VerificationType = (typeof VERIFICATION_TYPES)[number];
 
-export const RESERVATION_STATUSES = [
-  "pending",
-  "approved",
-  "fulfilled",
-  "cancelled",
-  "rejected",
-  "expired",
-] as const;
+export const RESERVATION_STATUSES = ["active", "fulfilled", "cancelled", "expired"] as const;
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 
-export const ADJUSTMENT_STATUSES = ["pending", "approved", "rejected"] as const;
+export const ADJUSTMENT_STATUSES = ["draft", "approved", "cancelled"] as const;
 export type AdjustmentStatus = (typeof ADJUSTMENT_STATUSES)[number];
 
-export const ADJUSTMENT_TYPES = ["increase", "decrease", "recount"] as const;
+export const ADJUSTMENT_TYPES = ["increase", "decrease"] as const;
 export type AdjustmentType = (typeof ADJUSTMENT_TYPES)[number];
 
 export const ADJUSTMENT_REASONS = [
@@ -158,6 +151,7 @@ export const DISPOSAL_METHODS = [
 export type DisposalMethod = (typeof DISPOSAL_METHODS)[number];
 
 export const NOTIFICATION_TYPES = [
+  "stock_in", "stock_out", "new_product", "damaged_product", "transfer_received",
   "low_stock",
   "out_of_stock",
   "delivery",
@@ -289,9 +283,7 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
 };
 
 export const VERIFICATION_STATUS_LABELS: Record<VerificationStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
+  draft: "Draft", reviewed: "Reviewed", approved: "Approved", cancelled: "Cancelled",
 };
 
 export const VERIFICATION_TYPE_LABELS: Record<VerificationType, string> = {
@@ -303,24 +295,19 @@ export const VERIFICATION_TYPE_LABELS: Record<VerificationType, string> = {
 };
 
 export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  fulfilled: "Fulfilled",
+  active: "Active",
+  fulfilled: "Completed",
   cancelled: "Cancelled",
-  rejected: "Rejected",
   expired: "Expired",
 };
 
 export const ADJUSTMENT_STATUS_LABELS: Record<AdjustmentStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
+  draft: "Draft", approved: "Approved", cancelled: "Cancelled",
 };
 
 export const ADJUSTMENT_TYPE_LABELS: Record<AdjustmentType, string> = {
   increase: "Increase",
   decrease: "Decrease",
-  recount: "Recount",
 };
 
 export const ADJUSTMENT_REASON_LABELS: Record<AdjustmentReason, string> = {
@@ -357,6 +344,7 @@ export const DISPOSAL_METHOD_LABELS: Record<DisposalMethod, string> = {
 };
 
 export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
+  stock_in: "Stock In", stock_out: "Stock Out", new_product: "New product", damaged_product: "Damage", transfer_received: "Transfer received",
   low_stock: "Low Stock",
   out_of_stock: "Out of Stock",
   delivery: "Delivery",

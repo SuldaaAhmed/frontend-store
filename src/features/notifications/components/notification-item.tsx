@@ -18,7 +18,7 @@ import { NOTIFICATION_TYPE_LABELS, type NotificationType } from "@/lib/constants
 import { formatRelativeTime } from "@/lib/date-utils";
 import type { AppNotification } from "@/features/notifications/types/notification.types";
 
-const ICONS: Record<NotificationType, React.ReactNode> = {
+const ICONS: Partial<Record<NotificationType, React.ReactNode>> = {
   low_stock: <AlertTriangle className="size-4" />,
   out_of_stock: <PackageX className="size-4" />,
   delivery: <Truck className="size-4" />,
@@ -29,7 +29,7 @@ const ICONS: Record<NotificationType, React.ReactNode> = {
 };
 const DEFAULT_ICON = <Bell className="size-4" />;
 
-const TONES: Record<NotificationType, string> = {
+const TONES: Partial<Record<NotificationType, string>> = {
   low_stock: "bg-warning/15 text-[color:var(--warning)]",
   out_of_stock: "bg-destructive/10 text-destructive",
   delivery: "bg-info/10 text-info",

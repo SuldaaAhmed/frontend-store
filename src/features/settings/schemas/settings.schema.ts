@@ -5,24 +5,18 @@ export const storeSettingsSchema = z.object({
   tagline: z.string().trim().max(120).optional(),
   address: z.string().trim().max(200).optional(),
   phone: z.string().trim().max(30).optional(),
-  email: z.email("Enter a valid email address"),
+  email: z.union([z.email("Enter a valid email address"), z.literal("")]),
   website: z
     .string()
     .trim()
     .refine((value) => value === "" || /^https?:\/\/.+\..+/.test(value), "Enter a valid URL (https://…)")
     .optional(),
-  currency: z.string().min(3, "Select a currency").max(3),
   timezone: z.string().min(1, "Select a timezone"),
-  lowStockAlerts: z.boolean(),
   lowStockThreshold: z
     .number({ error: "Enter a threshold" })
     .int("Threshold must be a whole number")
     .min(0, "Threshold cannot be negative"),
   receiptFooter: z.string().trim().max(200).optional(),
-  taxRate: z
-    .number({ error: "Enter the tax rate" })
-    .min(0, "Tax rate cannot be negative")
-    .max(100, "Tax rate cannot exceed 100"),
   openingTime: z.string().trim().optional(),
   closingTime: z.string().trim().optional(),
 });
@@ -57,14 +51,14 @@ export type ChangePasswordFormSchema = z.infer<typeof changePasswordSchema>;
 export const notificationSettingsSchema = z.object({
   lowStock: z.boolean(),
   outOfStock: z.boolean(),
-  deliveries: z.boolean(),
-  verifications: z.boolean(),
-  reservations: z.boolean(),
-  adjustments: z.boolean(),
-  damagedProducts: z.boolean(),
-  email: z.boolean(),
-  push: z.boolean(),
-  weeklyDigest: z.boolean(),
+  stockIn: z.boolean(),
+  stockOut: z.boolean(),
+  delivery: z.boolean(),
+  adjustment: z.boolean(),
+  damagedProduct: z.boolean(),
+  newProduct: z.boolean(),
+  transferReceived: z.boolean(),
+  stockVerification: z.boolean(),
 });
 
 export type NotificationSettingsFormSchema = z.infer<typeof notificationSettingsSchema>;

@@ -1,6 +1,5 @@
 "use client";
 
-import { QUERY_STALE_TIME_LONG } from "@/lib/constants";
 import { useApiMutation, useApiQuery, usePaginatedList } from "@/hooks/use-api";
 import { productsService } from "@/services/products.service";
 import type { ID } from "@/types/common.types";
@@ -43,7 +42,7 @@ export function useProductOptions(enabled = true) {
       );
       return [...first.data, ...remaining.flatMap((page) => page.data)];
     },
-    { enabled, staleTime: QUERY_STALE_TIME_LONG },
+    { enabled, staleTime: 0 },
   );
 }
 

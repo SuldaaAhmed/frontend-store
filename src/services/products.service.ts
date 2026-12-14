@@ -26,6 +26,7 @@ interface BackendProduct {
   } | null;
   createdAt: string;
   updatedAt: string;
+  availableQuantity?: number;
   imageUrl?: string | null;
   sellingPrice?: number | null;
 }
@@ -38,6 +39,7 @@ function mapProduct(raw: BackendProduct): Product {
     category: raw.category,
     unit: raw.unit,
     minStockLevel: Number(raw.minimumStock ?? 0),
+    availableQuantity: raw.availableQuantity,
     quantity: Number(raw.inventory?.currentQuantity ?? 0),
     status: raw.status.toLowerCase() as Product["status"],
     createdAt: raw.createdAt,
@@ -121,19 +123,38 @@ export const productsService = {
     id: ID,
     params?: { page?: number; limit?: number },
   ): Promise<PaginatedResponse<ProductHistoryEntry>> {
-    const response = await apiClient.get<ApiListResponse<ProductHistoryEntry>>(
+    type Entry = {
+      id: string; productId: string; direction: "IN" | "OUT"; quantity: number; stockAfter: number;
+      movementType: "STOCK_IN" | "STOCK_OUT" | "ADJUSTMENT_IN" | "ADJUSTMENT_OUT" | "DAMAGED_OUT";
+      referenceId: string; displayReference?: string; displayNote?: string | null; note: string | null;
+      performedAt: string; performedBy?: { name?: string };
+    };
+    const response = await apiClient.get<Omit<ApiListResponse<Entry>, "data"> & { data: { history: Entry[] } }>(
       API_ENDPOINTS.PRODUCTS.HISTORY(id),
       { params },
     );
 
-    return toPaginated(response);
+    const data = response.data.history.map((row): ProductHistoryEntry => ({
+      id: row.id, productId: row.productId, createdAt: row.performedAt,
+      type: row.movementType === "STOCK_IN" ? "stock_in" : row.movementType === "STOCK_OUT" ? "stock_out"
+        : row.movementType === "DAMAGED_OUT" ? "damage" : "adjustment",
+      quantity: row.direction === "OUT" ? -row.quantity : row.quantity,
+      balanceAfter: row.stockAfter, reference: row.displayReference ?? row.referenceId,
+      note: row.displayNote ?? row.note, userName: row.performedBy?.name,
+    }));
+    return toPaginated({ ...response, data });
   },
 
   async stockSummary(id: ID): Promise<ProductStockSummary> {
-    return unwrap(
-      await apiClient.get<ApiResponse<ProductStockSummary>>(
-        `${API_ENDPOINTS.PRODUCTS.DETAIL(id)}/stock-summary`,
-      ),
-    );
+    const { product, summary } = unwrap(await apiClient.get<ApiResponse<{
+      product: { unit: ProductStockSummary["unit"]; minimumStock: number };
+      summary: { currentStock: number; totalIn: number; totalOut: number };
+    }>>(API_ENDPOINTS.PRODUCTS.HISTORY(id), { params: { limit: 1 } }));
+    const quantity = summary.currentStock;
+    return {
+      productId: id, quantity, unit: product.unit, minStockLevel: product.minimumStock,
+      status: quantity <= 0 ? "out_of_stock" : quantity <= product.minimumStock ? "low_stock" : "in_stock",
+      totalIn: summary.totalIn, totalOut: summary.totalOut,
+    };
   },
 };

@@ -8,7 +8,6 @@ export {
   useReservation,
   useCreateReservation,
   useReservationAction,
-  useDeleteReservation,
   reservationKeys,
   type ReservationAction,
 } from "@/features/reservations/hooks/use-reservations";

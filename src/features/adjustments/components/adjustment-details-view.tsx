@@ -46,11 +46,8 @@ export function AdjustmentDetailsView({ adjustmentId }: AdjustmentDetailsViewPro
             <DetailList
               columns={3}
               items={[
-                { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "—"}</button>, span: 2 },
                 { label: "Type", value: <AdjustmentTypeBadge type={record.type} /> },
-                { label: "Current stock", value: <span className="tabular-nums">{formatQuantity(record.previousQuantity, record.unit)}</span> },
-                { label: "Change", value: <span className="font-semibold tabular-nums">{record.type === "increase" ? "+" : record.type === "decrease" ? "−" : "→ "}{formatQuantity(record.quantity, record.unit)}</span> },
-                { label: "After approval", value: <span className="font-semibold text-primary tabular-nums">{formatQuantity(record.newQuantity, record.unit)}</span> },
+                ...record.items.map(i => ({ label: i.product.name, value: <button type="button" onClick={() => router.push(`/products/${i.productId}`)}>{record.type === "increase" ? "+" : "-"}{formatQuantity(i.quantity, i.product.unit)}</button> })),
                 { label: "Reason", value: ADJUSTMENT_REASON_LABELS[record.reason as AdjustmentReason] ?? record.reason },
                 { label: "Requested by", value: <span className="inline-flex items-center gap-1.5"><User className="size-3.5" />{record.requestedBy?.name ?? "—"}</span> },
                 { label: "Requested at", value: formatDateTime(record.createdAt) },
@@ -59,7 +56,7 @@ export function AdjustmentDetailsView({ adjustmentId }: AdjustmentDetailsViewPro
             />
           </DetailSection>
 
-          <AdjustmentActions adjustment={record} onDone={() => router.refresh()} />
+          <AdjustmentActions key={record.updatedAt} adjustment={record} onDone={() => router.refresh()} />
         </div>
 
         <Card className="h-fit">

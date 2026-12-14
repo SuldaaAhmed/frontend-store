@@ -22,6 +22,10 @@ export interface ReportResult {
 }
 
 export interface ReportParams {
+  direction?: "IN" | "OUT";
+  reference?: string;
+  store?: string;
+  product?: string;
   from?: string;
   to?: string;
   status?: string;
@@ -96,4 +100,40 @@ export function reportColumnsToExport(columns: ReportColumn[]) {
     header: column.label,
     align: column.align ?? "left",
   }));
+}
+
+export interface DailyOperation {
+  id: string;
+  reference: string;
+  date: string;
+  type: string;
+  status?: string;
+  actor: string | null;
+  context?: string | null;
+  reviewer?: string | null;
+  items: {
+    product: { id: string; name: string; unit: string };
+    quantity: number;
+    expected?: number | null;
+    damaged?: number;
+    missing?: number;
+    difference?: number;
+    note?: string | null;
+  }[];
+}
+
+export interface DailyOperationsResult {
+  date: string;
+  summary: Record<"customers" | "stockIn" | "stockOut" | "transfers" | "adjustments" | "damaged" | "verifications", number>;
+  customers: {
+    id: string; name: string; total: number;
+    products: { name: string; quantity: number }[];
+    orders: { id: string; reference: string; staff: string | null; status: string | null; deliveredAt: string | null }[];
+  }[];
+  stockIn: DailyOperation[];
+  stockOut: DailyOperation[];
+  transfers: DailyOperation[];
+  adjustments: DailyOperation[];
+  damaged: DailyOperation[];
+  verifications: DailyOperation[];
 }

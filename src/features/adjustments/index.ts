@@ -8,8 +8,8 @@ export {
   useAdjustment,
   useCreateAdjustment,
   useApproveAdjustment,
-  useRejectAdjustment,
-  useDeleteAdjustment,
+  useCancelAdjustment,
+  useUpdateAdjustment,
   adjustmentKeys,
 } from "@/features/adjustments/hooks/use-adjustments";
 export { adjustmentSchema, adjustmentDecisionSchema } from "@/features/adjustments/schemas/adjustment.schema";

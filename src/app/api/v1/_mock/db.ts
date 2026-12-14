@@ -37,10 +37,24 @@ import type {
 } from "@/features/deliveries/types/delivery.types";
 
 import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
-import type { Verification } from "@/features/verification/types/verification.types";
-import type { Reservation } from "@/features/reservations/types/reservation.types";
-import type { Adjustment } from "@/features/adjustments/types/adjustment.types";
-import type { DamagedProduct } from "@/features/damaged-products/types/damaged-product.types";
+import type { Verification as Count } from "@/features/verification/types/verification.types";
+export type Verification = Omit<Count, "status" | "type"> & {
+  status: "pending" | "approved" | "rejected";
+  type: import("@/lib/constants").VerificationType;
+};
+import type { Reservation as LiveReservation } from "@/features/reservations/types/reservation.types";
+export type Reservation = Omit<LiveReservation, "status" | "items" | "expiresAt"> & {
+  status: "pending" | "approved" | "rejected" | "fulfilled" | "cancelled" | "expired";
+  expiresAt: string;
+};
+import type { Adjustment as LiveAdjustment } from "@/features/adjustments/types/adjustment.types";
+export type Adjustment = Omit<LiveAdjustment, "status" | "items"> & {
+  status: "pending" | "approved" | "rejected";
+  previousQuantity: number;
+  newQuantity: number;
+};
+import type { DamagedProduct as LiveDamage } from "@/features/damaged-products/types/damaged-product.types";
+export type DamagedProduct = LiveDamage & { status: NonNullable<LiveDamage["status"]> };
 import type { AppNotification } from "@/features/notifications/types/notification.types";
 import type { ActivityLog } from "@/features/activity-logs/types/activity-log.types";
 import type { InventoryMovement } from "@/features/inventory/types/inventory.types";
@@ -603,9 +617,9 @@ export function createDb(): MockDb {
       pushMovement(product, "stock_out", -qty, newBalance, date, record.reference);
       log("create", "stock_out", record.id, `Issued ${qty} ${product.unit} of ${product.name} (${record.reference})`, date);
     } else if (event.kind === "adj") {
-      const type = weighted<Adjustment["type"]>({ increase: 35, decrease: 45, recount: 20 });
+      const type = weighted<Adjustment["type"]>({ increase: 35, decrease: 45 });
       const signed = type === "increase" ? event.qty : type === "decrease" ? -event.qty : 0;
-      const newBalance = type === "recount" ? Math.max(0, balance + int(-3, 4)) : Math.max(0, balance + signed);
+      const newBalance = Math.max(0, balance + signed);
       const ageDays = Math.floor((NOW.getTime() - date.getTime()) / 86_400_000);
       const record: Adjustment = {
         id: uid("adj"),
@@ -615,11 +629,11 @@ export function createDb(): MockDb {
         sku: product.sku,
         unit: product.unit,
         type,
-        quantity: type === "recount" ? Math.abs(newBalance - balance) || 1 : event.qty,
+        quantity: event.qty,
         reason: pick(ADJUSTMENT_REASONS),
         previousQuantity: balance,
         newQuantity: newBalance,
-        note: type === "recount" ? "Physical count reconciliation." : null,
+        note: null,
         status: ageDays > 3 ? "approved" : weighted({ pending: 70, approved: 30 }),
         requestedBy: actor(),
         reviewedBy: ageDays > 3 ? actor() : null,

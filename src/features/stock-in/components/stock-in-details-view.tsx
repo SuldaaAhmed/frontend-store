@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { formatDate } from "@/lib/date-utils";
+import { formatDateTime } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
 import { PERMISSIONS } from "@/lib/permissions";
 import { StockInTypeBadge } from "@/features/stock-in/components/stock-in-table";
@@ -28,6 +28,7 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
     { label: "Invoice", value: record.invoiceNumber },
     { label: "Customer", value: record.customer?.fullName },
     { label: "Return reason", value: record.type === "CUSTOMER_RETURN" ? record.items[0]?.note : undefined },
+    { label: "To warehouse", value: record.manualTransfer ? "Main Warehouse" : undefined },
     { label: "Source store", value: record.sourceStoreName },
     { label: "Contact person", value: record.contactPerson },
     { label: "Phone", value: record.phone },
@@ -39,20 +40,21 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader title={record.referenceNumber} backHref="/stock-in" backLabel="Back to stock in"
         badge={<StatusBadge status="completed" label="Completed" />}
-        actions={
+        actions={!record.dispatchedTransferId && !record.manualTransfer && (
           <PermissionGuard permission={PERMISSIONS.STOCK_IN_UPDATE}>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/stock-in/${record.id}/edit`}><Pencil className="size-4" />Edit</Link>
             </Button>
           </PermissionGuard>
-        }
+        )}
       />
 
       <DetailSection title="Receipt details">
         <DetailList columns={2} items={[
           { label: "Type", value: <StockInTypeBadge type={record.type} /> },
-          { label: "Receipt date", value: formatDate(record.date) },
+          { label: "Receipt date", value: formatDateTime(record.date) },
           { label: "Received by", value: record.receivedBy?.name ?? "—" },
+          ...(record.verifiedBy?.name ? [{ label: "Verified by", value: record.verifiedBy.name }] : []),
           ...metadata,
         ]} />
       </DetailSection>
@@ -66,7 +68,9 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
               </Link>
               <div className="text-sm">
                 Received {formatQuantity(item.receivedQuantity, item.product.unit)}
-                {item.expectedQuantity != null && ` · Expected ${formatQuantity(item.expectedQuantity, item.product.unit)}`}
+                {(record.dispatchedTransferId || record.manualTransfer) ? (
+                  <span>{item.expectedQuantity != null && ` ? Expected ${formatQuantity(item.expectedQuantity, item.product.unit)}`} ? Damaged {item.damagedQuantity ?? 0} ? Missing {item.missingQuantity ?? 0}</span>
+                ) : item.expectedQuantity != null && ` ? Expected ${formatQuantity(item.expectedQuantity, item.product.unit)}`}
               </div>
               {record.type !== "CUSTOMER_RETURN" && item.note && <p className="text-muted-foreground text-sm">{item.note}</p>}
             </li>

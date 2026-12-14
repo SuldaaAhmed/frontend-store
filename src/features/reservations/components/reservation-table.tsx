@@ -26,7 +26,8 @@ export function daysUntil(iso: string) {
 }
 
 export function ReservationExpiry({ record }: { record: Reservation }) {
-  if (record.status === "fulfilled" || record.status === "cancelled" || record.status === "rejected") {
+  if (!record.expiresAt) return <span>No expiry</span>;
+  if (record.status === "fulfilled" || record.status === "cancelled") {
     return <span className="text-muted-foreground">{formatDate(record.expiresAt)}</span>;
   }
   const days = daysUntil(record.expiresAt);
@@ -47,6 +48,11 @@ export function ReservationTable({ data, isLoading }: ReservationTableProps) {
       cell: (row) => (
         <button type="button" onClick={() => router.push(`/reservations/${row.id}`)} className="hover:text-primary font-mono text-xs font-medium">
           {row.reference}
+            {row.shortages?.map(item => (
+              <span key={item.productId} className="block whitespace-normal text-destructive">
+                {item.name} short by {item.shortage} {item.unit} across holds
+              </span>
+            ))}
         </button>
       ),
     },
@@ -74,7 +80,7 @@ export function ReservationTable({ data, isLoading }: ReservationTableProps) {
       header: "Quantity",
       align: "right",
       sortable: true,
-      cell: (row) => <span className="font-medium tabular-nums">{formatQuantity(row.quantity, row.unit)}</span>,
+      cell: (row) => <span className="font-medium tabular-nums">{row.items.map(i => formatQuantity(i.quantity, i.product.unit)).join(", ")}</span>,
     },
     {
       key: "reservedAt",

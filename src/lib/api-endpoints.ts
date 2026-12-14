@@ -11,7 +11,6 @@ export const API_ENDPOINTS = {
     LOGIN: "/auth/login",
     LOGOUT: "/auth/logout",
     ME: "/auth/me",
-    PROFILE: "/auth/profile",
     PASSWORD: "/auth/change-password",
   },
 
@@ -20,7 +19,6 @@ export const API_ENDPOINTS = {
     INVENTORY_SUMMARY: "/dashboard/inventory-summary",
     LOW_STOCK: "/inventory/low-stock",
     OUT_OF_STOCK: "/inventory/out-of-stock",
-    RECENT_ACTIVITIES: "/dashboard/recent-activities",
   },
 
   CATEGORIES: {
@@ -77,13 +75,11 @@ export const API_ENDPOINTS = {
     LIST: "/verifications",
     DETAIL: (recordId: ID) => `/verifications/${id(recordId)}`,
     APPROVE: (recordId: ID) => `/verifications/${id(recordId)}/approve`,
-    REJECT: (recordId: ID) => `/verifications/${id(recordId)}/review`,
+    REVIEW: (recordId: ID) => `/verifications/${id(recordId)}/review`,
   },
   RESERVATIONS: {
     LIST: "/reservations",
     DETAIL: (reservationId: ID) => `/reservations/${id(reservationId)}`,
-    APPROVE: (reservationId: ID) => `/reservations/${id(reservationId)}/complete`,
-    REJECT: (reservationId: ID) => `/reservations/${id(reservationId)}/cancel`,
     FULFILL: (reservationId: ID) => `/reservations/${id(reservationId)}/complete`,
     CANCEL: (reservationId: ID) => `/reservations/${id(reservationId)}/cancel`,
   },
@@ -91,7 +87,7 @@ export const API_ENDPOINTS = {
     LIST: "/adjustments",
     DETAIL: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}`,
     APPROVE: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}/approve`,
-    REJECT: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}`,
+    CANCEL: (adjustmentId: ID) => `/adjustments/${id(adjustmentId)}`,
   },
   DAMAGED_PRODUCTS: { LIST: "/damaged-products", DETAIL: (recordId: ID) => `/damaged-products/${id(recordId)}` },
   NOTIFICATIONS: {

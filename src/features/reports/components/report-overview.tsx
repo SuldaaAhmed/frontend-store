@@ -40,6 +40,12 @@ export function ReportsOverview() {
           </Link>
         </CardContent>
       </Card>
+      <Card className="transition-shadow hover:shadow-md">
+        <CardHeader><CardTitle>Daily Operations Report</CardTitle>
+          <CardDescription>Customer activity, stock movements, transfers, adjustments, damage and verification by day.</CardDescription>
+        </CardHeader>
+        <CardContent><Link href="/reports/daily-operations" className="hover:bg-primary hover:text-primary-foreground inline-flex rounded-md border px-2.5 py-1 text-xs font-medium">Open daily operations report</Link></CardContent>
+      </Card>
       {REPORT_TYPES.map((type) => {
         const meta = REPORT_META[type];
         const Icon = ICONS[type];

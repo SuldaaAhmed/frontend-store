@@ -61,7 +61,7 @@ export function useDeliveryStaffOptions(onlyActive = true, enabled = true) {
 export function useUpdateDeliveryStatus() {
   return useApiMutation<{ id: ID; input: UpdateDeliveryStatusInput }, unknown>({
     mutationFn: ({ id, input }) => deliveriesService.updateStatus(id, input),
-    invalidate: [deliveryKeys.lists(), deliveryKeys.details()],
+    invalidate: [deliveryKeys.lists(), deliveryKeys.details(), ["customers"], ["stock-out"]],
     successMessage: (_data, vars) => `Delivery marked as ${vars.input.status.replace("_", " ")}`,
   });
 }

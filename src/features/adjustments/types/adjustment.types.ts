@@ -12,8 +12,7 @@ export interface Adjustment extends BaseEntity {
   /** Absolute quantity of the change (direction is given by `type`). */
   quantity: number;
   reason: AdjustmentReason;
-  previousQuantity: number;
-  newQuantity: number;
+  items: { productId: string; product: { name: string; unit: string }; quantity: number; note?: string | null }[];
   note?: string | null;
   status: AdjustmentStatus;
   requestedBy?: NamedRef | null;
@@ -37,7 +36,7 @@ export interface CreateAdjustmentInput {
   note?: string;
 }
 
-export type UpdateAdjustmentInput = Partial<CreateAdjustmentInput>;
+export type UpdateAdjustmentInput = Pick<Adjustment, "updatedAt" | "reason" | "note"> & { items: { productId: string; quantity: number; note?: string | null }[] };
 export interface AdjustmentDecisionInput {
   note?: string;
 }

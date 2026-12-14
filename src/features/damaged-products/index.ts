@@ -7,10 +7,7 @@ export {
   useDamagedProducts,
   useDamagedProduct,
   useCreateDamagedProduct,
-  useApproveDamagedProduct,
-  useRejectDamagedProduct,
-  useDisposeDamagedProduct,
-  useDeleteDamagedProduct,
+  useCorrectDamage,
   damagedProductKeys,
 } from "@/features/damaged-products/hooks/use-damaged-products";
 export { damagedProductSchema, damagedProductDecisionSchema } from "@/features/damaged-products/schemas/damaged-product.schema";

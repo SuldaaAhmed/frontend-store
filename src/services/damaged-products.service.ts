@@ -6,57 +6,52 @@ import type { ApiResponse, ApiListResponse } from "@/types/api.types";
 import type {
   CreateDamagedProductInput,
   DamagedProduct,
-  DamagedProductDecisionInput,
   DamagedProductListParams,
   UpdateDamagedProductInput,
 } from "@/features/damaged-products/types/damaged-product.types";
 
+type DamageResponse = DamagedProduct & {
+  referenceNumber?: string;
+  reason: string;
+  product?: { id: string; name: string; unit: string };
+  recordedBy?: DamagedProduct["reportedBy"];
+};
+
+function mapDamage(record: DamageResponse): DamagedProduct {
+  return {
+    ...record,
+    cause: record.reason as DamagedProduct["cause"],
+    unit: record.product?.unit,
+    reference: record.referenceNumber ?? record.reference,
+    reportedBy: record.recordedBy ?? record.reportedBy,
+    location: record.warehouse?.name ?? record.location,
+  };
+}
+
 export const damagedProductsService = {
   async list(params?: DamagedProductListParams): Promise<PaginatedResponse<DamagedProduct>> {
-    const response = await apiClient.get<ApiListResponse<DamagedProduct>>(
+    const { from, to, ...filters } = params ?? {};
+    const response = await apiClient.get<ApiListResponse<DamageResponse>>(
       API_ENDPOINTS.DAMAGED_PRODUCTS.LIST,
-      { params },
+      { params: { ...filters, startDate: from, endDate: to } },
     );
-    return toPaginated(response);
+    const page = toPaginated(response);
+    return { ...page, data: page.data.map(mapDamage) };
   },
 
   async getById(id: ID): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.get<ApiResponse<DamagedProduct>>(API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id)),
-    );
+    return mapDamage(unwrap(await apiClient.get<ApiResponse<DamageResponse>>(API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id))));
   },
 
-  async create(input: CreateDamagedProductInput): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.post<ApiResponse<DamagedProduct>>(API_ENDPOINTS.DAMAGED_PRODUCTS.LIST, input),
-    );
+  async create({ productId, quantity, cause, note }: CreateDamagedProductInput) {
+    return mapDamage(unwrap(await apiClient.post<ApiResponse<DamageResponse>>(
+      API_ENDPOINTS.DAMAGED_PRODUCTS.LIST, { productId, quantity, reason: cause, note },
+    )));
   },
 
-  async update(id: ID, input: UpdateDamagedProductInput): Promise<DamagedProduct> {
-    return unwrap(
-      await apiClient.patch<ApiResponse<DamagedProduct>>(API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id), input),
-    );
-  },
-
-  async approve(id: ID, input?: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    void id;
-    void input;
-    throw new Error("Damaged product approval is not implemented by the backend.");
-  },
-
-  async reject(id: ID, input?: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    void id;
-    void input;
-    throw new Error("Damaged product rejection is not implemented by the backend.");
-  },
-
-  async dispose(id: ID, input: DamagedProductDecisionInput): Promise<DamagedProduct> {
-    void id;
-    void input;
-    throw new Error("Damaged product disposal is not implemented by the backend.");
-  },
-
-  async remove(id: ID): Promise<void> {
-    await apiClient.delete(API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id));
+  async update(id: ID, { quantity, note }: UpdateDamagedProductInput) {
+    return mapDamage(unwrap(await apiClient.patch<ApiResponse<DamageResponse>>(
+      API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id), { quantity, note },
+    )));
   },
 };

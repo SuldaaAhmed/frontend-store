@@ -29,6 +29,8 @@ type LedgerMovement = {
   direction: "IN" | "OUT";
   quantity: number;
   stockAfter: number;
+  displayReference?: string;
+  displayNote?: string | null;
   referenceId?: string | null;
   note?: string | null;
 };
@@ -81,7 +83,7 @@ export const inventoryService = {
         createdAt: row.performedAt, updatedAt: row.performedAt,
         type: mapMovementType(row.movementType),
         quantity: row.direction === "OUT" ? -row.quantity : row.quantity,
-        balanceAfter: row.stockAfter, reference: row.referenceId, note: row.note,
+        balanceAfter: row.stockAfter, reference: row.displayReference ?? row.referenceId, note: row.displayNote ?? row.note,
         userName: row.performedBy?.name,
       })),
     };

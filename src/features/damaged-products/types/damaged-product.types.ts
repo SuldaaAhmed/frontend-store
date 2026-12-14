@@ -11,11 +11,16 @@ export interface DamagedProduct extends BaseEntity {
   quantity: number;
   cause: DamagedCause;
   location?: string | null;
+  warehouse?: NamedRef;
+  sourceStoreName?: string | null;
+  transferReference?: string | null;
+  damagedAt?: string;
   /** Out of scope (price-derived) — may be returned by the API, never rendered. */
   estimatedLoss?: number;
   reportedBy?: NamedRef | null;
   note?: string | null;
-  status: DamagedStatus;
+  status?: DamagedStatus;
+  transferReceiptItemId?: string | null;
   reviewedBy?: NamedRef | null;
   reviewedAt?: string | null;
   reviewNote?: string | null;

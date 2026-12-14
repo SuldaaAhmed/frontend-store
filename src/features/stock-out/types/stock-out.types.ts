@@ -6,6 +6,16 @@ export const stockOutStatusLabels = { completed: "Completed", partially_complete
 export type StockOutStatus = keyof typeof stockOutStatusLabels;
 
 export interface StockOutRecord extends BaseEntity {
+  transferReason?: string | null;
+  phone?: string | null;
+  recipientPosition?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  vehicleRegistration?: string | null;
+  vehicleType?: string | null;
+  transferStatus?: string | null;
+  sourceWarehouse?: { name: string } | null;
+  destinationWarehouse?: { name: string } | null;
   reference: string;
   type: StockOutType;
   productId: string;
@@ -13,7 +23,7 @@ export interface StockOutRecord extends BaseEntity {
   sku?: string | null;
   unit?: ProductUnit;
   quantity: number;
-  items?: { productId: string; quantity: number; product?: { id: string; name: string; unit?: ProductUnit } }[];
+  items?: { itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit?: ProductUnit } }[];
   sampleTakenBy?: string;
   samplePurpose?: string;
   unitPrice?: number | null;

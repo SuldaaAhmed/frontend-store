@@ -1,102 +1,39 @@
 "use client";
 
-import { useFieldArray, type Control, type FieldPath, type FieldValues } from "react-hook-form";
-import { Plus, Trash2 } from "lucide-react";
-
+import { useFieldArray, useWatch, type UseFormReturn } from "react-hook-form";
+import { ComboboxField, TextField } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useProductOptions } from "@/features/products/hooks/use-products";
+import type { VerificationFormSchema } from "../schemas/verification.schema";
 
-export interface VerificationItemsFormProps<TFieldValues extends FieldValues = FieldValues> {
-  control: Control<TFieldValues>;
-  name: FieldPath<TFieldValues>;
-}
-
-/**
- * Repeatable editor for verification line items. The product name is a searchable
- * datalist (seeded from the catalogue) so reviewers can pick SKUs quickly.
- */
-export function VerificationItemsForm<TFieldValues extends FieldValues = FieldValues>({ control, name }: VerificationItemsFormProps<TFieldValues>) {
-  const { fields, append, remove, update } = useFieldArray({
-    control: control as never,
-    name: name as never,
-  });
-  const { data: products } = useProductOptions();
-
-
+export function VerificationItemsForm({ form }: { form: UseFormReturn<VerificationFormSchema> }) {
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: "items" });
+  const items = useWatch({ control: form.control, name: "items" });
+  const { data, isLoading, error, refetch } = useProductOptions();
+  const options = (data ?? []).map(p => ({ value: p.id, label: p.name, description: p.quantity + " " + p.unit + " on hand" }));
+  if (error) return <Button type="button" onClick={() => void refetch()}>Retry loading products</Button>;
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h4 className="text-sm font-semibold">Items to verify</h4>
-          <p className="text-muted-foreground text-xs">List each product and the quantity you expect to find.</p>
-        </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => append({ productName: "", expectedQuantity: 1, receivedQuantity: null, note: "" } as never)}
-        >
-          <Plus className="size-4" />
-          Add item
-        </Button>
-      </div>
-
-      <datalist id="verification-product-options">
-        {(products ?? []).map((product) => (
-          <option key={product.id} value={product.name} />
-        ))}
-      </datalist>
-
-      <ul className="space-y-2">
-        {fields.map((field, index) => {
-          const item = field as unknown as { id: string; productName: string; expectedQuantity: number; note?: string };
-          return (
-            <li key={field.id} className="grid grid-cols-1 gap-2 rounded-lg border p-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)_auto] lg:items-end">
-              <div className="space-y-1">
-                <Label htmlFor={`${name}.${index}.productName`} className="text-xs">Product</Label>
-                <Input
-                  id={`${name}.${index}.productName`}
-                  list="verification-product-options"
-                  value={item.productName}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    update(index, { ...item, productName: value } as never);
-                  }}
-                  placeholder="Search product…"
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor={`${name}.${index}.expectedQuantity`} className="text-xs">Expected</Label>
-                <Input
-                  id={`${name}.${index}.expectedQuantity`}
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={item.expectedQuantity}
-                  onChange={(event) => update(index, { ...item, expectedQuantity: Number(event.target.value) } as never)}
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor={`${name}.${index}.note`} className="text-xs">Note</Label>
-                <Input
-                  id={`${name}.${index}.note`}
-                  value={item.note ?? ""}
-                  onChange={(event) => update(index, { ...item, note: event.target.value } as never)}
-                  placeholder="optional"
-                  maxLength={200}
-                />
-              </div>
-              <Button type="button" size="icon" variant="ghost" onClick={() => remove(index)} disabled={fields.length === 1} aria-label="Remove item" className="text-muted-foreground hover:text-destructive">
-                <Trash2 className="size-4" />
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+    <div className="space-y-4">
+      <p className="text-sm">Count physical units, including reserved stock. Enter zero only when none are present.</p>
+      {fields.map((field, index) => {
+        const product = data?.find(p => p.id === items[index]?.productId);
+        const count = items[index]?.physicalQuantity;
+        return (
+          <fieldset className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2" key={field.id}>
+            <ComboboxField control={form.control} name={`items.${index}.productId`} label="Product *" options={options} disabled={isLoading} />
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor={field.id}>Physical quantity *</label>
+              <Input id={field.id} type="number" min={0} step={1} required {...form.register(`items.${index}.physicalQuantity`, { valueAsNumber: true })} />
+              <p role="alert" className="text-sm text-destructive">{form.formState.errors.items?.[index]?.physicalQuantity?.message}</p>
+              {product && Number.isInteger(count) && <p className="text-sm">On hand {product.quantity} {product.unit}. Difference {count - product.quantity}.</p>}
+            </div>
+            <TextField control={form.control} name={`items.${index}.note`} label="Item note" />
+            {fields.length > 1 && <Button type="button" variant="outline" onClick={() => remove(index)}>Remove item</Button>}
+          </fieldset>
+        );
+      })}
+      <Button type="button" variant="outline" onClick={() => append({ productId: "", physicalQuantity: NaN, note: "" })}>Add product</Button>
     </div>
   );
 }

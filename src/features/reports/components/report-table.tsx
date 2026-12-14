@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/date-utils";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
@@ -18,6 +19,7 @@ export interface ReportTableProps {
   className?: string;
   /** Max rows rendered inline (the full set is still exported). */
   maxRows?: number;
+  detailsHref?: (row: ReportRecord) => string;
 }
 
 const TONE_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info"> = {
@@ -80,7 +82,7 @@ const ALIGN: Record<string, string> = {
   center: "text-center",
 };
 
-export function ReportTable({ columns, rows, isLoading, emptyText = "No rows match the selected filters.", className, maxRows }: ReportTableProps) {
+export function ReportTable({ columns, rows, isLoading, emptyText = "No rows match the selected filters.", className, maxRows, detailsHref }: ReportTableProps) {
   if (isLoading) {
     return (
       <div className={cn("space-y-2", className)}>
@@ -108,6 +110,7 @@ export function ReportTable({ columns, rows, isLoading, emptyText = "No rows mat
                 {column.label}
               </TableHead>
             ))}
+            {detailsHref && <TableHead>Actions</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -118,6 +121,7 @@ export function ReportTable({ columns, rows, isLoading, emptyText = "No rows mat
                   {formatReportCell(row[column.key], column.format)}
                 </TableCell>
               ))}
+              {detailsHref && <TableCell><Link className="text-primary underline underline-offset-4" href={detailsHref(row)}>View details</Link></TableCell>}
             </TableRow>
           ))}
         </TableBody>

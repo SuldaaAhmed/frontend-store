@@ -1,5 +1,4 @@
-import { DEFAULT_CURRENCY, STORE_SETTINGS_STORAGE_KEY } from "@/lib/constants";
-import { isBrowser, safeJsonParse } from "@/lib/utils";
+import { DEFAULT_CURRENCY } from "@/lib/constants";
 
 export interface CurrencyInfo {
   code: string;
@@ -30,29 +29,8 @@ export function getCurrencyInfo(code: string): CurrencyInfo {
   return CURRENCIES[code] ?? { code, symbol: code, name: code, locale: "en-US" };
 }
 
-/** Active currency: store settings (if cached) → env default. */
 export function getActiveCurrency(): string {
-  if (isBrowser()) {
-    try {
-      const raw = localStorage.getItem(STORE_SETTINGS_STORAGE_KEY);
-      const settings = safeJsonParse<{ currency?: string } | null>(raw, null);
-      if (settings?.currency && CURRENCIES[settings.currency]) return settings.currency;
-    } catch {
-      /* noop */
-    }
-  }
   return DEFAULT_CURRENCY;
-}
-
-export function setActiveCurrency(code: string): void {
-  if (!isBrowser()) return;
-  try {
-    const raw = localStorage.getItem(STORE_SETTINGS_STORAGE_KEY);
-    const settings = safeJsonParse<Record<string, unknown>>(raw, {});
-    localStorage.setItem(STORE_SETTINGS_STORAGE_KEY, JSON.stringify({ ...settings, currency: code }));
-  } catch {
-    /* noop */
-  }
 }
 
 export function currencySymbol(code?: string): string {

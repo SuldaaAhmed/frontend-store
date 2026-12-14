@@ -19,6 +19,7 @@ export interface Product extends BaseEntity {
   status: EntityStatus;
   /** Read-only stock summary (backend is the source of truth). */
   quantity: number;
+  availableQuantity?: number;
   /** Out of scope — returned by the API for backwards compatibility, not used by the UI. */
   sku?: string | null;
   barcode?: string | null;

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin, PackageX, StickyNote } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { DAMAGED_CAUSE_LABELS, STORAGE_LOCATIONS, optionsFromLabels, type DamagedCause } from "@/lib/constants";
+import { DAMAGED_CAUSE_LABELS, optionsFromLabels, type DamagedCause } from "@/lib/constants";
 import { formatQuantity } from "@/lib/formatters";
 import {
   damagedProductDefaultValues,
@@ -22,7 +22,6 @@ import {
   FormSection,
   NumberField,
   RadioGroupField,
-  SelectField,
   TextareaField,
 } from "@/components/shared/form-fields";
 
@@ -54,7 +53,6 @@ export function DamagedProductForm({ defaultProductId, onSuccess, onCancel, clas
       productId: values.productId,
       quantity: values.quantity,
       cause: values.cause,
-      location: values.location?.trim() || undefined,
       note: values.note?.trim() || undefined,
     });
     form.reset({ ...damagedProductDefaultValues, productId: "" });
@@ -111,9 +109,8 @@ export function DamagedProductForm({ defaultProductId, onSuccess, onCancel, clas
           <RadioGroupField control={form.control} name="cause" options={causeOptions} orientation="horizontal" />
         </FormSection>
 
-        <FormSection title="Location & notes" description="Where the damage was found and any other detail." icon={MapPin}>
+        <FormSection title="Notes" description="Saving deducts stock immediately. Affected reservations will be flagged." icon={MapPin}>
           <FormRow cols={2}>
-            <SelectField control={form.control} name="location" label="Location" options={STORAGE_LOCATIONS.map((location) => ({ value: location, label: location }))} placeholder={selectedProduct?.location ?? "Select a location"} />
             <div />
           </FormRow>
           <TextareaField control={form.control} name="note" label="Note" placeholder="Broken pallet, expired batch, water damage in aisle 3…" rows={3} maxLength={500} className="mt-4" />

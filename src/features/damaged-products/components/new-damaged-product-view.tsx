@@ -18,7 +18,7 @@ export function NewDamagedProductView({ defaultProductId }: NewDamagedProductVie
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader
         title="Report damaged goods"
-        description="Record broken, expired or spoiled stock. A reviewer approves before inventory is written down."
+        description="Record broken, expired or spoiled stock. Saving deducts stock immediately."
         backHref="/damaged-products"
         backLabel="Back to damaged products"
       />

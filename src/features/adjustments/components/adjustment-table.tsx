@@ -51,7 +51,7 @@ export function AdjustmentTable({ data, isLoading }: AdjustmentTableProps) {
       sortable: true,
       cell: (row) => (
         <span className="block min-w-0">
-          <span className="block truncate font-medium">{row.product?.name ?? "—"}</span>
+          <span className="block truncate font-medium">{row.items.map(i => i.product.name).join(", ")}</span>
         </span>
       ),
     },
@@ -65,7 +65,7 @@ export function AdjustmentTable({ data, isLoading }: AdjustmentTableProps) {
         return (
           <span className={cn("font-semibold tabular-nums", row.type === "increase" && "text-success", row.type === "decrease" && "text-destructive")}>
             {sign}
-            {formatQuantity(row.quantity, row.unit)}
+            {row.items.map(i => formatQuantity(i.quantity, i.product.unit)).join(", ")}
           </span>
         );
       },

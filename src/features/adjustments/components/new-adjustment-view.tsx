@@ -18,7 +18,7 @@ export function NewAdjustmentView({ defaultProductId }: NewAdjustmentViewProps) 
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader
         title="Request adjustment"
-        description="Correct stock when the physical count differs from the system. A reviewer must approve before stock changes."
+        description="Request an increase or decrease by a specific quantity. Approval applies the change."
         backHref="/adjustments"
         backLabel="Back to adjustments"
       />

@@ -23,7 +23,7 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
       <StatCard title="Customers" value={formatNumber(summary?.totalCustomers ?? 0)} icon={UsersRound} tone="info" loading={loading} to="/customers" />
       <StatCard title="Available stock" value={formatNumber(summary?.inventoryUnits ?? 0)} icon={Package} tone="success" hint="Units on hand" loading={loading} to="/inventory" />
       <StatCard title="Low stock" value={formatNumber(summary?.lowStockCount ?? 0)} icon={AlertTriangle} tone="warning" hint="At or below minimum level" loading={loading} to="/inventory/low-stock" />
-      <StatCard title="Out of stock" value={formatNumber(summary?.outOfStockCount ?? 0)} icon={PackageX} tone="destructive" hint="Needs replenishment" loading={loading} to="/inventory/out-of-stock" />
+      {/* <StatCard title="Out stock" value={formatNumber(summary?.outOfStockCount ?? 0)} icon={PackageX} tone="destructive" hint="Needs replenishment" loading={loading} to="/inventory/out-stock" /> */}
     </StatCardGrid>
   );
 }

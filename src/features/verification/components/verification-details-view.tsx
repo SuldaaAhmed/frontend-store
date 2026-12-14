@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CalendarClock, ClipboardCheck, Link2, Package, User } from "lucide-react";
+import { CalendarClock, ClipboardCheck, Package, User } from "lucide-react";
 
 import { formatDateTime } from "@/lib/date-utils";
 import { formatNumber } from "@/lib/formatters";
-import { VERIFICATION_STATUS_LABELS, VERIFICATION_TYPE_LABELS, type VerificationStatus } from "@/lib/constants";
+import { VERIFICATION_STATUS_LABELS, type VerificationStatus } from "@/lib/constants";
 import { useVerification } from "@/features/verification/hooks/use-verification";
 import { VerificationTypeBadge } from "@/features/verification/components/verification-table";
 import { VerificationActions } from "@/features/verification/components/verification-actions";
@@ -31,13 +31,13 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
     return <ErrorState error={error} title="Verification not found" onRetry={() => void refetch()} />;
   }
 
-  const mismatch = record.totalVerified !== null && record.totalVerified !== undefined && record.totalVerified !== record.totalExpected;
+  const mismatch = record.items.some(i => i.receivedQuantity !== i.expectedQuantity);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
         title={record.reference}
-        description={`${VERIFICATION_TYPE_LABELS[record.type] ?? record.type} · requested ${formatDateTime(record.createdAt)}`}
+        description={`Physical count · requested ${formatDateTime(record.createdAt)}`}
         backHref="/verification"
         backLabel="Back to verification"
         badge={<StatusBadge status={record.status} label={VERIFICATION_STATUS_LABELS[record.status as VerificationStatus] ?? record.status} />}
@@ -79,7 +79,7 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
                   );
                 })}
               </ul>
-              {record.status === "pending" && (
+              {["draft", "reviewed"].includes(record.status) && (
                 <div className="mt-4">
                   <VerificationActions verification={record} onDone={() => router.refresh()} />
                 </div>
@@ -99,7 +99,7 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
             <CardHeader>
               <CardTitle>Verification</CardTitle>
               <CardDescription>
-                <VerificationTypeBadge type={record.type} />
+                <VerificationTypeBadge />
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -108,7 +108,8 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
                 bordered
                 items={[
                   { label: "Status", value: <StatusBadge status={record.status} label={VERIFICATION_STATUS_LABELS[record.status as VerificationStatus] ?? record.status} /> },
-                  { label: "Related record", value: record.relatedReference ? <span className="inline-flex items-center gap-1.5 font-mono text-xs"><Link2 className="size-3" />{record.relatedReference}</span> : "—" },
+                { label: "Approved by", value: record.approvedBy?.name ?? "-" },
+                { label: "Approved at", value: record.approvedAt ? formatDateTime(record.approvedAt) : "-" },
                   { label: "Requested by", value: <span className="inline-flex items-center gap-1.5"><User className="size-3" />{record.requestedBy?.name ?? "—"}</span> },
                   { label: "Reviewed by", value: record.verifiedBy?.name ?? "—" },
                   { label: "Reviewed at", value: record.verifiedAt ? formatDateTime(record.verifiedAt) : "—" },
@@ -126,7 +127,7 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {record.status === "pending" ? (
+              {record.status === "draft" ? (
                 <p className="text-muted-foreground text-sm">Awaiting review.</p>
               ) : (
                 <div className="space-y-2 text-sm">
@@ -137,7 +138,7 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
                   {mismatch && (
                     <p className="text-warning flex items-center gap-1 text-xs">
                       <ClipboardCheck className="size-3" />
-                      Difference of {formatNumber(Math.abs((record.totalVerified ?? 0) - record.totalExpected))} unit(s)
+                      {record.items.filter(i => i.receivedQuantity !== i.expectedQuantity).length} products with a variance
                     </p>
                   )}
                 </div>

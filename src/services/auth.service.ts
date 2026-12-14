@@ -24,7 +24,8 @@ export const authService = {
   },
 
   async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
-    return apiClient.put<AuthUser>(API_ENDPOINTS.AUTH.PROFILE, input);
+    await apiClient.put(API_ENDPOINTS.SETTINGS.PROFILE, input);
+    return authService.me();
   },
 
   async changePassword(input: ChangePasswordRequest): Promise<void> {

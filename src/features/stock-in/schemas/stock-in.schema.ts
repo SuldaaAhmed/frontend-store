@@ -20,38 +20,13 @@ export const stockInSchema = stockInEditSchema.extend({
   invoiceNumber: z.string().trim().max(60),
   customerId: z.string(),
   returnReason: z.string().trim().max(500),
-  sourceStoreName: z.string().trim().max(150),
   date: z.date().optional(),
-  items: z.array(z.object({
-    productId: z.string(),
-    receivedQuantity: quantity.optional(),
-    expectedQuantity: quantity.optional(),
-    note,
-  })).max(100),
 }).superRefine((values, ctx) => {
   const required = (key: keyof typeof values, message: string) => {
     if (!values[key]) ctx.addIssue({ code: "custom", path: [key], message });
   };
 
-  if (values.type === "transfer_in") {
-    required("sourceStoreName", "Enter the source store");
-    const products = new Set<string>();
-    values.items.forEach((item, index) => {
-      if (!item.productId || products.has(item.productId)) {
-        ctx.addIssue({ code: "custom", path: ["items", index, "productId"], message: item.productId ? "Select a different product" : "Select a product" });
-      }
-      products.add(item.productId);
-      if (item.expectedQuantity != null && !positiveQuantity(item.expectedQuantity)) {
-        ctx.addIssue({ code: "custom", path: ["items", index, "expectedQuantity"], message: "Enter a positive whole number" });
-      }
-      if (!positiveQuantity(item.receivedQuantity)) {
-        ctx.addIssue({ code: "custom", path: ["items", index, "receivedQuantity"], message: "Enter a positive whole number" });
-      } else if (item.expectedQuantity != null && item.receivedQuantity! > item.expectedQuantity) {
-        ctx.addIssue({ code: "custom", path: ["items", index, "receivedQuantity"], message: item.receivedQuantity ? "Received quantity cannot exceed expected quantity" : "Enter the received quantity" });
-      }
-    });
-    return;
-  }
+  if (values.type === "transfer_in") return;
 
   required("productId", "Select a product");
   if (!positiveQuantity(values.quantity)) {

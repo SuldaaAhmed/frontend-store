@@ -1,3 +1,4 @@
+import { postStock } from "./stock-request";
 import { apiClient, toPaginated, unwrap } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import type { ID } from "@/types/common.types";
@@ -14,7 +15,6 @@ const createPaths = {
   purchase: "new-stock",
   customer_return: "customer-return",
   opening_balance: "opening-balance",
-  transfer_in: "transfer-in",
 } as const;
 
 export const stockInService = {
@@ -29,7 +29,7 @@ export const stockInService = {
   },
 
   async create({ type, ...input }: CreateStockInInput) {
-    return unwrap(await apiClient.post<ApiResponse<StockInRecord>>(
+    return unwrap(await postStock<StockInRecord>(
       `${API_ENDPOINTS.STOCK_IN.LIST}/${createPaths[type]}`,
       input,
     ));

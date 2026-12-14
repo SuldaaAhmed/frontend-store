@@ -19,6 +19,8 @@ export interface StockInRecord extends BaseEntity {
     productId: string;
     product: { name: string; unit: string };
     receivedQuantity: number;
+    damagedQuantity?: number;
+    missingQuantity?: number;
     expectedQuantity?: number | null;
     note?: string | null;
   }[];
@@ -29,6 +31,9 @@ export interface StockInRecord extends BaseEntity {
   invoiceNumber?: string | null;
   contactPerson?: string | null;
   phone?: string | null;
+  manualTransfer?: boolean;
+  dispatchedTransferId?: string | null;
+  verifiedBy?: { name: string };
   transferReference?: string | null;
   note?: string | null;
 }
@@ -51,14 +56,6 @@ export type CreateStockInInput = ReceiptFields & (
   | (SingleProduct & { type: "purchase"; supplierName: string; invoiceNumber?: string })
   | (SingleProduct & { type: "customer_return"; customerId: string; returnReason: string })
   | (SingleProduct & { type: "opening_balance" })
-  | {
-      type: "transfer_in";
-      sourceStoreName: string;
-      contactPerson?: string;
-      phone?: string;
-      transferReference?: string;
-      items: { productId: string; receivedQuantity: number; expectedQuantity?: number; note?: string }[];
-    }
 );
 
 export interface UpdateStockInInput {

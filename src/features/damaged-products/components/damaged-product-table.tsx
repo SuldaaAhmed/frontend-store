@@ -6,9 +6,8 @@ import { Eye, PackageX } from "lucide-react";
 
 import { formatDate } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
-import { DAMAGED_CAUSE_LABELS, DAMAGED_STATUS_LABELS, type DamagedCause, type DamagedStatus } from "@/lib/constants";
+import { DAMAGED_CAUSE_LABELS, type DamagedCause } from "@/lib/constants";
 import type { DamagedProduct } from "@/features/damaged-products/types/damaged-product.types";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
 import { InlineActions, type RowAction } from "@/components/shared/row-actions";
 
@@ -72,14 +71,14 @@ export function DamagedProductTable({ data, isLoading }: DamagedProductTableProp
       cell: (row) => (
         <span className="text-muted-foreground block">
           {row.reportedBy?.name ?? "—"}
-          <span className="block text-[11px]">{formatDate(row.createdAt)}</span>
+          <span className="block text-[11px]">{formatDate(row.damagedAt ?? row.createdAt)}</span>
         </span>
       ),
     },
     {
-      key: "status",
-      header: "Status",
-      cell: (row) => <StatusBadge status={row.status} label={DAMAGED_STATUS_LABELS[row.status as DamagedStatus] ?? row.status} />,
+      key: "impact",
+      header: "Stock impact",
+      cell: (row) => row.transferReceiptItemId ? "Excluded at receipt" : "Deducted",
     },
     {
       key: "actions",

@@ -4,7 +4,7 @@ import { useApiMutation, useApiQuery, usePaginatedList } from "@/hooks/use-api";
 import { adjustmentsService } from "@/services/adjustments.service";
 import type { ID } from "@/types/common.types";
 import type {
-  AdjustmentDecisionInput,
+  UpdateAdjustmentInput,
   AdjustmentListParams,
   CreateAdjustmentInput,
 } from "@/features/adjustments/types/adjustment.types";
@@ -17,7 +17,7 @@ export const adjustmentKeys = {
   detail: (id: ID) => ["adjustments", "detail", id] as const,
 };
 
-const RELATED = [["inventory"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
+const RELATED = [["transfers"], ["inventory"], ["reservations"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
 
 export function useAdjustments(params: AdjustmentListParams, enabled = true) {
   return usePaginatedList(adjustmentKeys.list(params), () => adjustmentsService.list(params), enabled);
@@ -36,25 +36,25 @@ export function useCreateAdjustment() {
 }
 
 export function useApproveAdjustment() {
-  return useApiMutation<{ id: ID; input?: AdjustmentDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => adjustmentsService.approve(id, input),
+  return useApiMutation<{ id: ID; updatedAt: string }, unknown>({
+    mutationFn: ({ id, updatedAt }) => adjustmentsService.approve(id, updatedAt),
     invalidate: [adjustmentKeys.lists(), adjustmentKeys.details(), ...RELATED],
     successMessage: "Adjustment approved — stock updated",
   });
 }
 
-export function useRejectAdjustment() {
-  return useApiMutation<{ id: ID; input?: AdjustmentDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => adjustmentsService.reject(id, input),
+export function useCancelAdjustment() {
+  return useApiMutation<{ id: ID; updatedAt: string }, unknown>({
+    mutationFn: ({ id, updatedAt }) => adjustmentsService.cancel(id, updatedAt),
     invalidate: [adjustmentKeys.lists(), adjustmentKeys.details(), ...RELATED],
-    successMessage: "Adjustment rejected",
+    successMessage: "Adjustment cancelled",
   });
 }
 
-export function useDeleteAdjustment() {
-  return useApiMutation<ID, void>({
-    mutationFn: (id) => adjustmentsService.remove(id).then(() => undefined),
-    invalidate: [adjustmentKeys.lists(), adjustmentKeys.details()],
-    successMessage: "Adjustment deleted",
+export function useUpdateAdjustment() {
+  return useApiMutation<{ id: ID; input: UpdateAdjustmentInput }, unknown>({
+    mutationFn: ({ id, input }) => adjustmentsService.update(id, input),
+    invalidate: [adjustmentKeys.lists(), adjustmentKeys.details(), ["activity-logs"]],
+    successMessage: "Draft updated",
   });
 }

@@ -1,6 +1,6 @@
 import type { BaseEntity, NamedRef } from "@/types/common.types";
 import type { ListParams } from "@/types/pagination.types";
-import type { VerificationStatus, VerificationType } from "@/lib/constants";
+import type { VerificationStatus } from "@/lib/constants";
 
 export interface VerificationItem {
   id: string;
@@ -13,7 +13,9 @@ export interface VerificationItem {
 
 export interface Verification extends BaseEntity {
   reference: string;
-  type: VerificationType;
+  type: "physical_count";
+  approvedBy?: NamedRef | null;
+  approvedAt?: string | null;
   relatedRecordId?: string | null;
   relatedReference?: string | null;
   items: VerificationItem[];
@@ -29,21 +31,15 @@ export interface Verification extends BaseEntity {
 
 export interface VerificationListParams extends ListParams {
   status?: VerificationStatus;
-  type?: VerificationType;
 }
 
 export interface VerificationItemInput {
-  productName: string;
-  sku?: string;
-  expectedQuantity: number;
-  receivedQuantity?: number | null;
+  productId: string;
+  physicalQuantity: number;
   note?: string;
 }
 
 export interface CreateVerificationInput {
-  type: VerificationType;
-  relatedRecordId?: string;
-  relatedReference?: string;
   items: VerificationItemInput[];
   note?: string;
 }

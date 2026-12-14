@@ -5,7 +5,7 @@ import { damagedProductsService } from "@/services/damaged-products.service";
 import type { ID } from "@/types/common.types";
 import type {
   CreateDamagedProductInput,
-  DamagedProductDecisionInput,
+  UpdateDamagedProductInput,
   DamagedProductListParams,
 } from "@/features/damaged-products/types/damaged-product.types";
 
@@ -17,7 +17,7 @@ export const damagedProductKeys = {
   detail: (id: ID) => ["damaged-products", "detail", id] as const,
 };
 
-const RELATED = [["inventory"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
+const RELATED = [["transfers"], ["inventory"], ["reservations"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
 
 export function useDamagedProducts(params: DamagedProductListParams, enabled = true) {
   return usePaginatedList(damagedProductKeys.list(params), () => damagedProductsService.list(params), enabled);
@@ -33,38 +33,14 @@ export function useCreateDamagedProduct() {
   return useApiMutation<CreateDamagedProductInput, unknown>({
     mutationFn: (input) => damagedProductsService.create(input),
     invalidate: [damagedProductKeys.lists(), ...RELATED],
-    successMessage: "Damage reported",
+    successMessage: "Damage recorded and stock deducted",
   });
 }
 
-export function useApproveDamagedProduct() {
-  return useApiMutation<{ id: ID; input?: DamagedProductDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => damagedProductsService.approve(id, input),
+export function useCorrectDamage() {
+  return useApiMutation<{ id: ID; input: UpdateDamagedProductInput }, unknown>({
+    mutationFn: ({ id, input }) => damagedProductsService.update(id, input),
     invalidate: [damagedProductKeys.lists(), damagedProductKeys.details(), ...RELATED],
-    successMessage: "Damage approved — stock written down",
-  });
-}
-
-export function useRejectDamagedProduct() {
-  return useApiMutation<{ id: ID; input?: DamagedProductDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => damagedProductsService.reject(id, input),
-    invalidate: [damagedProductKeys.lists(), damagedProductKeys.details(), ...RELATED],
-    successMessage: "Damage report rejected",
-  });
-}
-
-export function useDisposeDamagedProduct() {
-  return useApiMutation<{ id: ID; input: DamagedProductDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => damagedProductsService.dispose(id, input),
-    invalidate: [damagedProductKeys.lists(), damagedProductKeys.details(), ...RELATED],
-    successMessage: "Goods disposed",
-  });
-}
-
-export function useDeleteDamagedProduct() {
-  return useApiMutation<ID, void>({
-    mutationFn: (id) => damagedProductsService.remove(id).then(() => undefined),
-    invalidate: [damagedProductKeys.lists(), damagedProductKeys.details()],
-    successMessage: "Record deleted",
+    successMessage: "Damage corrected and inventory updated",
   });
 }

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { BellOff, CheckCheck } from "lucide-react";
 
-import { DEFAULT_PAGE_SIZE, NOTIFICATION_TYPE_LABELS } from "@/lib/constants";
+import { type NotificationType, DEFAULT_PAGE_SIZE, NOTIFICATION_TYPE_LABELS } from "@/lib/constants";
 import { useListParams } from "@/hooks/use-list-params";
 import {
   useMarkAllNotificationsRead,
@@ -36,7 +36,7 @@ export function NotificationList() {
     page,
     limit,
     ...(params.read && params.read !== "all" ? { read: params.read === "true" } : {}),
-    ...(params.type && params.type !== "all" ? { type: params.type as never } : {}),
+    ...(params.type && params.type !== "all" ? { type: params.type as NotificationType } : {}),
   });
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
@@ -69,7 +69,7 @@ export function NotificationList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All types</SelectItem>
-              {optionsFromLabels(NOTIFICATION_TYPE_LABELS).map((option) => (
+              {optionsFromLabels(NOTIFICATION_TYPE_LABELS).filter(option => !["system", "reservation"].includes(option.value)).map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>

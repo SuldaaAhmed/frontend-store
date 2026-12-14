@@ -8,61 +8,47 @@ import type {
   Reservation,
   ReservationDecisionInput,
   ReservationListParams,
-  UpdateReservationInput,
 } from "@/features/reservations/types/reservation.types";
 
+type Row = Pick<Reservation, "id" | "createdAt" | "updatedAt" | "customerId" | "reservedAt" | "expiresAt" | "note" | "items" | "shortages"> & {
+  referenceNumber: string;
+  status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+  customer: { fullName: string };
+};
+
+function mapRow(row: Row): Reservation {
+  const first = row.items[0];
+  const expired = row.expiresAt && Date.parse(row.expiresAt) <= Date.now();
+  return {
+    ...row, reference: row.referenceNumber,
+    status: row.status === "COMPLETED" ? "fulfilled" : row.status === "CANCELLED" ? "cancelled" : expired ? "expired" : "active",
+    fulfilledAt: row.status === "COMPLETED" ? row.updatedAt : null,
+    productId: first?.productId ?? "",
+    product: first && { id: first.productId, name: first.product.name },
+    quantity: first?.quantity ?? 0, unit: first?.product.unit,
+    customer: { id: row.customerId, name: row.customer.fullName },
+  };
+}
+
+const routes = API_ENDPOINTS.RESERVATIONS;
 export const reservationsService = {
-  async list(params?: ReservationListParams): Promise<PaginatedResponse<Reservation>> {
-    const response = await apiClient.get<ApiListResponse<Reservation>>(
-      API_ENDPOINTS.RESERVATIONS.LIST,
-      { params },
-    );
-    return toPaginated(response);
+  async list(params: ReservationListParams = {}): Promise<PaginatedResponse<Reservation>> {
+    const { status, from, to, ...rest } = params;
+    const page = toPaginated(await apiClient.get<ApiListResponse<Row>>(routes.LIST, {
+      params: { ...rest, startDate: from, endDate: to, status: status === "fulfilled" ? "COMPLETED" : status?.toUpperCase() },
+    }));
+    return { ...page, data: page.data.map(mapRow) };
   },
-
-  async getById(id: ID): Promise<Reservation> {
-    return unwrap(
-      await apiClient.get<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.DETAIL(id)),
-    );
+  async getById(id: ID) {
+    return mapRow(unwrap(await apiClient.get<ApiResponse<Row>>(routes.DETAIL(id))));
   },
-
-  async create(input: CreateReservationInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.LIST, input),
-    );
+  async create({ productId, quantity, ...rest }: CreateReservationInput) {
+    return mapRow(unwrap(await apiClient.post<ApiResponse<Row>>(routes.LIST, { ...rest, items: [{ productId, quantity }] })));
   },
-
-  async update(id: ID, input: UpdateReservationInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.patch<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.DETAIL(id), input),
-    );
+  async fulfill(id: ID, input?: ReservationDecisionInput) {
+    return apiClient.patch(routes.FULFILL(id), input ?? {});
   },
-
-  async approve(id: ID, input?: ReservationDecisionInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.APPROVE(id), input ?? {}),
-    );
-  },
-
-  async reject(id: ID, input?: ReservationDecisionInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.REJECT(id), input ?? {}),
-    );
-  },
-
-  async fulfill(id: ID, input?: ReservationDecisionInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.FULFILL(id), input ?? {}),
-    );
-  },
-
-  async cancel(id: ID, input?: ReservationDecisionInput): Promise<Reservation> {
-    return unwrap(
-      await apiClient.post<ApiResponse<Reservation>>(API_ENDPOINTS.RESERVATIONS.CANCEL(id), input ?? {}),
-    );
-  },
-
-  async remove(id: ID): Promise<void> {
-    await apiClient.delete(API_ENDPOINTS.RESERVATIONS.DETAIL(id));
+  async cancel(id: ID, input?: ReservationDecisionInput) {
+    return apiClient.patch(routes.CANCEL(id), input ?? {});
   },
 };

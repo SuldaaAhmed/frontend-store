@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Loader2, PackageCheck, Trash2, XCircle } from "lucide-react";
+import { Loader2, PackageCheck, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { PERMISSIONS, type Permission } from "@/lib/permissions";
@@ -23,40 +23,30 @@ export interface ReservationActionsProps {
 type Step = { action: ReservationAction; label: string; description: string; variant: "default" | "outline" | "secondary"; tone?: "success" | "destructive"; permission: Permission };
 
 const STEPS: Record<Reservation["status"], Step[]> = {
-  pending: [
-    { action: "approve", label: "Approve", description: "Hold this stock for the customer until the expiry date.", variant: "default", tone: "success", permission: PERMISSIONS.RESERVATION_APPROVE },
-    { action: "reject", label: "Reject", description: "Decline the request and release the stock.", variant: "outline", tone: "destructive", permission: PERMISSIONS.RESERVATION_REJECT },
-    { action: "cancel", label: "Cancel", description: "Withdraw the reservation.", variant: "outline", tone: "destructive", permission: PERMISSIONS.RESERVATION_CANCEL },
-  ],
-  approved: [
+  active: [
     { action: "fulfill", label: "Fulfil", description: "Hand the stock over — this deducts it from inventory.", variant: "default", tone: "success", permission: PERMISSIONS.RESERVATION_FULFILL },
     { action: "cancel", label: "Cancel", description: "Release the reserved stock back to general inventory.", variant: "outline", tone: "destructive", permission: PERMISSIONS.RESERVATION_CANCEL },
   ],
   fulfilled: [],
   cancelled: [],
-  rejected: [],
   expired: [],
 };
 
 const ICONS: Record<ReservationAction, React.ComponentType<{ className?: string }>> = {
-  approve: CheckCircle2,
-  reject: XCircle,
   fulfill: PackageCheck,
   cancel: Trash2,
 };
 
-/** Approve / reject / fulfil / cancel workflow for a reservation. */
+/** Fulfil / cancel workflow for a reservation. */
 export function ReservationActions({ reservation, onDone, className }: ReservationActionsProps) {
   const [pending, setPending] = React.useState<Step | null>(null);
   const [note, setNote] = React.useState("");
-  const approve = useReservationAction("approve");
-  const reject = useReservationAction("reject");
   const fulfill = useReservationAction("fulfill");
   const cancel = useReservationAction("cancel");
   const { confirm, dialog } = useConfirm();
 
-  const mutations = { approve, reject, fulfill, cancel };
-  const steps = STEPS[reservation.status] ?? [];
+  const mutations = { fulfill, cancel };
+  const steps = (STEPS[reservation.status] ?? []).filter(step => step.action !== "fulfill" || !reservation.shortages?.length);
 
   const run = async (step: Step) => {
     const input = note.trim() ? { note: note.trim() } : undefined;
@@ -64,7 +54,7 @@ export function ReservationActions({ reservation, onDone, className }: Reservati
     if (step.action === "fulfill") {
       const ok = await confirm({
         title: `Fulfil ${reservation.reference}?`,
-        description: `${reservation.quantity} ${reservation.unit ?? "unit(s)"} of ${reservation.product?.name ?? "the product"} will be deducted from inventory.`,
+        description: `${reservation.items.map(i => `${i.quantity} ${i.product.unit} of ${i.product.name}`).join(", ")} will be deducted from inventory.`,
         confirmText: "Fulfil reservation",
         onConfirm: () => go().then(() => undefined),
       });
@@ -112,7 +102,7 @@ export function ReservationActions({ reservation, onDone, className }: Reservati
         })}
       </div>
 
-      {pending && (
+      {pending && steps.includes(pending) && (
         <div className="bg-muted/40 space-y-2 rounded-lg p-3">
           <p className="text-sm">{pending.description}</p>
           <Label htmlFor="reservation-note" className="text-xs">

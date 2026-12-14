@@ -39,13 +39,13 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
           tone="primary"
         />
 
-        <StatCard
+        {/* <StatCard
           title="Outstanding balance"
           value={formatCurrency(outstandingBalance)}
           icon={Wallet}
           tone={outstandingBalance > 0 ? "warning" : "success"}
           hint={outstandingBalance > 0 ? "Awaiting payment" : "Fully settled"}
-        />
+        /> */}
 
         <StatCard
           title="Customer since"
@@ -160,7 +160,7 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
           </DetailSection>
         </div>
 
-        <Card className="h-fit">
+        {/* <Card className="h-fit">
           <CardHeader>
             <CardTitle>Customer</CardTitle>
             <CardDescription>
@@ -198,7 +198,7 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
               </Link>
             </Button>
           </CardContent>
-        </Card>
+        </Card> */}
       </div>
 
       <Card>

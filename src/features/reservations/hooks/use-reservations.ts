@@ -17,7 +17,7 @@ export const reservationKeys = {
   detail: (id: ID) => ["reservations", "detail", id] as const,
 };
 
-const RELATED = [["inventory"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
+const RELATED = [["customers"], ["stock-out"], ["inventory"], ["transfers", "products"], ["products"], ["dashboard"], ["notifications"], ["activity-logs"]] as const;
 
 export function useReservations(params: ReservationListParams, enabled = true) {
   return usePaginatedList(reservationKeys.list(params), () => reservationsService.list(params), enabled);
@@ -31,15 +31,13 @@ export function useCreateReservation() {
   return useApiMutation<CreateReservationInput, unknown>({
     mutationFn: (input) => reservationsService.create(input),
     invalidate: [reservationKeys.lists(), ...RELATED],
-    successMessage: "Reservation requested",
+    successMessage: "Reservation created",
   });
 }
 
-export type ReservationAction = "approve" | "reject" | "fulfill" | "cancel";
+export type ReservationAction = "fulfill" | "cancel";
 
 const ACTION_MESSAGES: Record<ReservationAction, string> = {
-  approve: "Reservation approved",
-  reject: "Reservation rejected",
   fulfill: "Reservation fulfilled — stock deducted",
   cancel: "Reservation cancelled",
 };
@@ -49,13 +47,5 @@ export function useReservationAction(action: ReservationAction) {
     mutationFn: ({ id, input }) => reservationsService[action](id, input),
     invalidate: [reservationKeys.lists(), reservationKeys.details(), ...RELATED],
     successMessage: ACTION_MESSAGES[action],
-  });
-}
-
-export function useDeleteReservation() {
-  return useApiMutation<ID, void>({
-    mutationFn: (id) => reservationsService.remove(id).then(() => undefined),
-    invalidate: [reservationKeys.lists(), reservationKeys.details()],
-    successMessage: "Reservation deleted",
   });
 }

@@ -9,13 +9,20 @@ import type {
   UnreadCountResponse,
 } from "@/features/notifications/types/notification.types";
 
+type Row = Omit<AppNotification, "type" | "read" | "updatedAt"> & { type: string; isRead: boolean; readAt?: string };
+function mapNotification(row: Row): AppNotification {
+  const type = row.type === "STOCK_VERIFICATION" ? "verification" : row.type.toLowerCase();
+  return { ...row, type: type as AppNotification["type"], read: row.isRead, updatedAt: row.readAt ?? row.createdAt };
+}
+
 export const notificationsService = {
   async list(params?: NotificationListParams): Promise<PaginatedResponse<AppNotification>> {
-    const response = await apiClient.get<ApiListResponse<AppNotification>>(
+    const response = await apiClient.get<ApiListResponse<Row>>(
       API_ENDPOINTS.NOTIFICATIONS.LIST,
-      { params },
+      { params: { ...params, type: params?.type === "verification" ? "stock_verification" : params?.type } },
     );
-    return toPaginated(response);
+    const page = toPaginated(response);
+    return { ...page, data: page.data.map(mapNotification) };
   },
 
   async unreadCount(): Promise<number> {
@@ -27,12 +34,12 @@ export const notificationsService = {
 },
 
   async markRead(id: ID): Promise<AppNotification> {
-    return unwrap(
-      await apiClient.patch<ApiResponse<AppNotification>>(API_ENDPOINTS.NOTIFICATIONS.READ(id)),
-    );
+    return mapNotification(unwrap(
+      await apiClient.patch<ApiResponse<Row>>(API_ENDPOINTS.NOTIFICATIONS.READ(id)),
+    ));
   },
 
   async markAllRead(): Promise<void> {
-    await apiClient.post(API_ENDPOINTS.NOTIFICATIONS.READ_ALL);
+    await apiClient.patch(API_ENDPOINTS.NOTIFICATIONS.READ_ALL);
   },
 };

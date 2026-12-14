@@ -13,7 +13,6 @@ import {
   STOCK_IN_TYPE_LABELS,
   STOCK_OUT_TYPE_LABELS,
   VERIFICATION_TYPE_LABELS,
-  ADJUSTMENT_STATUS_LABELS,
   DAMAGED_STATUS_LABELS,
   DELIVERY_STATUS_LABELS,
   REPORT_TYPES,
@@ -31,10 +30,10 @@ import type { Role } from "@/features/roles/types/role.types";
 import type { StockInRecord } from "./db";
 import type { StockOutRecord } from "@/features/stock-out/types/stock-out.types";
 import type { Delivery, DeliveryStaff } from "@/features/deliveries/types/delivery.types";
-import type { Verification } from "@/features/verification/types/verification.types";
-import type { Reservation } from "@/features/reservations/types/reservation.types";
-import type { Adjustment } from "@/features/adjustments/types/adjustment.types";
-import type { DamagedProduct } from "@/features/damaged-products/types/damaged-product.types";
+import type { Verification } from "./db";
+import type { Reservation } from "./db";
+import type { Adjustment } from "./db";
+import type { DamagedProduct } from "./db";
 import type { AppNotification } from "@/features/notifications/types/notification.types";
 import type { ActivityLog } from "@/features/activity-logs/types/activity-log.types";
 import type { InventoryItem, InventoryMovement } from "@/features/inventory/types/inventory.types";
@@ -1351,7 +1350,7 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
       if (decision === "approve") {
         const product = db.products.find((p) => p.id === record.productId);
         if (!product) return notFound("Product");
-        const target = record.type === "recount" ? record.quantity : record.type === "increase" ? product.quantity + record.quantity : Math.max(0, product.quantity - record.quantity);
+        const target = record.type === "increase" ? product.quantity + record.quantity : Math.max(0, product.quantity - record.quantity);
         record.previousQuantity = product.quantity;
         record.newQuantity = target;
         product.quantity = target;
@@ -1486,7 +1485,9 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
   {
     pattern: /^PUT \/settings\/store$/,
     handler: ({ req, db, user }) => {
-      Object.assign(db.storeSettings, asRecord(req.body));
+      const settings = asRecord(req.body);
+    if ("taxRate" in settings || ("currency" in settings && settings.currency !== "KES")) return badRequest("Currency is fixed to KES.");
+    Object.assign(db.storeSettings, settings);
       logActivity(db, user, "update", "settings", "store", "Updated store settings");
       return ok(db.storeSettings, "Settings saved");
     },
@@ -1716,7 +1717,7 @@ function buildReport(d: MockDb, type: ReportType, from: string | null, to: strin
       const items = byStatus(d.adjustments.filter((a) => inRange(a.createdAt, from, to)));
       rows = items.map((a) => ({
         reference: a.reference, date: a.createdAt, product: a.product?.name ?? "—", type: a.type, quantity: a.quantity, reason: a.reason.replace(/_/g, " "),
-        previous: a.previousQuantity, new: a.newQuantity, status: ADJUSTMENT_STATUS_LABELS[a.status],
+        previous: a.previousQuantity, new: a.newQuantity, status: ({ pending: "Pending", approved: "Approved", rejected: "Rejected" })[a.status],
       }));
       summary.push(
         { label: "Adjustments", value: String(items.length) },

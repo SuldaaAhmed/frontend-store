@@ -160,8 +160,10 @@ export function renderDailyStockPage(
 
   if (!layout) return null;
 
+  // Clean report canvas and premium navy title band.
   rect(0, 0, width, height, "#FFFFFF");
   rect(margin, margin, contentWidth, 17, dailyStockNavy);
+  rect(margin, margin + 16.5, contentWidth, 0.5, "#1A96C8");
   font(19, true);
   text("Daily Stock", margin + 4, 14, "#FFFFFF");
   font(9);
@@ -179,10 +181,11 @@ export function renderDailyStockPage(
   cards.forEach(({ label, value, fill, color }, index) => {
     const x = margin + index * (cardWidth + cardGap);
     rect(x, 27, cardWidth, 11, fill);
-    font(9, true);
-    text(label, x + 4, 32.5, color);
+    rect(x, 27, cardWidth, 0.55, color);
+    font(8.5, true);
+    text(label, x + 4, 30.5, "#53677B");
     font(14, true);
-    text(formatQuantity(value), x + cardWidth - 4, 32.5, color, "right");
+    text(formatQuantity(value), x + cardWidth - 4, 35, color, "right");
   });
 
   font(11, true);
@@ -190,6 +193,7 @@ export function renderDailyStockPage(
   font(8.5);
   text("Product-by-product quantity breakdown", margin, 46, "#53677B");
   rect(margin, tableTop, contentWidth, tableHeaderHeight, dailyStockNavy);
+  rect(margin, tableTop + tableHeaderHeight - 0.35, contentWidth, 0.35, "#1A96C8");
   font(8.5, true);
   columns.forEach((heading, index) => text(
     heading, index === 0 ? margin + cellInset : columnRight[index] - cellInset,
@@ -200,7 +204,8 @@ export function renderDailyStockPage(
   const { size, lineHeight, padding, measuredRows } = layout;
   measuredRows.forEach((row, index) => {
     const isTotal = index === rows.length;
-    rect(margin, y, contentWidth, row.height, isTotal ? "#E5EDF5" : index % 2 ? "#F4F6F8" : "#FFFFFF");
+    rect(margin, y, contentWidth, row.height, isTotal ? "#E8F0F7" : index % 2 ? "#F5F8FB" : "#FFFFFF");
+    rect(margin, y + row.height - 0.15, contentWidth, 0.15, isTotal ? "#C5D4E2" : "#E8EDF2");
     font(size, isTotal);
     row.lines.forEach((line, lineIndex) => text(
       line, margin + cellInset, y + padding + (lineIndex + 0.5) * lineHeight, quantityColors[0],
@@ -244,73 +249,120 @@ export function exportTableToPdf(options: ExportTableOptions): void {
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 12;
-  let cursorY = margin + 4;
+  const headerTop = 9;
+  const headerHeight = options.meta?.length ? 27 : 23;
+  let cursorY = headerTop + headerHeight + 8;
 
-  // Title
+  // Premium navy report header. Content and metadata remain unchanged.
+  doc.setFillColor(18, 61, 99);
+  doc.roundedRect(margin, headerTop, pageWidth - margin * 2, headerHeight, 2, 2, "F");
+  doc.setFillColor(26, 150, 200);
+  doc.rect(margin, headerTop + headerHeight - 1, pageWidth - margin * 2, 1, "F");
+
+  doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text(options.title, margin, cursorY);
-  cursorY += 6;
+  const titleLines = doc.splitTextToSize(options.title, options.meta?.length ? pageWidth * 0.55 : pageWidth - margin * 2 - 10);
+  doc.text(titleLines, margin + 5, headerTop + 8);
 
   if (options.subtitle) {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(90);
-    doc.text(options.subtitle, margin, cursorY);
-    cursorY += 5;
+    doc.setFontSize(9);
+    doc.setTextColor(220, 235, 250);
+    doc.text(options.subtitle, margin + 5, headerTop + headerHeight - 5);
   }
 
-  // Meta block (right aligned)
   if (options.meta?.length) {
-    doc.setFontSize(8.5);
-    doc.setTextColor(120);
-    const lines = options.meta.map((m) => `${m.label}: ${m.value}`);
-    const textHeight = doc.getTextDimensions(lines.join("\n")).h;
-    doc.text(lines.reverse(), pageWidth - margin, margin + 4, { align: "right" });
-    cursorY = Math.max(cursorY, margin + 4 + textHeight);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(230, 239, 247);
+    const lines = options.meta.map((item) => `${item.label}: ${item.value}`);
+    doc.text(lines, pageWidth - margin - 5, headerTop + 7, { align: "right" });
   }
 
-  doc.setTextColor(0);
-  cursorY += 2;
-
-  const head: RowInput[] = [options.columns.map((c) => c.header)];
-  const body: RowInput[] = options.rows.map((row) => options.columns.map((c) => cellText(c, row)));
+  doc.setTextColor(38, 56, 74);
+  const head: RowInput[] = [options.columns.map((column) => column.header)];
+  const body: RowInput[] = options.rows.map((row) =>
+    options.columns.map((column) => cellText(column, row)),
+  );
 
   autoTable(doc, {
     startY: cursorY,
     head,
     body,
-    margin: { left: margin, right: margin, top: margin, bottom: margin + 6 },
-    styles: { font: "helvetica", fontSize: 8.5, cellPadding: 2, overflow: "linebreak" },
-    headStyles: { fillColor: [15, 118, 110], textColor: 255, fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [245, 247, 247] },
+    margin: { left: margin, right: margin, top: margin, bottom: margin + 8 },
+    theme: "grid",
+    styles: {
+      font: "helvetica",
+      fontSize: 8.5,
+      textColor: [38, 56, 74],
+      cellPadding: { top: 3, right: 3, bottom: 3, left: 3 },
+      overflow: "linebreak",
+      lineColor: [226, 232, 240],
+      lineWidth: 0.15,
+      valign: "middle",
+    },
+    headStyles: {
+      fillColor: [18, 61, 99],
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      fontSize: 8.5,
+      cellPadding: { top: 3.5, right: 3, bottom: 3.5, left: 3 },
+      lineColor: [18, 61, 99],
+    },
+    alternateRowStyles: { fillColor: [245, 248, 251] },
     columnStyles: Object.fromEntries(
-      options.columns.map((c, i) => [i, { halign: c.align ?? "left" }]),
+      options.columns.map((column, index) => [index, { halign: column.align ?? "left" }]),
     ),
     didDrawPage: () => {
-      const pageCount = doc.getNumberOfPages();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      doc.setFontSize(8);
-      doc.setTextColor(130);
+      // Subtle footer divider and consistent page information.
+      doc.setDrawColor(212, 222, 232);
+      doc.setLineWidth(0.25);
+      doc.line(margin, pageHeight - 11, pageWidth - margin, pageHeight - 11);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(83, 103, 123);
       doc.text(
-        `${APP_NAME} · Generated ${formatDateTime(new Date())} · Page ${pageCount}`,
+        `${APP_NAME}  ·  Generated ${formatDateTime(new Date())}`,
         margin,
         pageHeight - 6,
+      );
+      doc.text(
+        `Page ${doc.getCurrentPageInfo().pageNumber}`,
+        pageWidth - margin,
+        pageHeight - 6,
+        { align: "right" },
       );
     },
   });
 
-  // Summary block
+  // Keep the existing summary values, presented in a distinct light panel.
   if (options.summary?.length) {
     const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
+    const panelHeight = options.summary.length * 6 + 8;
+    const panelY = Math.min(finalY - 3, pageHeight - margin - panelHeight - 4);
+
+    doc.setFillColor(239, 244, 250);
+    doc.setDrawColor(220, 230, 239);
+    doc.roundedRect(pageWidth - margin - 88, panelY, 88, panelHeight, 2, 2, "FD");
+
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    let y = finalY;
+    doc.setFontSize(9);
+    doc.setTextColor(18, 61, 99);
+    doc.text("Summary", pageWidth - margin - 82, panelY + 5);
+
+    let y = panelY + 11;
     for (const item of options.summary) {
-      doc.text(item.label, pageWidth - margin - 60, y, { align: "right" });
-      doc.text(item.value, pageWidth - margin, y, { align: "right" });
-      y += 5;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(83, 103, 123);
+      doc.text(item.label, pageWidth - margin - 82, y);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(18, 61, 99);
+      doc.text(item.value, pageWidth - margin - 6, y, { align: "right" });
+      y += 6;
     }
   }
 

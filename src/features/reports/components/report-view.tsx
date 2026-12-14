@@ -83,6 +83,8 @@ export function ReportView({ type }: ReportViewProps) {
       />
 
       <PdfPreview
+        printButtonClassName={type === "transfers" ? "border-transparent bg-[#475569] text-white hover:bg-slate-700 hover:text-white" : undefined}
+        exportButtonClassName={type === "transfers" ? "border-transparent bg-[#16A34A] text-white hover:bg-green-700 hover:text-white" : undefined}
         title={report?.title ?? `${meta.title} Report`}
         subtitle={meta.description}
         fileName={`${type.replace(/_/g, "-")}-report`}
@@ -135,6 +137,7 @@ export function ReportView({ type }: ReportViewProps) {
             />
 
             <ReportTable className="print:hidden"
+              detailsHref={type === "transfers" ? row => `/stock-${row.direction === "Transfer In" ? "in" : "out"}/${encodeURIComponent(String(row.id))}` : undefined}
               columns={report.columns}
               rows={report.rows.slice((page - 1) * limit, page * limit)}
               isLoading={isLoading}

@@ -71,7 +71,7 @@ export function ReservationForm({ defaultProductId, defaultCustomerId, onSuccess
   const productOptions = (products ?? []).map((product) => ({
     value: product.id,
     label: product.name,
-    description: `${formatQuantity(product.quantity, product.unit)} on hand`,
+    description: `${formatQuantity(product.availableQuantity ?? 0, product.unit)} available`,
     keywords: [product.category?.name ?? ""],
   }));
   const customerOptions = (customers ?? []).map((customer) => ({
@@ -81,7 +81,7 @@ export function ReservationForm({ defaultProductId, defaultCustomerId, onSuccess
     keywords: [customer.email ?? "", customer.phone ?? ""],
   }));
 
-  const insufficient = selectedProduct ? quantity > selectedProduct.quantity : false;
+  const insufficient = selectedProduct ? quantity > (selectedProduct.availableQuantity ?? 0) : false;
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className={className}>
@@ -103,15 +103,15 @@ export function ReservationForm({ defaultProductId, defaultCustomerId, onSuccess
               name="quantity"
               label={`Quantity${selectedProduct ? ` (${selectedProduct.unit})` : ""}`}
               min={1}
-              max={selectedProduct?.quantity || undefined}
+              max={selectedProduct?.availableQuantity}
               required
               suffix={selectedProduct?.unit}
             />
           </FormRow>
           {selectedProduct && (
             <p className={insufficient ? "text-destructive text-sm" : "text-muted-foreground text-sm"}>
-              {formatQuantity(selectedProduct.quantity, selectedProduct.unit)} available · after reservation{" "}
-              <strong className={insufficient ? "text-destructive" : "text-foreground"}>{formatQuantity(Math.max(0, selectedProduct.quantity - quantity), selectedProduct.unit)}</strong>
+              {formatQuantity((selectedProduct.availableQuantity ?? 0), selectedProduct.unit)} available · after reservation{" "}
+              <strong className={insufficient ? "text-destructive" : "text-foreground"}>{formatQuantity(Math.max(0, (selectedProduct.availableQuantity ?? 0) - quantity), selectedProduct.unit)}</strong>
               {insufficient && " · exceeds available stock"}
             </p>
           )}
@@ -145,7 +145,7 @@ export function ReservationForm({ defaultProductId, defaultCustomerId, onSuccess
           </FormRow>
         </FormSection>
 
-        <FormSection title="Notes" description="Optional context for whoever approves this." icon={StickyNote}>
+        <FormSection title="Notes" description="Optional details for the team." icon={StickyNote}>
           <TextareaField control={form.control} name="note" label="Note" placeholder="Pickup instructions, deposit paid, sales rep…" rows={3} maxLength={500} />
         </FormSection>
       </div>
@@ -153,7 +153,7 @@ export function ReservationForm({ defaultProductId, defaultCustomerId, onSuccess
       <FormActions
         className="mt-8"
         onCancel={onCancel}
-        submitLabel={submitLabel ?? "Request reservation"}
+        submitLabel={submitLabel ?? "Create reservation"}
         isSubmitting={createReservation.isPending}
         submitDisabled={insufficient}
       />

@@ -19,7 +19,7 @@ export const stockInKeys = {
 };
 
 /** Keys that must be refreshed whenever stock levels change. */
-export const INVENTORY_RELATED_KEYS = [["inventory"], ["products"], ["dashboard"], ["notifications"]] as const;
+export const INVENTORY_RELATED_KEYS = [["customers"], ["inventory"], ["reservations"], ["transfers", "products"], ["products"], ["dashboard"], ["notifications"]] as const;
 
 export function useStockIn(params: StockInListParams, enabled = true) {
   return usePaginatedList(stockInKeys.list(params), () => stockInService.list(params), enabled);

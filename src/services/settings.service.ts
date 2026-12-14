@@ -45,7 +45,7 @@ export const settingsService = {
 
   async updateNotifications(input: NotificationSettings): Promise<NotificationSettings> {
     return unwrap(
-      await apiClient.put<ApiResponse<NotificationSettings>>(API_ENDPOINTS.SETTINGS.NOTIFICATIONS, input),
+      await apiClient.patch<ApiResponse<NotificationSettings>>(API_ENDPOINTS.SETTINGS.NOTIFICATIONS, input),
     );
   },
 };

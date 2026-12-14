@@ -1,3 +1,4 @@
+import { postStock } from "./stock-request";
 import { apiClient, toPaginated, unwrap } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import type { ID, BaseEntity } from "@/types/common.types";
@@ -15,6 +16,17 @@ const stockOutTypes = {
 
 interface ApiStockOut extends BaseEntity {
   referenceNumber: string;
+  transferReason?: string | null;
+  phone?: string | null;
+  recipientPosition?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  vehicleRegistration?: string | null;
+  vehicleType?: string | null;
+  transferStatus?: string | null;
+  sourceWarehouse?: { name: string } | null;
+  destinationWarehouse?: { name: string } | null;
+  contactPerson?: string | null;
   type: keyof typeof stockOutTypes;
   status: "COMPLETED" | "PARTIALLY_COMPLETED";
   date: string;
@@ -28,7 +40,7 @@ interface ApiStockOut extends BaseEntity {
   destinationStoreName?: string | null;
   recordedBy?: { name: string } | null;
   delivery?: { id: string; deliveryStaff?: { id: string; fullName: string } | null } | null;
-  items?: { productId: string; quantity: number; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
+  items?: { itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
 }
 
 function mapStockOut(raw: ApiStockOut): StockOutRecord {
@@ -40,6 +52,16 @@ function mapStockOut(raw: ApiStockOut): StockOutRecord {
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
     reference: raw.referenceNumber,
+    transferReason: raw.transferReason,
+    phone: raw.phone,
+    recipientPosition: raw.recipientPosition,
+    driverName: raw.driverName,
+    driverPhone: raw.driverPhone,
+    vehicleRegistration: raw.vehicleRegistration,
+    vehicleType: raw.vehicleType,
+    transferStatus: raw.transferStatus,
+    sourceWarehouse: raw.sourceWarehouse,
+    destinationWarehouse: raw.destinationWarehouse,
     type: stockOutTypes[raw.type],
     status: raw.status === "PARTIALLY_COMPLETED" ? "partially_completed" : "completed",
     issuedAt: raw.date,
@@ -50,7 +72,7 @@ function mapStockOut(raw: ApiStockOut): StockOutRecord {
     items,
     customerId: raw.customerId,
     customer: raw.customer ? { id: raw.customer.id, name: raw.customer.fullName } : null,
-    customerName: raw.cashCustomerName ?? raw.sampleGivenTo,
+    customerName: raw.cashCustomerName ?? raw.sampleGivenTo ?? raw.contactPerson,
     sampleTakenBy: raw.sampleTakenBy ?? undefined,
     samplePurpose: raw.samplePurpose ?? undefined,
     destination: raw.destinationStoreName,
@@ -96,12 +118,10 @@ export const stockOutService = {
         body = { ...product, sampleGivenTo: input.customerName, sampleTakenBy: input.sampleTakenBy, samplePurpose: input.samplePurpose };
         break;
       case "transfer_out":
-        path = "transfer-out";
-        body = { date, note, destinationStoreName: input.destination, items: [{ productId, quantity }] };
-        break;
+        throw new Error("Use the Transfer Out dispatch form.");
     }
 
-    return unwrap(await apiClient.post<ApiResponse<{ id: ID }>>(`${API_ENDPOINTS.STOCK_OUT.LIST}/${path}`, body));
+    return unwrap(await postStock<{ id: ID }>(`${API_ENDPOINTS.STOCK_OUT.LIST}/${path}`, body));
   },
 
   async update(id: ID, input: UpdateStockOutInput) {

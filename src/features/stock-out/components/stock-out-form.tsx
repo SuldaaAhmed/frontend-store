@@ -17,6 +17,7 @@ import {
 import { useCreateStockOut, useUpdateStockOut } from "@/features/stock-out/hooks/use-stock-out";
 import { useProductOptions } from "@/features/products/hooks/use-products";
 import { useCustomerOptions } from "@/features/customers/hooks/use-customers";
+import { TransferDispatchForm } from "./warehouse-transfer-forms";
 import { DeliveryStaffField } from "@/features/stock-out/components/delivery-staff-selector";
 import {
   ComboboxField,
@@ -124,12 +125,13 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const showStaff = !isEdit && (showCustomer || currentType === "cash_sale");
   const showDestination = currentType === "delivery" || currentType === "transfer_out";
   const isTransfer = currentType === "transfer_out";
-  const insufficient = !isEdit && selectedProduct ? quantity > selectedProduct.quantity : false;
+  const available = selectedProduct?.availableQuantity ?? 0;
+  const insufficient = !isEdit && selectedProduct ? quantity > available : false;
 
   const productOptions = (products ?? []).filter(({ status }) => status === "active").map((product) => ({
     value: product.id,
     label: product.name,
-    description: `${formatQuantity(product.quantity, product.unit)} on hand`,
+    description: `${formatQuantity(product.availableQuantity ?? 0, product.unit)} available`,
     keywords: [product.category?.name ?? ""],
   }));
 
@@ -141,6 +143,13 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   }));
 
   const summaryClass = "cursor-pointer py-1 text-sm font-medium text-primary";
+
+  if (currentType === "transfer_out" && !isEdit) {
+    return <TransferDispatchForm
+      defaultProductId={defaultProductId} onSuccess={onSuccess}
+      onCancel={fixedType ? onCancel : () => form.setValue("type", "credit_sale")}
+    />;
+  }
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className={cn("mx-auto w-full max-w-xl", className)}>
@@ -226,7 +235,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
               name="quantity"
               label="Quantity"
               min={1}
-              max={selectedProduct && !isEdit ? selectedProduct.quantity : undefined}
+              max={selectedProduct && !isEdit ? available : undefined}
               disabled={isEdit}
               required
               suffix={selectedProduct?.unit}
@@ -234,9 +243,9 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
           </div>
           {!isEdit && selectedProduct && (
             <p className={cn("text-xs", insufficient ? "text-destructive" : "text-muted-foreground")}>
-              {formatQuantity(selectedProduct.quantity, selectedProduct.unit)} available ·{" "}
-              {formatQuantity(Math.max(0, selectedProduct.quantity - quantity), selectedProduct.unit)} left after issuing
-              {selectedProduct.quantity <= 0 && " · out of stock"}
+              {formatQuantity(available, selectedProduct.unit)} available ·{" "}
+              {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
+              {available <= 0 && " · out of stock"}
               {insufficient && " · exceeds available stock"}
             </p>
           )}

@@ -13,8 +13,8 @@ export function NewVerificationView() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
-        title="Request verification"
-        description="Ask a reviewer to physically count stock against an expected list."
+        title="New physical count"
+        description="Record physical counts for review. Only approval changes stock."
         backHref="/verification"
         backLabel="Back to verification"
       />

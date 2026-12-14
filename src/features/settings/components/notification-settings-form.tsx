@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bell, BellRing, CalendarClock, Mail, Package, Smartphone, Truck } from "lucide-react";
+import { Bell, Package, Truck } from "lucide-react";
 
 import type { NotificationSettings } from "@/features/settings/types/settings.types";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "@/features/settings/types/settings.types";
@@ -21,20 +21,16 @@ export interface NotificationSettingsFormProps {
 const EVENT_FLAGS: { name: keyof NotificationSettings; label: string; description: string }[] = [
   { name: "lowStock", label: "Low stock", description: "A product falls to or below its minimum level" },
   { name: "outOfStock", label: "Out of stock", description: "A product reaches zero quantity" },
-  { name: "deliveries", label: "Deliveries", description: "Delivery status changes (assigned, in transit, delivered, failed)" },
-  { name: "verifications", label: "Verifications", description: "New verification requests and review outcomes" },
-  { name: "reservations", label: "Reservations", description: "Reservation requests, approvals and fulfilment" },
-  { name: "adjustments", label: "Adjustments", description: "Stock adjustment requests and approvals" },
-  { name: "damagedProducts", label: "Damaged products", description: "Damage reports awaiting review" },
+  { name: "stockIn", label: "Stock In", description: "Stock receipts" },
+  { name: "stockOut", label: "Stock Out", description: "Stock issued" },
+  { name: "delivery", label: "Deliveries", description: "Delivery status changes" },
+  { name: "adjustment", label: "Adjustments", description: "Inventory corrections" },
+  { name: "damagedProduct", label: "Damage reports", description: "Recorded physical losses" },
+  { name: "newProduct", label: "New products", description: "Products added to the catalogue" },
+  { name: "transferReceived", label: "Transfer receipts", description: "Incoming stock transfers" },
+  { name: "stockVerification", label: "Stock Verification", description: "Physical count reviews and approvals" },
 ];
 
-const CHANNEL_FLAGS: { name: keyof NotificationSettings; label: string; description: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { name: "email", label: "Email", description: "Receive a copy by email", icon: Mail },
-  { name: "push", label: "Push", description: "Browser / device push notifications", icon: Smartphone },
-  { name: "weeklyDigest", label: "Weekly digest", description: "A summary every Monday morning", icon: CalendarClock },
-];
-
-/** Toggle which events generate notifications and through which channels. */
 export function NotificationSettingsForm({ className }: NotificationSettingsFormProps) {
   const { data: settings, isLoading, error, refetch } = useNotificationSettings();
   const updateNotifications = useUpdateNotificationSettings();
@@ -85,20 +81,7 @@ export function NotificationSettingsForm({ className }: NotificationSettingsForm
         </Card>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BellRing className="text-muted-foreground size-4" />
-                Channels
-              </CardTitle>
-              <CardDescription>How notifications reach you.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {CHANNEL_FLAGS.map((flag) => (
-                <SwitchField key={flag.name} control={form.control} name={flag.name} label={<span className="inline-flex items-center gap-1.5"><flag.icon className="size-3.5" />{flag.label}</span>} description={flag.description} />
-              ))}
-            </CardContent>
-          </Card>
+
 
           <Card>
             <CardHeader>
@@ -111,10 +94,10 @@ export function NotificationSettingsForm({ className }: NotificationSettingsForm
                   <span className={anyEnabled.lowStock ? "text-warning" : "text-muted-foreground line-through"}><Package className="inline size-3.5" /> Low stock</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className={anyEnabled.deliveries ? "text-info" : "text-muted-foreground line-through"}><Truck className="inline size-3.5" /> Deliveries</span>
+                  <span className={anyEnabled.delivery ? "text-info" : "text-muted-foreground line-through"}><Truck className="inline size-3.5" /> Deliveries</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className={anyEnabled.verifications ? "text-primary" : "text-muted-foreground line-through"}><Bell className="inline size-3.5" /> Verifications</span>
+                  <span className={anyEnabled.stockVerification ? "text-primary" : "text-muted-foreground line-through"}><Bell className="inline size-3.5" /> Verifications</span>
                 </li>
               </ul>
             </CardContent>

@@ -32,9 +32,19 @@ export function ReservationDetailsView({ reservationId }: ReservationDetailsView
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      {!!record.shortages?.length && (
+        <section role="alert" className="rounded-lg border border-destructive p-4 text-destructive">
+          <strong>Stock shortage · Fulfilment blocked</strong>
+          {record.shortages.map(item => (
+            <p key={item.productId}>{item.name} — {item.currentQuantity} on hand, {item.reservedQuantity} reserved.
+              Total shortage across active reservations is {item.shortage} {item.unit}.</p>
+          ))}
+          <p>An authorized user must restore stock or resolve the affected reservations. No quantities were changed automatically.</p>
+        </section>
+      )}
       <PageHeader
         title={record.reference}
-        description={`${record.product?.name ?? "Product"} reserved for ${record.customer?.name ?? "customer"}`}
+        description={`${record.items.map(i => i.product.name).join(", ")} reserved for ${record.customer?.name ?? "customer"}`}
         backHref="/reservations"
         backLabel="Back to reservations"
         badge={<StatusBadge status={record.status} label={RESERVATION_STATUS_LABELS[record.status as ReservationStatus] ?? record.status} />}
@@ -46,8 +56,7 @@ export function ReservationDetailsView({ reservationId }: ReservationDetailsView
             <DetailList
               columns={2}
               items={[
-                { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "—"}</button> },
-                { label: "Quantity", value: <span className="font-semibold tabular-nums">{formatQuantity(record.quantity, record.unit)}</span> },
+                ...record.items.map(i => ({ label: i.product.name, value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${i.productId}`)}>{formatQuantity(i.quantity, i.product.unit)}</button> })),
                 { label: "Customer", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/customers/${record.customerId}`)}>{record.customer?.name ?? "—"}</button> },
                 { label: "Reserved at", value: formatDateTime(record.reservedAt) },
                 { label: "Expires", value: <ReservationExpiry record={record} /> },
@@ -72,7 +81,7 @@ export function ReservationDetailsView({ reservationId }: ReservationDetailsView
               <li className="flex items-start gap-2">
                 <Package className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                 <span>
-                  <span className="block font-medium">Requested</span>
+                  <span className="block font-medium">Reserved</span>
                   <span className="text-muted-foreground text-xs">{formatDateTime(record.reservedAt)}</span>
                 </span>
               </li>
@@ -94,12 +103,12 @@ export function ReservationDetailsView({ reservationId }: ReservationDetailsView
                   </span>
                 </li>
               )}
-              {(record.status === "cancelled" || record.status === "rejected") && (
+              {(record.status === "cancelled") && (
                 <li className="flex items-start gap-2">
                   <StickyNote className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                   <span>
                     <span className="block font-medium capitalize">{record.status}</span>
-                    <span className="text-muted-foreground text-xs">{record.cancellationReason ?? "No reason given"}</span>
+                    <span className="text-muted-foreground text-xs">{record.cancellationReason ?? "See activity history for cancellation details"}</span>
                   </span>
                 </li>
               )}

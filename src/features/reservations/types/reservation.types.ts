@@ -3,7 +3,9 @@ import type { ListParams } from "@/types/pagination.types";
 import type { ReservationStatus } from "@/lib/constants";
 
 export interface Reservation extends BaseEntity {
+  shortages?: { productId: string; name: string; unit: string; shortage: number; currentQuantity: number; reservedQuantity: number }[];
   reference: string;
+  items: { productId: string; quantity: number; product: { name: string; unit: string } }[];
   productId: string;
   product?: NamedRef;
   sku?: string | null;
@@ -12,7 +14,7 @@ export interface Reservation extends BaseEntity {
   customer?: NamedRef;
   quantity: number;
   reservedAt: string;
-  expiresAt: string;
+  expiresAt: string | null;
   status: ReservationStatus;
   note?: string | null;
   approvedBy?: NamedRef | null;

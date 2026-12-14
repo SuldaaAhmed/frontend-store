@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-import { DAMAGED_CAUSE_LABELS, DAMAGED_STATUS_LABELS, optionsFromLabels, type DamagedCause, type DamagedStatus } from "@/lib/constants";
+import { DAMAGED_CAUSE_LABELS, optionsFromLabels, type DamagedCause } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useListParams } from "@/hooks/use-list-params";
 import { useDateRange } from "@/hooks/use-date-range";
@@ -20,18 +20,17 @@ import { FilterBar } from "@/components/shared/filter-bar";
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { ErrorState } from "@/components/shared/error-state";
 
-type DamagedFilters = { search: string; status: string; cause: string };
+type DamagedFilters = { search: string; cause: string };
 
 export default function DamagedProductsPage() {
   const { filters, setFilter, resetFilters, activeFilterCount, page, setPage, limit, setLimit } =
-    useListParams<DamagedFilters>({ search: "", status: "all", cause: "all" });
+    useListParams<DamagedFilters>({ search: "", cause: "all" });
   const dateRange = useDateRange();
 
   const { data, isLoading, error, refetch } = useDamagedProducts({
     page,
     limit,
     search: filters.search || undefined,
-    status: filters.status !== "all" ? (filters.status as DamagedStatus) : undefined,
     cause: filters.cause !== "all" ? (filters.cause as DamagedCause) : undefined,
     from: dateRange.from,
     to: dateRange.to,
@@ -41,7 +40,7 @@ export default function DamagedProductsPage() {
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         title="Damaged Products"
-        description="Track broken, expired and spoiled stock from report to write-off and disposal."
+        description="Track broken, expired and spoiled stock and review inventory deductions."
         actions={
           <PermissionGuard permission={PERMISSIONS.DAMAGED_PRODUCT_CREATE}>
             <Button asChild>
@@ -58,19 +57,6 @@ export default function DamagedProductsPage() {
         <CardContent className="space-y-4">
           <FilterBar onReset={resetFilters} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
             <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, product or SKU…" />
-            <Select value={filters.status} onValueChange={(value) => setFilter("status", value)}>
-              <SelectTrigger size="sm" className="w-36" aria-label="Filter by status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                {optionsFromLabels(DAMAGED_STATUS_LABELS).map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
             <Select value={filters.cause} onValueChange={(value) => setFilter("cause", value)}>
               <SelectTrigger size="sm" className="w-44" aria-label="Filter by cause">
                 <SelectValue />

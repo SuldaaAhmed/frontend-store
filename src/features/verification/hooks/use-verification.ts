@@ -5,7 +5,6 @@ import { verificationService } from "@/services/verification.service";
 import type { ID } from "@/types/common.types";
 import type {
   CreateVerificationInput,
-  VerificationDecisionInput,
   VerificationListParams,
 } from "@/features/verification/types/verification.types";
 
@@ -31,30 +30,23 @@ export function useCreateVerification() {
   return useApiMutation<CreateVerificationInput, unknown>({
     mutationFn: (input) => verificationService.create(input),
     invalidate: [verificationKeys.lists()],
-    successMessage: "Verification requested",
+    successMessage: "Draft count saved",
   });
 }
 
 export function useApproveVerification() {
-  return useApiMutation<{ id: ID; input?: VerificationDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => verificationService.approve(id, input),
-    invalidate: [verificationKeys.lists(), verificationKeys.details(), ["dashboard"], ["activity-logs"], ["notifications"]],
+  return useApiMutation<{ id: ID }, unknown>({
+    mutationFn: ({ id }) => verificationService.approve(id),
+    invalidate: [verificationKeys.lists(), verificationKeys.details(), ["inventory"], ["products"], ["reservations"], ["transfers"], ["dashboard"], ["activity-logs"], ["notifications"]],
     successMessage: "Verification approved",
   });
 }
 
-export function useRejectVerification() {
-  return useApiMutation<{ id: ID; input?: VerificationDecisionInput }, unknown>({
-    mutationFn: ({ id, input }) => verificationService.reject(id, input),
+export function useReviewVerification() {
+  return useApiMutation<{ id: ID }, unknown>({
+    mutationFn: ({ id }) => verificationService.review(id),
     invalidate: [verificationKeys.lists(), verificationKeys.details(), ["dashboard"], ["activity-logs"], ["notifications"]],
-    successMessage: "Verification rejected",
+    successMessage: "Count reviewed. Inventory unchanged.",
   });
 }
 
-export function useDeleteVerification() {
-  return useApiMutation<ID, void>({
-    mutationFn: (id) => verificationService.remove(id).then(() => undefined),
-    invalidate: [verificationKeys.lists(), verificationKeys.details()],
-    successMessage: "Verification deleted",
-  });
-}

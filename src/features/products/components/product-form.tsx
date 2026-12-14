@@ -12,6 +12,9 @@ import {
   productSchema,
   type ProductFormSchema,
 } from "@/features/products/schemas/product.schema";
+import { usePermissions } from "@/hooks/use-permissions";
+import { PERMISSIONS } from "@/lib/permissions";
+import { useStoreSettings } from "@/features/settings/hooks/use-settings";
 import { useCategoryOptions } from "@/features/categories/hooks/use-categories";
 import { useCreateProduct, useUpdateProduct } from "@/features/products/hooks/use-products";
 import {
@@ -44,6 +47,8 @@ function toFormValues(product: Product | null | undefined): ProductFormSchema {
 
 export function ProductForm({ product, onSuccess, onCancel, className, submitLabel }: ProductFormProps) {
   const isEdit = Boolean(product?.id);
+  const { hasPermission } = usePermissions();
+  const { data: store } = useStoreSettings(!isEdit && hasPermission(PERMISSIONS.SETTING_VIEW));
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const { data: categories, isLoading: categoriesLoading } = useCategoryOptions();
@@ -58,7 +63,8 @@ export function ProductForm({ product, onSuccess, onCancel, className, submitLab
 
   React.useEffect(() => {
     if (product) form.reset(toFormValues(product));
-  }, [product, form]);
+    else if (store && !form.getFieldState("minStockLevel").isDirty) form.setValue("minStockLevel", store.lowStockThreshold);
+  }, [product, form, store]);
 
   const onSubmit = async (values: ProductFormSchema) => {
     const payload: ProductFormSchema = { ...values, name: values.name.trim() };

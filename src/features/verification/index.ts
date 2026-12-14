@@ -9,8 +9,7 @@ export {
   useVerification,
   useCreateVerification,
   useApproveVerification,
-  useRejectVerification,
-  useDeleteVerification,
+  useReviewVerification,
   verificationKeys,
 } from "@/features/verification/hooks/use-verification";
 export { verificationSchema, verificationItemSchema, verificationDecisionSchema } from "@/features/verification/schemas/verification.schema";
