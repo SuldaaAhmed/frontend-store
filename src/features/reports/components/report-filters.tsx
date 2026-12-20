@@ -82,7 +82,7 @@ export function ReportFilters({ type, value, onChange, onApply, className }: Rep
             <SelectTrigger size="sm" className="w-40" aria-label="Transfer type"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">All transfers</SelectItem><SelectItem value="IN">Transfer In</SelectItem><SelectItem value="OUT">Transfer Out</SelectItem></SelectContent>
           </Select>
-          {([["reference", "Transfer reference"], ["store", "External store"], ["product", "Product name"]] as const).map(([key, label]) =>
+          {([["product", "Product name"]] as const).map(([key, label]) =>
             <Input key={key} aria-label={label} placeholder={label} className="h-8 w-44" value={value[key] ?? ""} onChange={event => patch({ [key]: event.target.value })} />)}
         </> : <Input aria-label="Search report" placeholder="Search report" className="h-8 w-48" value={value.search ?? ""} onChange={(event) => patch({ search: event.target.value })} />}
         {dated && <DateRangeFilter value={value.range} onChange={(range) => patch({ range })} placeholder="All time" />}

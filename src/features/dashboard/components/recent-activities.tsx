@@ -125,23 +125,28 @@ export function RecentActivities({ limit = 8, className, showHeader = true }: Re
     return <div className={className}>{body}</div>;
   }
 
-  return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>Recent activity</CardTitle>
-        <CardDescription>What your team has been doing</CardDescription>
-        <CardAction>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/activity-logs">
-              <History className="size-3.5" />
-              View logs
-            </Link>
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>{body}</CardContent>
-    </Card>
-  );
+  // return (
+  //   <Card className={className}>
+  //     <CardHeader>
+  //       <CardTitle>Recent activity</CardTitle>
+  //       <CardDescription>What your team has been doing</CardDescription>
+  //       <CardAction>
+  //         <Button asChild variant="ghost" size="sm">
+  //           <Link href="/activity-logs">
+  //             <History className="size-3.5" />
+  //             View logs
+  //           </Link>
+  //         </Button>
+  //       </CardAction>
+  //     </CardHeader>
+  //     <CardContent>{body}</CardContent>
+  //   </Card>
+  // );
+
+
+  
+
+
 }
 
 export { PackagePlus };

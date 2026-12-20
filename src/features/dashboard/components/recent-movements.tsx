@@ -24,56 +24,56 @@ export function RecentStockInWidget({ limit = 5, className }: RecentMovementsPro
   const { data, isLoading, error, refetch } = useStockIn({ limit });
   const items = data?.data ?? [];
 
-  return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ArrowDownToLine className="text-success size-4" />
-          Recent stock in
-        </CardTitle>
-        <CardDescription>Latest receipts, returns and transfers in</CardDescription>
-        <CardAction>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/stock-in">
-              View all
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        {error ? (
-          <ErrorState error={error} onRetry={() => void refetch()} compact />
-        ) : isLoading ? (
-          <div className="space-y-3">
-            {Array.from({ length: limit }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <EmptyState title="No stock in yet" description="Received stock will appear here." compact />
-        ) : (
-          <ul className="divide-y">
-            {items.map((record) => (
-              <li key={record.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/stock-in/${record.id}`} className="hover:text-primary block truncate text-sm font-medium">
-                    {record.items.map((item) => item.product.name).join(", ")}
-                  </Link>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {record.referenceNumber} · {formatRelativeTime(record.date)}
-                  </p>
-                </div>
-                <span className="shrink-0 text-sm font-medium text-success tabular-nums">
-                  {record.items.map((item) => formatQuantity(item.receivedQuantity, item.product.unit)).join(", ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
-  );
+  // return (
+  //   <Card className={className}>
+  //     <CardHeader>
+  //       <CardTitle className="flex items-center gap-2">
+  //         <ArrowDownToLine className="text-success size-4" />
+  //         Recent stock in
+  //       </CardTitle>
+  //       <CardDescription>Latest receipts, returns and transfers in</CardDescription>
+  //       <CardAction>
+  //         <Button asChild variant="ghost" size="sm">
+  //           <Link href="/stock-in">
+  //             View all
+  //             <ArrowRight className="size-3.5" />
+  //           </Link>
+  //         </Button>
+  //       </CardAction>
+  //     </CardHeader>
+  //     <CardContent>
+  //       {error ? (
+  //         <ErrorState error={error} onRetry={() => void refetch()} compact />
+  //       ) : isLoading ? (
+  //         <div className="space-y-3">
+  //           {Array.from({ length: limit }).map((_, i) => (
+  //             <Skeleton key={i} className="h-10 w-full" />
+  //           ))}
+  //         </div>
+  //       ) : items.length === 0 ? (
+  //         <EmptyState title="No stock in yet" description="Received stock will appear here." compact />
+  //       ) : (
+  //         <ul className="divide-y">
+  //           {items.map((record) => (
+  //             <li key={record.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+  //               <div className="min-w-0 flex-1">
+  //                 <Link href={`/stock-in/${record.id}`} className="hover:text-primary block truncate text-sm font-medium">
+  //                   {record.items.map((item) => item.product.name).join(", ")}
+  //                 </Link>
+  //                 <p className="text-muted-foreground truncate text-xs">
+  //                   {record.referenceNumber} · {formatRelativeTime(record.date)}
+  //                 </p>
+  //               </div>
+  //               <span className="shrink-0 text-sm font-medium text-success tabular-nums">
+  //                 {record.items.map((item) => formatQuantity(item.receivedQuantity, item.product.unit)).join(", ")}
+  //               </span>
+  //             </li>
+  //           ))}
+  //         </ul>
+  //       )}
+  //     </CardContent>
+  //   </Card>
+  // );
 }
 
 /** Dashboard widget: the most recent Stock Out records (backend-sorted, newest first). */
@@ -132,3 +132,4 @@ export function RecentStockOutWidget({ limit = 5, className }: RecentMovementsPr
     </Card>
   );
 }
+

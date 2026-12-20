@@ -370,3 +370,216 @@
     print-color-adjust: exact;
   }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Responsive layout                                                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Responsive rules are intentionally presentation-only.
+ * They do not change application logic, form behavior, or data handling.
+ */
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    min-width: 320px;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Prevent long references, phone numbers and product names from
+     forcing the page wider than the viewport. */
+  p,
+  a,
+  td,
+  th,
+  label,
+  dd,
+  dt {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Tablet and smaller laptop screens */
+@media (max-width: 1024px) {
+  /* Keep page content inside the available space beside the sidebar. */
+  main,
+  [role="main"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Let wide data tables scroll inside their own region. */
+  [data-slot="table-container"],
+  [data-slot="table-wrapper"],
+  .table-container,
+  .data-table-container,
+  .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Avoid children forcing cards and grid items wider than their parent. */
+  [class*="grid"] > *,
+  [class*="flex"] > * {
+    min-width: 0;
+  }
+}
+
+/* Phones and narrow tablets */
+@media (max-width: 767px) {
+  /* Page gutters */
+  .mx-auto.flex.w-full.max-w-4xl,
+  .mx-auto.flex.w-full.max-w-5xl,
+  .container-page {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  /* Form rows that use a two-column grid become one column. */
+  form [class*="grid-cols-2"],
+  [data-responsive-grid="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Forms and their fields must shrink to the viewport width. */
+  form,
+  form > *,
+  form [class*="space-y-"],
+  [data-slot="card"],
+  [data-slot="card-content"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  form input,
+  form select,
+  form textarea,
+  form [role="combobox"],
+  form [role="radiogroup"] {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Keep action buttons usable without making the page overflow. */
+  form button,
+  form [type="submit"],
+  form [type="button"] {
+    max-width: 100%;
+  }
+
+  /* Data tables retain readable column widths and scroll horizontally. */
+  [data-slot="table-container"] table,
+  [data-slot="table-wrapper"] table,
+  .table-container table,
+  .data-table-container table,
+  .overflow-x-auto table {
+    min-width: 620px;
+    width: max-content;
+  }
+
+  /* Detail sections and lists should not overflow on narrow screens. */
+  [class*="grid-cols-2"] {
+    min-width: 0;
+  }
+
+  /* Avoid oversized headings and long page-header actions. */
+  h1 {
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: clamp(1.125rem, 4vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  /* Reduce excessive vertical spacing on compact screens. */
+  .space-y-6 > :not(:first-child) {
+    margin-top: 1.125rem;
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .mx-auto.flex.w-full.max-w-4xl,
+  .mx-auto.flex.w-full.max-w-5xl,
+  .container-page {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Stack form action buttons when there is not enough horizontal room. */
+  form [class*="justify-end"],
+  form [class*="flex-row"] {
+    flex-wrap: wrap;
+  }
+
+  form [class*="justify-end"] > button,
+  form [class*="flex-row"] > button {
+    flex: 1 1 auto;
+  }
+
+  /* Keep badges and status labels from stretching table rows. */
+  [data-slot="badge"] {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+  .mx-auto.flex.w-full.max-w-4xl,
+  .mx-auto.flex.w-full.max-w-5xl,
+  .container-page {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+
+  form [class*="gap-6"] {
+    gap: 1rem;
+  }
+}
+
+/* Respect users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

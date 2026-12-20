@@ -61,15 +61,26 @@ export function DashboardOverview() {
             loading={isLoading}
           />
 
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          {/* Inventory Widgets */}
+          {/* <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <PermissionGuard permission={PERMISSIONS.INVENTORY_VIEW}>
               <LowStockWidget limit={5} />
               <OutOfStockWidget limit={5} />
             </PermissionGuard>
-            <PermissionGuard permission={PERMISSIONS.STOCK_IN_VIEW}><RecentStockInWidget /></PermissionGuard>
-            <PermissionGuard permission={PERMISSIONS.STOCK_OUT_VIEW}><RecentStockOutWidget /></PermissionGuard>
-          </div>
-          <PermissionGuard permission={PERMISSIONS.ACTIVITY_LOG_VIEW}><RecentActivities /></PermissionGuard>
+            <PermissionGuard permission={PERMISSIONS.STOCK_IN_VIEW}>
+              <RecentStockInWidget />
+            </PermissionGuard>
+          </div> */}
+
+          {/* Recent Activity */}
+          <PermissionGuard permission={PERMISSIONS.ACTIVITY_LOG_VIEW}>
+            <RecentActivities />
+          </PermissionGuard>
+
+          {/* Stock Out Activity */}
+          <PermissionGuard permission={PERMISSIONS.STOCK_OUT_VIEW}>
+            <RecentStockOutWidget />
+          </PermissionGuard>
         </>
       )}
     </div>
