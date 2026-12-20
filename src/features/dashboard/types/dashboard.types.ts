@@ -7,6 +7,7 @@ export interface DashboardSummary {
   inventoryUnits: number;
   lowStockCount: number;
   outOfStockCount: number;
+  totalStockOuts: number;
 }
 
 export interface LowStockItem {

@@ -19,11 +19,53 @@ export interface SummaryCardsProps {
 export function SummaryCards({ summary, loading }: SummaryCardsProps) {
   return (
     <StatCardGrid className="lg:grid-cols-3 xl:grid-cols-5">
-      <StatCard title="Total products" value={formatNumber(summary?.totalProducts ?? 0)} icon={Boxes} tone="primary" loading={loading} to="/products" />
-      <StatCard title="Customers" value={formatNumber(summary?.totalCustomers ?? 0)} icon={UsersRound} tone="info" loading={loading} to="/customers" />
-      <StatCard title="Available stock" value={formatNumber(summary?.inventoryUnits ?? 0)} icon={Package} tone="success" hint="Units on hand" loading={loading} to="/inventory" />
-      <StatCard title="Low stock" value={formatNumber(summary?.lowStockCount ?? 0)} icon={AlertTriangle} tone="warning" hint="At or below minimum level" loading={loading} to="/inventory/low-stock" />
-      {/* <StatCard title="Out stock" value={formatNumber(summary?.outOfStockCount ?? 0)} icon={PackageX} tone="destructive" hint="Needs replenishment" loading={loading} to="/inventory/out-stock" /> */}
+      <StatCard
+        title="Total products"
+        value={formatNumber(summary?.totalProducts ?? 0)}
+        icon={Boxes}
+        tone="primary"
+        loading={loading}
+        to="/products"
+      />
+
+      <StatCard
+        title="Customers"
+        value={formatNumber(summary?.totalCustomers ?? 0)}
+        icon={UsersRound}
+        tone="info"
+        loading={loading}
+        to="/customers"
+      />
+
+      <StatCard
+        title="Available stock"
+        value={formatNumber(summary?.inventoryUnits ?? 0)}
+        icon={Package}
+        tone="success"
+        hint="Units on hand"
+        loading={loading}
+        to="/inventory"
+      />
+
+      <StatCard
+        title="Low stock"
+        value={formatNumber(summary?.lowStockCount ?? 0)}
+        icon={AlertTriangle}
+        tone="warning"
+        hint="At or below minimum level"
+        loading={loading}
+        to="/inventory/low-stock"
+      />
+
+      <StatCard
+        title="Stock Out"
+        value={formatNumber(summary?.totalStockOuts ?? 0)}
+        icon={PackageX}
+        tone="destructive"
+        hint="Total stock-out transactions"
+        loading={loading}
+        to="/stock-out"
+      />
     </StatCardGrid>
   );
 }

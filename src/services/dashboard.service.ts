@@ -93,12 +93,13 @@ export const dashboardService = {
     }
 
     return {
-      totalProducts: response.data.products,
-      totalCustomers: response.data.customers,
-      inventoryUnits: response.data.totalStockQuantity,
-      lowStockCount: response.data.lowStock,
-      outOfStockCount: response.data.outOfStock,
-    };
+  totalProducts: response.data.products,
+  totalCustomers: response.data.customers,
+  inventoryUnits: response.data.totalStockQuantity,
+  lowStockCount: response.data.lowStock,
+  outOfStockCount: response.data.outOfStock,
+  totalStockOuts: response.data.stockOutToday,
+};
   },
 
   async lowStock(limit = 5): Promise<LowStockItem[]> {

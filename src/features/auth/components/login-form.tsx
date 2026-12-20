@@ -89,7 +89,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         )}
       </Button>
 
-      <div className="bg-muted/40 flex items-start gap-3 rounded-lg border border-dashed p-3 text-xs">
+      {/* <div className="bg-muted/40 flex items-start gap-3 rounded-lg border border-dashed p-3 text-xs">
         <KeyRound className="text-muted-foreground mt-0.5 size-4 shrink-0" />
         <div className="flex-1 space-y-1">
           <p className="font-medium">Demo account</p>
@@ -101,7 +101,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={fillDemo}>
           Use demo
         </Button>
-      </div>
+      </div> */}
     </form>
   );
 }
