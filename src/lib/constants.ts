@@ -5,7 +5,7 @@
 
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "StockFlow";
 export const APP_DESCRIPTION =
-  "Inventory, stock movements and store operations — in one place.";
+  "";
 export const APP_VERSION = "0.1.0";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
