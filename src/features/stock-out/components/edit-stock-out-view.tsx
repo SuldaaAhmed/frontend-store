@@ -1,5 +1,7 @@
 "use client";
 
+import { StockEdit } from "@/components/shared/stock-edit";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useRouter } from "next/navigation";
 
 import { useStockOutRecord } from "@/features/stock-out/hooks/use-stock-out";
@@ -27,14 +29,19 @@ export function EditStockOutView({ recordId }: EditStockOutViewProps) {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
         title={`Edit ${record.reference}`}
-        description="Update the note or recipient details."
+        description="Save corrections and notes separately."
         backHref={`/stock-out/${record.id}`}
         backLabel="Back to record"
       />
-      <Card>
+      {!!record.items?.length && <StockEdit key={record.id}
+        updatedAt={record.updatedAt} path={API_ENDPOINTS.STOCK_OUT.DETAIL(record.id) + "/edit"}
+        customerId={record.customerId} customerName={record.customer?.name}
+        lines={record.items.map(i => ({id:i.id, productId:i.productId, name:i.product?.name ?? i.productId, quantity:i.quantity}))}
+        done={() => router.push("/stock-out/" + record.id)} />}
+      {!record.transferStatus && <Card>
         <CardHeader>
           <CardTitle>Stock-out details</CardTitle>
-          <CardDescription>Changing the quantity here does not adjust stock levels already applied.</CardDescription>
+          <CardDescription>Use this section for notes and recipient details only.</CardDescription>
         </CardHeader>
         <CardContent>
           <StockOutForm
@@ -48,7 +55,7 @@ export function EditStockOutView({ recordId }: EditStockOutViewProps) {
             onCancel={() => router.push(`/stock-out/${record.id}`)}
           />
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

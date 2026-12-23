@@ -24,6 +24,7 @@ export interface StockInRecord extends BaseEntity {
     expectedQuantity?: number | null;
     note?: string | null;
   }[];
+  customerId?: string | null;
   customer?: { fullName: string } | null;
   receivedBy?: { name: string } | null;
   supplierName?: string | null;

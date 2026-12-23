@@ -1,5 +1,7 @@
 "use client";
 
+import { StockEdit } from "@/components/shared/stock-edit";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -60,9 +62,14 @@ export function EditStockInView({ recordId }: { recordId: string }) {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader title={`Edit ${record.referenceNumber}`} backHref={href} backLabel="Back to record" />
-      <Card><CardContent>
+      {!record.dispatchedTransferId && !record.items.some(i=>i.damagedQuantity || i.missingQuantity) && <StockEdit key={record.id} incoming
+        updatedAt={record.updatedAt} path={API_ENDPOINTS.STOCK_IN.DETAIL(record.id) + "/edit"}
+        customerId={record.customerId} customerName={record.customer?.fullName}
+        lines={record.items.map(i => ({id:i.id, productId:i.productId, name:i.product.name, quantity:i.receivedQuantity}))}
+        done={() => router.push(href)} />}
+      {!record.manualTransfer && !record.dispatchedTransferId && <Card><CardContent>
         <StockInEditForm key={record.id} record={record} onDone={() => router.push(href)} />
-      </CardContent></Card>
+      </CardContent></Card>}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export interface StockOutRecord extends BaseEntity {
   sku?: string | null;
   unit?: ProductUnit;
   quantity: number;
-  items?: { itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit?: ProductUnit } }[];
+  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit?: ProductUnit } }[];
   sampleTakenBy?: string;
   samplePurpose?: string;
   unitPrice?: number | null;

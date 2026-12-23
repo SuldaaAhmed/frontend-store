@@ -89,7 +89,7 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
         backHref="/stock-out"
         backLabel="Back to stock out"
         badge={<StatusBadge status={record.transferStatus ?? record.status} label={record.transferStatus ? undefined : stockOutStatusLabels[record.status as StockOutStatus] ?? record.status} />}
-        actions={!record.transferStatus && (
+        actions={(!record.transferStatus || (record.transferStatus === "DISPATCHED" && !record.destinationWarehouse)) && (
           <div className="flex gap-2">
             <PermissionGuard permission={PERMISSIONS.STOCK_OUT_UPDATE}>
               <Button variant="outline" size="sm" onClick={() => router.push(`/stock-out/${record.id}/edit`)}>
@@ -97,12 +97,12 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
                 Edit
               </Button>
             </PermissionGuard>
-            <PermissionGuard permission={PERMISSIONS.STOCK_OUT_DELETE}>
+            {!record.transferStatus && <PermissionGuard permission={PERMISSIONS.STOCK_OUT_DELETE}>
               <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => void handleDelete()}>
                 <Trash2 className="size-4" />
                 Delete
               </Button>
-            </PermissionGuard>
+            </PermissionGuard>}
           </div>
         )}
       />

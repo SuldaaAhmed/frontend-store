@@ -778,7 +778,7 @@ export function createDb(): MockDb {
       type,
       relatedRecordId: null,
       relatedReference: sourceRef,
-      items: [{ id: uid("it"), productName: product.name, sku: product.sku, expectedQuantity: expected, receivedQuantity: status === "pending" ? null : received, note: status === "rejected" ? "Quantity mismatch" : null }],
+      items: [{ id: uid("it"), productId:product.id, productName: product.name, sku: product.sku, expectedQuantity: expected, receivedQuantity: status === "pending" ? null : received, note: status === "rejected" ? "Quantity mismatch" : null }],
       totalExpected: expected,
       totalVerified: status === "pending" ? null : received,
       status,

@@ -4,6 +4,7 @@ import type { VerificationStatus } from "@/lib/constants";
 
 export interface VerificationItem {
   id: string;
+  productId:string;
   productName: string;
   sku?: string | null;
   expectedQuantity: number;

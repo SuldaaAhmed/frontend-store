@@ -40,7 +40,7 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader title={record.referenceNumber} backHref="/stock-in" backLabel="Back to stock in"
         badge={<StatusBadge status="completed" label="Completed" />}
-        actions={!record.dispatchedTransferId && !record.manualTransfer && (
+        actions={!record.dispatchedTransferId && !record.items.some(i=>i.damagedQuantity || i.missingQuantity) && (
           <PermissionGuard permission={PERMISSIONS.STOCK_IN_UPDATE}>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/stock-in/${record.id}/edit`}><Pencil className="size-4" />Edit</Link>

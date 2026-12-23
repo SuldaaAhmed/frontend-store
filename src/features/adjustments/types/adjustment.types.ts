@@ -12,7 +12,7 @@ export interface Adjustment extends BaseEntity {
   /** Absolute quantity of the change (direction is given by `type`). */
   quantity: number;
   reason: AdjustmentReason;
-  items: { productId: string; product: { name: string; unit: string }; quantity: number; note?: string | null }[];
+  items: { id:string; productId: string; product: { name: string; unit: string }; quantity: number; note?: string | null }[];
   note?: string | null;
   status: AdjustmentStatus;
   requestedBy?: NamedRef | null;

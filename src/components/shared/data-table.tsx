@@ -30,7 +30,7 @@ export interface ColumnDef<T> {
   headerClassName?: string;
   align?: "left" | "center" | "right";
   sortable?: boolean;
-  /** Hide the column below this breakpoint. */
+  /** Not used: all columns are always visible. Kept so existing tables still compile. */
   hideBelow?: "sm" | "md" | "lg" | "xl";
 }
 
@@ -53,13 +53,6 @@ export interface DataTableProps<T> {
   tableClassName?: string;
   dense?: boolean;
 }
-
-const HIDE_CLASS: Record<NonNullable<ColumnDef<unknown>["hideBelow"]>, string> = {
-  sm: "hidden sm:table-cell",
-  md: "hidden md:table-cell",
-  lg: "hidden lg:table-cell",
-  xl: "hidden xl:table-cell",
-};
 
 const ALIGN_CLASS: Record<NonNullable<ColumnDef<unknown>["align"]>, string> = {
   left: "text-left",
@@ -93,8 +86,6 @@ export function DataTable<T>({
   tableClassName,
   dense = false,
 }: DataTableProps<T>) {
-  const [showAllColumns, setShowAllColumns] = React.useState(false);
-  const canRevealColumns = columns.some((column) => column.hideBelow);
   const [internalSort, setInternalSort] = React.useState<SortState | null>(null);
   const effectiveSort = onSortChange ? (sort ?? null) : internalSort;
 
@@ -109,26 +100,105 @@ export function DataTable<T>({
     });
   }, [data, effectiveSort, columns]);
 
+  const actionColumn = columns.find((c) => c.key === "actions");
+  const [titleColumn, ...detailColumns] = columns.filter((c) => c !== actionColumn);
+  const sortable = columns.filter((c) => c.sortable);
+
+  const setSort = (next: SortState | null) => {
+    if (onSortChange) onSortChange(next);
+    else setInternalSort(next);
+  };
+
   const toggleSort = (key: string) => {
     let next: SortState | null;
     if (effectiveSort?.key !== key) next = { key, order: "asc" };
     else if (effectiveSort.order === "asc") next = { key, order: "desc" };
     else next = null;
-    if (onSortChange) onSortChange(next);
-    else setInternalSort(next);
+    setSort(next);
   };
 
   return (
     <div data-slot="data-table" className={cn("w-full min-w-0", className)}>
-      {canRevealColumns && sorted.length > 0 && (
-        <div className="flex justify-end px-2 pb-1 xl:hidden print:hidden">
-          <Button type="button" variant="ghost" size="sm" aria-pressed={showAllColumns}
-            onClick={() => setShowAllColumns((show) => !show)}>
-            {showAllColumns ? "Use compact columns" : "Show all columns"}
-          </Button>
-        </div>
-      )}
-      <Table className={cn(tableClassName)}>
+      {/* Mobile: card per row, dhammaan columns-ka */}
+      <div className="space-y-3 md:hidden print:hidden">
+        {sortable.length > 0 && sorted.length > 1 && !isLoading && (
+          <div className="flex items-center justify-end gap-2">
+            <select
+              aria-label="Sort by"
+              value={effectiveSort?.key ?? ""}
+              onChange={(e) => setSort(e.target.value ? { key: e.target.value, order: "asc" } : null)}
+              className="border-input bg-card h-9 rounded-lg border px-3 text-sm"
+            >
+              <option value="">Sort by</option>
+              {sortable.map((column) => (
+                <option key={column.key} value={column.key}>
+                  {typeof column.header === "string" ? column.header : column.key}
+                </option>
+              ))}
+            </select>
+            {effectiveSort && (
+              <Button type="button" variant="outline" size="icon-sm"
+                aria-label={effectiveSort.order === "asc" ? "Sort descending" : "Sort ascending"}
+                onClick={() => setSort({ key: effectiveSort.key, order: effectiveSort.order === "asc" ? "desc" : "asc" })}>
+                {effectiveSort.order === "asc" ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
+              </Button>
+            )}
+          </div>
+        )}
+        {isLoading ? (
+          Array.from({ length: loadingRows }).map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
+        ) : sorted.length === 0 ? (
+          <EmptyState
+            icon={emptyIcon ?? <Inbox className="size-6" />}
+            title={emptyTitle}
+            description={emptyDescription}
+            action={emptyAction}
+            className="py-14"
+          />
+        ) : (
+          sorted.map((row, index) => (
+            <article
+              key={rowKey(row, index)}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              className={cn(
+                "bg-card min-w-0 overflow-hidden rounded-xl border text-sm shadow-xs",
+                onRowClick && "active:bg-muted/50 cursor-pointer transition-colors",
+              )}
+            >
+              <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
+                <div className="min-w-0 flex-1 text-base font-semibold wrap-anywhere [&_a]:max-w-full">
+                  {titleColumn &&
+                    (titleColumn.cell ? titleColumn.cell(row, index) : cellValue(row, titleColumn))}
+                </div>
+                {actionColumn && (
+                  <div className="shrink-0">
+                    {actionColumn.cell ? actionColumn.cell(row, index) : cellValue(row, actionColumn)}
+                  </div>
+                )}
+              </header>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-3">
+                {detailColumns.map((column) => (
+                  <div key={column.key} className="min-w-0 odd:last:col-span-2">
+                    <dt className="text-muted-foreground mb-0.5 text-xs">{column.header}</dt>
+                    <dd className="min-w-0 font-medium wrap-anywhere [&>*]:items-start [&>*]:justify-start [&>*]:text-left">
+                      {column.cell ? column.cell(row, index) : cellValue(row, column)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))
+        )}
+        {footer && !isLoading ? (
+          <Table className="max-md:min-w-0! max-md:w-full!">
+            <TableFooter>{footer}</TableFooter>
+          </Table>
+        ) : null}
+      </div>
+
+      {/* Tablet, desktop iyo print: table */}
+      <div className="hidden min-w-0 md:block print:block">
+      <Table className={cn("print:w-full! print:min-w-0!", tableClassName)}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {columns.map((column) => (
@@ -137,7 +207,6 @@ export function DataTable<T>({
                 scope="col"
                 className={cn(
                   ALIGN_CLASS[column.align ?? "left"],
-                  !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow],
                   column.headerClassName,
                 )}
                 aria-sort={
@@ -182,7 +251,7 @@ export function DataTable<T>({
                 {columns.map((column, colIndex) => (
                   <TableCell
                     key={`${column.key}-${colIndex}`}
-                    className={cn(dense && "py-2", !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow])}
+                    className={cn(dense && "py-2")}
                   >
                     <Skeleton className="h-4 w-full max-w-[160px]" />
                   </TableCell>
@@ -215,7 +284,6 @@ export function DataTable<T>({
                     className={cn(
                       ALIGN_CLASS[column.align ?? "left"],
                       dense && "py-2",
-                      !showAllColumns && column.hideBelow && HIDE_CLASS[column.hideBelow],
                       column.className,
                     )}
                   >
@@ -228,6 +296,7 @@ export function DataTable<T>({
         </TableBody>
         {footer ? <TableFooter>{footer}</TableFooter> : null}
       </Table>
+      </div>
     </div>
   );
 }

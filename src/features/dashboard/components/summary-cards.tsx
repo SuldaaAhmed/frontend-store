@@ -47,7 +47,7 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
         to="/inventory"
       />
 
-      <StatCard
+      {/* <StatCard
         title="Low stock"
         value={formatNumber(summary?.lowStockCount ?? 0)}
         icon={AlertTriangle}
@@ -55,7 +55,7 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
         hint="At or below minimum level"
         loading={loading}
         to="/inventory/low-stock"
-      />
+      /> */}
 
       <StatCard
         title="Stock Out"

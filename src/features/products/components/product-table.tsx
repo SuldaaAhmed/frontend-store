@@ -10,7 +10,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import type { Product } from "@/features/products/types/product.types";
 import { StatusBadge, StockStatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
-import { InlineActions, type RowAction } from "@/components/shared/row-actions";
+import { InlineActions, RowActions, type RowAction } from "@/components/shared/row-actions";
 
 export interface ProductTableProps {
   data: Product[];
@@ -22,13 +22,23 @@ export interface ProductTableProps {
 export function ProductTable({ data, isLoading, onEdit, onDelete }: ProductTableProps) {
   const router = useRouter();
 
+  const getActions = (row: Product): RowAction[] => [
+    { label: "View", icon: Eye, href: `/products/${row.id}` },
+    { label: "Stock history", icon: History, href: `/products/${row.id}/history` },
+    { label: "Edit", icon: Pencil, permission: PERMISSIONS.PRODUCT_UPDATE, onClick: () => onEdit?.(row) },
+    { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.PRODUCT_DELETE, onClick: () => onDelete?.(row) },
+  ];
+
   const columns: ColumnDef<Product>[] = [
     {
       key: "name",
       header: "Product",
       sortable: true,
       cell: (row) => (
-        <Link href={`/products/${row.id}`} className="hover:text-primary block min-w-0">
+        <Link
+          href={`/products/${row.id}`}
+          className="hover:text-primary block min-w-0 max-w-[36vw] sm:max-w-60 lg:max-w-xs"
+        >
           <span className="block truncate font-medium">{row.name}</span>
         </Link>
       ),
@@ -81,17 +91,19 @@ export function ProductTable({ data, isLoading, onEdit, onDelete }: ProductTable
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: <span className="sr-only lg:not-sr-only">Actions</span>,
       align: "right",
       cell: (row) => (
-        <InlineActions
-          actions={[
-            { label: "View", icon: Eye, href: `/products/${row.id}` },
-            { label: "Stock history", icon: History, href: `/products/${row.id}/history` },
-            { label: "Edit", icon: Pencil, permission: PERMISSIONS.PRODUCT_UPDATE, onClick: () => onEdit?.(row) },
-            { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.PRODUCT_DELETE, onClick: () => onDelete?.(row) },
-          ] as RowAction[]}
-        />
+        <>
+          {/* Mobile iyo tablet: hal menu */}
+          <div className="lg:hidden">
+            <RowActions actions={getActions(row)} />
+          </div>
+          {/* Desktop: icons */}
+          <div className="hidden lg:block">
+            <InlineActions actions={getActions(row)} />
+          </div>
+        </>
       ),
     },
   ];

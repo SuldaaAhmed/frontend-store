@@ -16,7 +16,7 @@ export function DamagedProductActions({ record, onDone }: { record: DamagedProdu
     <PermissionGuard permission={PERMISSIONS.DAMAGED_PRODUCT_UPDATE}>
       <form className="space-y-3 rounded-lg border p-4" onSubmit={event => {
         event.preventDefault();
-        correction.mutate({ id: record.id, input: { quantity: Number(value) } }, { onSuccess: onDone });
+        correction.mutate({ id: record.id, input: { updatedAt:record.updatedAt, quantity: Number(value) } }, { onSuccess: onDone });
       }}>
         <label htmlFor="correct-damage">Correct total damaged quantity</label>
         <Input id="correct-damage" type="number" min={1} step={1} required value={value} onChange={event => setValue(event.target.value)} />

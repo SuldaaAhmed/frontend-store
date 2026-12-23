@@ -1,5 +1,9 @@
 "use client";
 
+import { StockEdit } from "@/components/shared/stock-edit";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
+import { PERMISSIONS as editPermissions } from "@/lib/permissions";
+import { PermissionGuard as EditGuard } from "@/components/shared/permission-guard";
 import { useRouter } from "next/navigation";
 import { CalendarClock, ClipboardCheck, Package, User } from "lucide-react";
 
@@ -42,6 +46,14 @@ export function VerificationDetailsView({ verificationId }: VerificationDetailsV
         backLabel="Back to verification"
         badge={<StatusBadge status={record.status} label={VERIFICATION_STATUS_LABELS[record.status as VerificationStatus] ?? record.status} />}
       />
+      {record.status === "approved" && <EditGuard permission={editPermissions.VERIFICATION_APPROVE}>
+        <details><summary className="cursor-pointer text-primary">Correct approved quantities</summary>
+          <StockEdit key={record.updatedAt} count incoming
+            path={API_ENDPOINTS.VERIFICATION.DETAIL(record.id)+"/edit"} updatedAt={record.updatedAt}
+            lines={record.items.map(i=>({id:i.id,productId:i.productId,name:i.productName,quantity:i.receivedQuantity ?? 0}))}
+            done={()=>router.refresh()} />
+        </details>
+      </EditGuard>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

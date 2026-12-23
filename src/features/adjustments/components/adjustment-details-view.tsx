@@ -1,5 +1,9 @@
 "use client";
 
+import { StockEdit } from "@/components/shared/stock-edit";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
+import { PERMISSIONS as editPermissions } from "@/lib/permissions";
+import { PermissionGuard as EditGuard } from "@/components/shared/permission-guard";
 import { useRouter } from "next/navigation";
 import { StickyNote, User } from "lucide-react";
 
@@ -39,6 +43,14 @@ export function AdjustmentDetailsView({ adjustmentId }: AdjustmentDetailsViewPro
         backLabel="Back to adjustments"
         badge={<StatusBadge status={record.status} label={ADJUSTMENT_STATUS_LABELS[record.status as AdjustmentStatus] ?? record.status} />}
       />
+      {record.status === "approved" && <EditGuard permission={editPermissions.ADJUSTMENT_APPROVE}>
+        <details><summary className="cursor-pointer text-primary">Correct approved quantities</summary>
+          <StockEdit key={record.updatedAt} count incoming={record.type === "increase"}
+            path={API_ENDPOINTS.ADJUSTMENTS.DETAIL(record.id)+"/edit"} updatedAt={record.updatedAt}
+            lines={record.items.map(i=>({id:i.id,productId:i.productId,name:i.product.name,quantity:i.quantity}))}
+            done={()=>router.refresh()} />
+        </details>
+      </EditGuard>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

@@ -1159,6 +1159,7 @@ const SPECIALS: { pattern: RegExp; handler: Handler }[] = [
           db.products.find((p) => p.name.toLowerCase() === productName?.toLowerCase());
         return {
           id: nextId("it"),
+          productId: product?.id ?? str(raw.productId) ?? "",
           productName: product?.name ?? productName ?? "Unknown product",
           sku: product?.sku ?? sku ?? null,
           expectedQuantity: num(raw.expectedQuantity, 1),

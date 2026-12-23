@@ -42,7 +42,7 @@ export interface CreateDamagedProductInput {
   note?: string;
 }
 
-export type UpdateDamagedProductInput = Partial<CreateDamagedProductInput>;
+export type UpdateDamagedProductInput = Partial<CreateDamagedProductInput> & {updatedAt:string};
 
 export interface DamagedProductDecisionInput {
   note?: string;

@@ -16,7 +16,7 @@ type Count = Pick<Verification, "id" | "createdAt" | "updatedAt" | "note" | "app
   createdBy: Verification["requestedBy"];
   reviewedBy?: Verification["verifiedBy"];
   reviewedAt?: string | null;
-  items: { id: string; product: { name: string; unit: string }; systemQuantity: number; physicalQuantity: number; note?: string }[];
+  items: { id: string; productId:string; product: { name: string; unit: string }; systemQuantity: number; physicalQuantity: number; note?: string }[];
 };
 
 function mapCount(row: Count): Verification {
@@ -24,7 +24,7 @@ function mapCount(row: Count): Verification {
     ...row, type: "physical_count", reference: row.referenceNumber,
     status: ({ DRAFT: "draft", REVIEWED: "reviewed", APPROVED: "approved", CANCELLED: "cancelled" } as const)[row.status],
     requestedBy: row.createdBy, verifiedBy: row.reviewedBy, verifiedAt: row.reviewedAt,
-    items: row.items.map(i => ({ id: i.id, productName: i.product.name + " (" + i.product.unit + ")",
+    items: row.items.map(i => ({ id: i.id, productId:i.productId, productName: i.product.name + " (" + i.product.unit + ")",
       expectedQuantity: i.systemQuantity, receivedQuantity: i.physicalQuantity, note: i.note })),
     totalExpected: row.items.reduce((n, i) => n + i.systemQuantity, 0),
     totalVerified: row.items.reduce((n, i) => n + i.physicalQuantity, 0),

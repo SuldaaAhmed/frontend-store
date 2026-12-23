@@ -40,7 +40,7 @@ interface ApiStockOut extends BaseEntity {
   destinationStoreName?: string | null;
   recordedBy?: { name: string } | null;
   delivery?: { id: string; deliveryStaff?: { id: string; fullName: string } | null } | null;
-  items?: { itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
+  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
 }
 
 function mapStockOut(raw: ApiStockOut): StockOutRecord {

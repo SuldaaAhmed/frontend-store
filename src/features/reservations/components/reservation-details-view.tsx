@@ -1,5 +1,9 @@
 "use client";
 
+import { StockEdit } from "@/components/shared/stock-edit";
+import { API_ENDPOINTS } from "@/lib/api-endpoints";
+import { PERMISSIONS } from "@/lib/permissions";
+import { PermissionGuard } from "@/components/shared/permission-guard";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Package, StickyNote, User } from "lucide-react";
 
@@ -68,6 +72,14 @@ export function ReservationDetailsView({ reservationId }: ReservationDetailsView
             />
           </DetailSection>
 
+          <PermissionGuard permission={PERMISSIONS.RESERVATION_UPDATE}>
+            {record.status === "active" && <details><summary className="cursor-pointer text-primary">Edit reservation</summary>
+              <StockEdit reservation key={record.updatedAt} path={API_ENDPOINTS.RESERVATIONS.DETAIL(record.id)}
+                updatedAt={record.updatedAt} customerId={record.customerId} customerName={record.customer?.name}
+                lines={record.items.map(i=>({...i,name:i.product.name}))} done={()=>router.refresh()} />
+            </details>}
+            {record.stockOutId && <button className="text-primary" onClick={()=>router.push("/stock-out/"+record.stockOutId+"/edit")}>Edit completed reservation and stock out</button>}
+          </PermissionGuard>
           <ReservationActions reservation={record} onDone={() => router.refresh()} />
         </div>
 

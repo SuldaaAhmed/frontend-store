@@ -49,9 +49,9 @@ export const damagedProductsService = {
     )));
   },
 
-  async update(id: ID, { quantity, note }: UpdateDamagedProductInput) {
+  async update(id: ID, { quantity, note, updatedAt }: UpdateDamagedProductInput) {
     return mapDamage(unwrap(await apiClient.patch<ApiResponse<DamageResponse>>(
-      API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id), { quantity, note },
+      API_ENDPOINTS.DAMAGED_PRODUCTS.DETAIL(id), { quantity, note, updatedAt },
     )));
   },
 };

@@ -5,7 +5,8 @@ import type { ReservationStatus } from "@/lib/constants";
 export interface Reservation extends BaseEntity {
   shortages?: { productId: string; name: string; unit: string; shortage: number; currentQuantity: number; reservedQuantity: number }[];
   reference: string;
-  items: { productId: string; quantity: number; product: { name: string; unit: string } }[];
+  stockOutId?: string;
+  items: { id:string; productId: string; quantity: number; product: { name: string; unit: string } }[];
   productId: string;
   product?: NamedRef;
   sku?: string | null;
