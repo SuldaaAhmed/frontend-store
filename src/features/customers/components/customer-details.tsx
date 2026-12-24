@@ -1,23 +1,79 @@
-
 "use client";
 
 import Link from "next/link";
-import { Building2, Mail, MapPin, Pencil, Phone, ShoppingCart, Trash2, User, Wallet } from "lucide-react";
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import {
+  Building2,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  ShoppingCart,
+  Trash2,
+  User,
+} from "lucide-react";
 
 import { formatDate } from "@/lib/date-utils";
-import { formatCurrency } from "@/lib/formatters";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Customer } from "@/features/customers/types/customer.types";
-import { CustomerAvatar } from "@/features/customers/components/customer-table";
+import type { DateRange } from "@/types/common.types";
+
 import { CustomerHistory } from "@/features/customers/components/customer-history";
+import { useCustomerQuantitySummary } from "@/features/customers/hooks/use-customers";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DetailList, DetailSection } from "@/components/shared/detail-list";
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
+
+/* -------------------------------------------------------------------------- */
+/* Nairobi date helper                                                        */
+/* -------------------------------------------------------------------------- */
+
+function getNairobiDate(offsetDays = 0): Date {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const get = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  const date = new Date(
+    Number(get("year")),
+    Number(get("month")) - 1,
+    Number(get("day")),
+    12,
+  );
+
+  date.setDate(date.getDate() + offsetDays);
+
+  return date;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Customer details                                                           */
+/* -------------------------------------------------------------------------- */
 
 export interface CustomerDetailsProps {
   customer: Customer;
@@ -25,12 +81,106 @@ export interface CustomerDetailsProps {
   onDelete?: () => void;
 }
 
-export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsProps) {
+export function CustomerDetails({
+  customer,
+  onEdit,
+  onDelete,
+}: CustomerDetailsProps) {
   const isBusiness = customer.type === "business";
-  const outstandingBalance = customer.outstandingBalance ?? 0;
+
+  const [quantityRange, setQuantityRange] =
+    useState<DateRange | undefined>();
+
+  const [quantityPreset, setQuantityPreset] = useState<
+    "all" | "today" | "yesterday" | "custom"
+  >("all");
+
+  const quantityParams = useMemo(() => {
+    if (!quantityRange?.from || !quantityRange?.to) {
+      return {};
+    }
+
+    return {
+      from: format(quantityRange.from, "yyyy-MM-dd"),
+      to: format(quantityRange.to, "yyyy-MM-dd"),
+    };
+  }, [quantityRange]);
+
+  const {
+    data: quantitySummary,
+    isLoading: quantityLoading,
+    error: quantityError,
+  } = useCustomerQuantitySummary(customer.id, quantityParams);
+
+  const selectQuantityPreset = (
+    preset: "all" | "today" | "yesterday",
+  ) => {
+    setQuantityPreset(preset);
+
+    if (preset === "all") {
+      setQuantityRange(undefined);
+      return;
+    }
+
+    const date = getNairobiDate(
+      preset === "today" ? 0 : -1,
+    );
+
+    setQuantityRange({
+      from: date,
+      to: date,
+    });
+  };
+
+  const totalQuantity = new Intl.NumberFormat("en-KE").format(
+    quantitySummary?.netQuantity ?? 0,
+  );
 
   return (
     <div className="space-y-6">
+      {/* Quantity date filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={quantityPreset === "all" ? "default" : "outline"}
+            onClick={() => selectQuantityPreset("all")}
+          >
+            All Time
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            variant={quantityPreset === "today" ? "default" : "outline"}
+            onClick={() => selectQuantityPreset("today")}
+          >
+            Today
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            variant={quantityPreset === "yesterday" ? "default" : "outline"}
+            onClick={() => selectQuantityPreset("yesterday")}
+          >
+            Yesterday
+          </Button>
+        </div>
+
+        <DateRangeFilter
+          value={quantityRange}
+          showPresets={false}
+          placeholder="Custom range"
+          onChange={(range) => {
+            setQuantityRange(range);
+            setQuantityPreset(range ? "custom" : "all");
+          }}
+        />
+      </div>
+
+      {/* Customer summary cards */}
       <StatCardGrid className="lg:grid-cols-4">
         <StatCard
           title="Total orders"
@@ -39,13 +189,18 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
           tone="primary"
         />
 
-        {/* <StatCard
-          title="Outstanding balance"
-          value={formatCurrency(outstandingBalance)}
-          icon={Wallet}
-          tone={outstandingBalance > 0 ? "warning" : "success"}
-          hint={outstandingBalance > 0 ? "Awaiting payment" : "Fully settled"}
-        /> */}
+        <StatCard
+          title="Total Quantity"
+          value={
+            quantityLoading
+              ? "Loading..."
+              : quantityError
+                ? "—"
+                : totalQuantity
+          }
+          icon={ShoppingCart}
+          tone="success"
+        />
 
         <StatCard
           title="Customer since"
@@ -56,21 +211,34 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
 
         <StatCard
           title="Last order"
-          value={customer.lastOrderAt ? formatDate(customer.lastOrderAt) : "Never"}
+          value={
+            customer.lastOrderAt
+              ? formatDate(customer.lastOrderAt)
+              : "Never"
+          }
           icon={ShoppingCart}
           tone="default"
         />
       </StatCardGrid>
 
+      {/* Customer information */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <DetailSection
             title="Customer information"
-            description={isBusiness ? "Business account details" : "Individual account details"}
+            description={
+              isBusiness
+                ? "Business account details"
+                : "Individual account details"
+            }
             actions={
               <div className="flex gap-2">
                 <PermissionGuard permission={PERMISSIONS.CUSTOMER_UPDATE}>
-                  <Button variant="outline" size="sm" onClick={onEdit}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={onEdit}
+                  >
                     <Pencil className="size-4" />
                     Edit
                   </Button>
@@ -93,7 +261,10 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
             <DetailList
               columns={2}
               items={[
-                { label: "Name", value: customer.name },
+                {
+                  label: "Name",
+                  value: customer.name,
+                },
                 {
                   label: "Type",
                   value: (
@@ -135,7 +306,9 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
                   value: customer.address ? (
                     <span className="inline-flex items-start gap-1.5">
                       <MapPin className="mt-0.5 size-3.5 shrink-0" />
-                      {[customer.address, customer.city].filter(Boolean).join(", ")}
+                      {[customer.address, customer.city]
+                        .filter(Boolean)
+                        .join(", ")}
                     </span>
                   ) : (
                     "—"
@@ -159,48 +332,9 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
             />
           </DetailSection>
         </div>
-
-        {/* <Card className="h-fit">
-          <CardHeader>
-            <CardTitle>Customer</CardTitle>
-            <CardDescription>
-              {isBusiness ? "Business account" : "Individual account"}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="flex flex-col items-center gap-3 text-center">
-            <CustomerAvatar customer={customer} className="size-16" />
-
-            <div>
-              <p className="font-semibold">{customer.name}</p>
-              <p className="text-muted-foreground text-xs">
-                Customer since {formatDate(customer.createdAt)}
-              </p>
-            </div>
-
-            <div className="bg-muted/50 flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm">
-              <span className="text-muted-foreground">Balance</span>
-              <span
-                className={
-                  outstandingBalance > 0
-                    ? "font-semibold text-warning"
-                    : "font-semibold text-success"
-                }
-              >
-                {formatCurrency(outstandingBalance)}
-              </span>
-            </div>
-
-            <Button asChild variant="secondary" size="sm" className="w-full">
-              <Link href={`/stock-out/new?customerId=${customer.id}`}>
-                <ShoppingCart className="size-4" />
-                New stock out
-              </Link>
-            </Button>
-          </CardContent>
-        </Card> */}
       </div>
 
+      {/* Customer activity */}
       <Card>
         <CardHeader>
           <CardTitle>Activity</CardTitle>
@@ -212,20 +346,36 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
         <CardContent>
           <Tabs defaultValue="history">
             <TabsList>
-              <TabsTrigger value="history">History</TabsTrigger>
-              <TabsTrigger value="deliveries">Deliveries</TabsTrigger>
+              <TabsTrigger value="history">
+                History
+              </TabsTrigger>
+
+              <TabsTrigger value="deliveries">
+                Deliveries
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="history" className="mt-4">
-              <CustomerHistory customerId={customer.id} limit={10} />
+              <CustomerHistory
+                customerId={customer.id}
+                limit={10}
+              />
             </TabsContent>
 
             <TabsContent value="deliveries" className="mt-4">
               <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 py-10 text-center text-sm">
-                <p>Deliveries are tracked in the Deliveries module.</p>
+                <p>
+                  Deliveries are tracked in the Deliveries module.
+                </p>
 
-                <Button asChild variant="outline" size="sm">
-                  <Link href={`/deliveries?search=${encodeURIComponent(customer.name)}`}>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                >
+                  <Link
+                    href={`/deliveries?search=${encodeURIComponent(customer.name)}`}
+                  >
                     Open deliveries
                   </Link>
                 </Button>

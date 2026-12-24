@@ -1,4 +1,3 @@
-
 import { apiClient, toPaginated, unwrap } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 
@@ -12,6 +11,8 @@ import type {
   CustomerHistoryEntry,
   CustomerHistoryParams,
   CustomerListParams,
+  CustomerQuantityParams,
+  CustomerQuantitySummary,
   UpdateCustomerInput,
 } from "@/features/customers/types/customer.types";
 
@@ -31,6 +32,7 @@ interface BackendCustomer {
   notes?: string | null;
 
   stockOutRecordsCount?: number;
+  stockInRecordsCount?: number;
 
   // Latest customer stock-out order
   lastOrderAt?: string | null;
@@ -53,7 +55,11 @@ interface BackendCustomerHistoryItem {
   id: string;
   activityType: "STOCK_IN" | "STOCK_OUT" | "RESERVATION";
   status: string;
-  delivery?: { referenceNumber: string; status: string; deliveredAt?: string | null } | null;
+  delivery?: {
+    referenceNumber: string;
+    status: string;
+    deliveredAt?: string | null;
+  } | null;
   referenceNumber: string;
   stockType: string;
   date: string;
@@ -77,13 +83,7 @@ interface BackendCustomerHistoryResponse {
   message: string;
   data: {
     customer: unknown;
-    summary: {
-      totalActivities: number;
-      totalStockInRecords: number;
-      totalStockOutRecords: number;
-      totalReturnedQuantity: number;
-      totalStockOutQuantity: number;
-    };
+    summary: CustomerQuantitySummary;
     history: BackendCustomerHistoryItem[];
   };
   pagination: {
@@ -113,6 +113,7 @@ function mapCustomer(raw: BackendCustomer): Customer {
     status: raw.status.toLowerCase() as Customer["status"],
     notes: raw.notes ?? null,
     totalOrders: Number(raw.stockOutRecordsCount ?? 0),
+    totalDelivered: Number(raw.stockInRecordsCount ?? 0),
     outstandingBalance: null,
 
     // Prefer the explicit API field, then the relation fallback
@@ -144,10 +145,27 @@ function mapCustomerHistory(
 
   return {
     id: record.id,
-    type: record.activityType === "RESERVATION" ? "reservation" : isStockOut ? "stock_out" : "stock_in",
+    type:
+      record.activityType === "RESERVATION"
+        ? "reservation"
+        : isStockOut
+          ? "stock_out"
+          : "stock_in",
     reference: record.referenceNumber,
-    description: [productDescription, record.note?.trim(), record.delivery &&
-      [record.delivery.referenceNumber, record.delivery.status, record.delivery.deliveredAt?.slice(0, 10)].filter(Boolean).join(" ")].filter(Boolean).join(" / "),
+    description: [
+      productDescription,
+      record.note?.trim(),
+      record.delivery &&
+        [
+          record.delivery.referenceNumber,
+          record.delivery.status,
+          record.delivery.deliveredAt?.slice(0, 10),
+        ]
+          .filter(Boolean)
+          .join(" "),
+    ]
+      .filter(Boolean)
+      .join(" / "),
     quantity: record.totalQuantity,
     amount: null,
     status: record.status,
@@ -297,17 +315,38 @@ export const customersService = {
     );
   },
 
+  /* Get customer quantity summary */
+  async quantitySummary(
+    id: ID,
+    params?: CustomerQuantityParams,
+  ): Promise<CustomerQuantitySummary> {
+    const response =
+      await apiClient.get<BackendCustomerHistoryResponse>(
+        API_ENDPOINTS.CUSTOMERS.HISTORY(id),
+        {
+          params: {
+            from: params?.from,
+            to: params?.to,
+          },
+        },
+      );
+
+    return response.data.summary;
+  },
+
   /* Get customer history */
   async history(
     id: ID,
     params?: CustomerHistoryParams,
   ): Promise<PaginatedResponse<CustomerHistoryEntry>> {
     const backendType =
-      params?.type === "reservation" ? "RESERVATION" : params?.type === "stock_out"
-        ? "STOCK_OUT"
-        : params?.type === "stock_in"
-          ? "STOCK_IN"
-          : undefined;
+      params?.type === "reservation"
+        ? "RESERVATION"
+        : params?.type === "stock_out"
+          ? "STOCK_OUT"
+          : params?.type === "stock_in"
+            ? "STOCK_IN"
+            : undefined;
 
     const response =
       await apiClient.get<BackendCustomerHistoryResponse>(

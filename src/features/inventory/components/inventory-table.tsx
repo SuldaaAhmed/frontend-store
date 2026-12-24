@@ -94,7 +94,7 @@ export function InventoryTable({ data, isLoading, emphasis = "all" }: InventoryT
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

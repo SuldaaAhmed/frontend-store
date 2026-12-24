@@ -1,4 +1,3 @@
-
 import type { BaseEntity, EntityStatus } from "@/types/common.types";
 import type { ListParams } from "@/types/pagination.types";
 
@@ -17,6 +16,9 @@ export interface Customer extends BaseEntity {
 
   /** Number of stock-out records associated with this customer. */
   totalOrders: number;
+
+  /** Number of stock-in records associated with this customer. */
+  totalDelivered: number;
 
   /** Not currently provided by the backend. */
   outstandingBalance: number | null;
@@ -64,4 +66,22 @@ export interface CustomerHistoryEntry {
 
 export interface CustomerHistoryParams extends ListParams {
   type?: CustomerHistoryType;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Customer quantity summary                                                  */
+/* -------------------------------------------------------------------------- */
+
+export interface CustomerQuantitySummary {
+  totalActivities: number;
+  totalStockInRecords: number;
+  totalStockOutRecords: number;
+  totalReturnedQuantity: number;
+  totalStockOutQuantity: number;
+  netQuantity: number;
+}
+
+export interface CustomerQuantityParams {
+  from?: string;
+  to?: string;
 }
