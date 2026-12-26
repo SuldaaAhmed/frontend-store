@@ -29,6 +29,8 @@ export interface StockOutRecord extends BaseEntity {
   unitPrice?: number | null;
   totalAmount?: number | null;
   customerId?: string | null;
+  invoiceNumber?: string | null;
+  sales?: NamedRef | null;
   customer?: NamedRef | null;
   /** Free-text buyer name for cash sales without a customer record. */
   customerName?: string | null;
@@ -50,6 +52,8 @@ export interface StockOutListParams extends ListParams {
 }
 
 export interface CreateStockOutInput {
+  salesId?: string;
+  invoiceNumber?: string;
   type: StockOutType;
   productId: string;
   quantity: number;

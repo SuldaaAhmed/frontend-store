@@ -16,6 +16,7 @@ import {
 } from "@/features/stock-out/schemas/stock-out.schema";
 import { useCreateStockOut, useUpdateStockOut } from "@/features/stock-out/hooks/use-stock-out";
 import { useProductOptions } from "@/features/products/hooks/use-products";
+import { useSalesOptions } from "@/features/sales/api";
 import { useCustomerOptions } from "@/features/customers/hooks/use-customers";
 import { TransferDispatchForm } from "./warehouse-transfer-forms";
 import { DeliveryStaffField } from "@/features/stock-out/components/delivery-staff-selector";
@@ -107,6 +108,10 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const selectedCustomer = customers?.find((customer) => customer.id === customerId);
 
   const onSubmit = (values: StockOutFormSchema) => {
+    if (!isEdit && ["credit_sale", "delivery", "cash_sale"].includes(values.type) && !values.salesId) {
+      form.setError("salesId", { message: "Select who brought this order" }, { shouldFocus: true });
+      return;
+    }
     const clean = (value: string | undefined) => (value && value.trim() ? value.trim() : undefined);
     const payload = {
       ...values,
@@ -123,6 +128,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const submitting = createStockOut.isPending || updateStockOut.isPending;
   const showCustomer = currentType === "credit_sale" || currentType === "delivery";
   const showStaff = !isEdit && (showCustomer || currentType === "cash_sale");
+  const sales = useSalesOptions(showStaff);
   const showDestination = currentType === "delivery" || currentType === "transfer_out";
   const isTransfer = currentType === "transfer_out";
   const available = selectedProduct?.availableQuantity ?? 0;
@@ -144,152 +150,174 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
 
   const summaryClass = "cursor-pointer py-1 text-sm font-medium text-primary";
 
-  if (currentType === "transfer_out" && !isEdit) {
-    return <TransferDispatchForm
-      defaultProductId={defaultProductId} onSuccess={onSuccess}
-      onCancel={fixedType ? onCancel : () => form.setValue("type", "credit_sale")}
-    />;
-  }
-
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className={cn("mx-auto w-full max-w-xl", className)}>
-      <div className="space-y-5">
-        {!fixedType && !isEdit && (
-          <fieldset>
-            <legend className="sr-only">What is being issued?</legend>
-            <div className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4">
-              {STOCK_OUT_TYPES.filter((value) => value !== "delivery").map((value) => {
-                const Icon = TYPE_META[value].icon;
-                return (
-                  <label key={value} className="cursor-pointer">
-                    <input type="radio" value={value} {...form.register("type")} className="peer sr-only" />
-                    <span className="text-muted-foreground peer-checked:bg-background peer-checked:text-foreground peer-focus-visible:ring-ring flex h-full flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-medium peer-checked:shadow-sm peer-focus-visible:ring-2">
-                      <Icon className="size-5" aria-hidden />
-                      {TYPE_META[value].label}
-                    </span>
-                  </label>
-                );
-              })}
+    <div className={cn("mx-auto w-full max-w-xl space-y-5", className)}>
+      {!fixedType && !isEdit && (
+        <fieldset>
+          <legend className="sr-only">What is being issued?</legend>
+          <div className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4">
+            {STOCK_OUT_TYPES.filter((value) => value !== "delivery").map((value) => {
+              const Icon = TYPE_META[value].icon;
+              return (
+                <label key={value} className="cursor-pointer">
+                  <input type="radio" value={value} {...form.register("type")} className="peer sr-only" />
+                  <span className="text-muted-foreground peer-checked:bg-background peer-checked:text-foreground peer-focus-visible:ring-ring flex h-full flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-medium peer-checked:shadow-sm peer-focus-visible:ring-2">
+                    <Icon className="size-5" aria-hidden />
+                    {TYPE_META[value].label}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {currentType === "transfer_out" && !isEdit ? (
+        <TransferDispatchForm defaultProductId={defaultProductId} onSuccess={onSuccess} onCancel={onCancel} />
+      ) : (
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <div className="space-y-5">
+
+            <div className={showStaff ? "grid items-start gap-4 sm:grid-cols-2" : "contents"}>
+              {showCustomer && (
+                <div className="space-y-1.5">
+                  <ComboboxField
+                    control={form.control}
+                    name="customerId"
+                    label="Customer"
+                    options={customerOptions}
+                    placeholder={customersLoading ? "Loading customers…" : "Search customers"}
+                    searchPlaceholder="Search customers…"
+                    loading={customersLoading}
+                    disabled={isEdit}
+                    required
+                  />
+                  {selectedCustomer?.phone && (
+                    <p className="text-muted-foreground text-xs">
+                      {selectedCustomer.type === "business" ? "Business" : "Individual"} · {selectedCustomer.phone}
+                      {(selectedCustomer.outstandingBalance ?? 0) > 0 && (
+                        <> · outstanding {formatCurrency(selectedCustomer.outstandingBalance ?? 0)}</>
+                      )}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(currentType === "cash_sale" || currentType === "sample") && (
+                <FormRow cols={2}>
+                  <TextField
+                    control={form.control}
+                    name="customerName"
+                    label={currentType === "sample" ? "Received by" : "Customer name"}
+                    placeholder={currentType === "sample" ? "Who received the sample?" : "Walk-in customer name (optional)"}
+                    required={currentType === "sample"}
+                    className={currentType === "cash_sale" ? "sm:col-span-2" : undefined}
+                  />
+                  {currentType === "sample" && (
+                    <>
+                      <TextField control={form.control} name="sampleTakenBy" label="Issued by" required />
+                      <TextField control={form.control} name="samplePurpose" label="Purpose" required />
+                    </>
+                  )}
+                </FormRow>
+              )}
+              {showStaff && (
+                <div className="space-y-1.5">
+                  <ComboboxField
+                    control={form.control}
+                    name="salesId"
+                    label="Sales"
+                    placeholder={sales.isLoading ? "Loading Sales..." : "Select who brought the order"}
+                    searchPlaceholder="Search Sales"
+                    options={(sales.data ?? []).map(person => ({ value: person.id, label: person.name }))}
+                    loading={sales.isLoading}
+                    required
+                  />
+                  {sales.isError ? (
+                    <button type="button" className="text-destructive text-xs underline" onClick={() => sales.refetch()}>Unable to load Sales. Retry</button>
+                  ) : sales.data?.length === 0 && (
+                    <p className="text-muted-foreground text-xs">Register an active person in Sales before issuing this order.</p>
+                  )}
+                </div>
+              )}
             </div>
-          </fieldset>
-        )}
 
-        {showCustomer && (
-          <div className="space-y-1.5">
-            <ComboboxField
-              control={form.control}
-              name="customerId"
-              label="Customer"
-              options={customerOptions}
-              placeholder={customersLoading ? "Loading customers…" : "Search customers"}
-              searchPlaceholder="Search customers…"
-              loading={customersLoading}
-              disabled={isEdit}
-              required
-            />
-            {selectedCustomer?.phone && (
-              <p className="text-muted-foreground text-xs">
-                {selectedCustomer.type === "business" ? "Business" : "Individual"} · {selectedCustomer.phone}
-                {(selectedCustomer.outstandingBalance ?? 0) > 0 && (
-                  <> · outstanding {formatCurrency(selectedCustomer.outstandingBalance ?? 0)}</>
-                )}
-              </p>
+            {showStaff && (
+              <TextField control={form.control} name="invoiceNumber" label="Invoice number (optional)" placeholder="Enter invoice number" maxLength={60} />
             )}
-          </div>
-        )}
 
-        {(currentType === "cash_sale" || currentType === "sample") && (
-          <FormRow cols={2}>
-            <TextField
-              control={form.control}
-              name="customerName"
-              label={currentType === "sample" ? "Received by" : "Customer name"}
-              placeholder={currentType === "sample" ? "Who received the sample?" : "Walk-in customer name (optional)"}
-              required={currentType === "sample"}
-              className={currentType === "cash_sale" ? "sm:col-span-2" : undefined}
-            />
-            {currentType === "sample" && (
-              <>
-                <TextField control={form.control} name="sampleTakenBy" label="Issued by" required />
-                <TextField control={form.control} name="samplePurpose" label="Purpose" required />
-              </>
+            <div className="space-y-1.5">
+              <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+                <ComboboxField
+                  control={form.control}
+                  name="productId"
+                  label="Product"
+                  options={productOptions}
+                  placeholder={productsLoading ? "Loading products…" : "Search by name or SKU"}
+                  searchPlaceholder="Search products…"
+                  loading={productsLoading}
+                  disabled={isEdit}
+                  required
+                />
+                <NumberField
+                  control={form.control}
+                  name="quantity"
+                  label="Quantity"
+                  min={1}
+                  max={selectedProduct && !isEdit ? available : undefined}
+                  disabled={isEdit}
+                  required
+                  suffix={selectedProduct?.unit}
+                />
+              </div>
+              {!isEdit && selectedProduct && (
+                <p className={cn("text-xs", insufficient ? "text-destructive" : "text-muted-foreground")}>
+                  {formatQuantity(available, selectedProduct.unit)} available ·{" "}
+                  {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
+                  {available <= 0 && " · out of stock"}
+                  {insufficient && " · exceeds available stock"}
+                </p>
+              )}
+            </div>
+
+            {showDestination && (
+              <TextField
+                control={form.control}
+                name="destination"
+                label={isTransfer ? "Destination store" : "Delivery address"}
+                placeholder={isTransfer ? undefined : "Street, area, city"}
+                disabled={isTransfer && isEdit}
+                required
+              />
             )}
-          </FormRow>
-        )}
 
-        <div className="space-y-1.5">
-          <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
-            <ComboboxField
-              control={form.control}
-              name="productId"
-              label="Product"
-              options={productOptions}
-              placeholder={productsLoading ? "Loading products…" : "Search by name or SKU"}
-              searchPlaceholder="Search products…"
-              loading={productsLoading}
-              disabled={isEdit}
-              required
-            />
-            <NumberField
-              control={form.control}
-              name="quantity"
-              label="Quantity"
-              min={1}
-              max={selectedProduct && !isEdit ? available : undefined}
-              disabled={isEdit}
-              required
-              suffix={selectedProduct?.unit}
-            />
+            {showStaff && (
+              <DeliveryStaffField
+                control={form.control}
+                name="deliveryStaffId"
+                label={currentType === "delivery" ? "Delivery rider" : "Delivery rider (optional)"}
+                required={currentType === "delivery"}
+              />
+            )}
+
+            <details open={Boolean(record?.note) || undefined} className="border-t pt-3">
+              <summary className={summaryClass}>Add a note (optional)</summary>
+              <div className="pt-2">
+                <TextareaField control={form.control} name="note" label="Note" placeholder="Payment reference, condition, instructions…" rows={3} maxLength={500} />
+              </div>
+            </details>
           </div>
-          {!isEdit && selectedProduct && (
-            <p className={cn("text-xs", insufficient ? "text-destructive" : "text-muted-foreground")}>
-              {formatQuantity(available, selectedProduct.unit)} available ·{" "}
-              {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
-              {available <= 0 && " · out of stock"}
-              {insufficient && " · exceeds available stock"}
-            </p>
-          )}
-        </div>
 
-        {showDestination && (
-          <TextField
-            control={form.control}
-            name="destination"
-            label={isTransfer ? "Destination store" : "Delivery address"}
-            placeholder={isTransfer ? undefined : "Street, area, city"}
-            disabled={isTransfer && isEdit}
-            required
+          <FormActions
+            className="mt-6"
+            onCancel={onCancel}
+            submitLabel={submitLabel ?? (isEdit ? "Save changes" : "Issue stock")}
+            isSubmitting={submitting}
+            submitDisabled={insufficient}
           />
-        )}
-
-        {showStaff && (
-          <details open={currentType === "delivery" || undefined} className="border-t pt-3">
-            <summary className={summaryClass}>
-              Delivery rider{currentType === "delivery" ? " *" : " (optional)"}
-            </summary>
-            <div className="space-y-2 pt-2">
-              <p className="text-muted-foreground text-xs">A delivery is created automatically when you assign a rider.</p>
-              <DeliveryStaffField control={form.control} name="deliveryStaffId" required={currentType === "delivery"} />
-            </div>
-          </details>
-        )}
-
-        <details open={Boolean(record?.note) || undefined} className="border-t pt-3">
-          <summary className={summaryClass}>Add a note (optional)</summary>
-          <div className="pt-2">
-            <TextareaField control={form.control} name="note" label="Note" placeholder="Payment reference, condition, instructions…" rows={3} maxLength={500} />
-          </div>
-        </details>
-      </div>
-
-      <FormActions
-        className="mt-6"
-        onCancel={onCancel}
-        submitLabel={submitLabel ?? (isEdit ? "Save changes" : "Issue stock")}
-        isSubmitting={submitting}
-        submitDisabled={insufficient}
-      />
-    </form>
+        </form>
+      )}
+    </div>
   );
 }
 

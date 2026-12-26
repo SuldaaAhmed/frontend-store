@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   AlertTriangle,
   Bell,
   BookOpenText,
@@ -45,6 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Products", url: "/products", icon: Package, permission: PERMISSIONS.PRODUCT_VIEW },
       { title: "Categories", url: "/categories", icon: Tags, permission: PERMISSIONS.CATEGORY_VIEW },
       { title: "Customers", url: "/customers", icon: UsersRound, permission: PERMISSIONS.CUSTOMER_VIEW },
+      { title: "Sales", url: "/sales", icon: BadgeCheck, permission: PERMISSIONS.SALES_VIEW },
     ],
   },
   {
@@ -72,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Control",
     items: [
       { title: "Reports", url: "/reports", icon: FileBarChart, permission: PERMISSIONS.REPORT_VIEW },
+      { title: "Sales Report", url: "/reports/sales", icon: FileBarChart, permission: PERMISSIONS.REPORT_VIEW },
       { title: "Activity Logs", url: "/activity-logs", icon: History, permission: PERMISSIONS.ACTIVITY_LOG_VIEW },
     ],
   },
@@ -158,6 +161,7 @@ export function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
 export function isNavItemActive(pathname: string, url: string): boolean {
   if (pathname === url) return true;
+  if (url === "/reports" && pathname === "/reports/sales") return false;
   // `/inventory` should stay active for `/inventory/low-stock`
   return pathname.startsWith(`${url}/`);
 }

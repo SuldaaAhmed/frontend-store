@@ -72,7 +72,7 @@ export default function StockOutPage() {
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
           <FilterBar onReset={() => { resetFilters(); dateRange.clear(); }} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
-            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, product or customer…" />
+            <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, invoice, product or customer…" />
             <Select value={filters.type} onValueChange={(value) => setFilter("type", value)}>
               <SelectTrigger size="sm" className="w-40" aria-label="Filter by type">
                 <SelectValue />

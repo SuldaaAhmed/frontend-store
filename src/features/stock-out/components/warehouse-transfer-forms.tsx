@@ -7,6 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { apiClient, unwrap } from "@/lib/api-client";
 import type { ApiResponse } from "@/types/api.types";
+import { Combobox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +29,7 @@ import {
 const selectClass =
   "border-input bg-background h-9 w-full rounded-md border px-2 text-sm";
 
-const cell = "p-2 text-left align-middle";
+
 const mainWarehouse = "Main Warehouse";
 
 type Product = {
@@ -96,7 +97,8 @@ function Field({
         type={type}
         defaultValue={defaultValue}
         readOnly={readOnly}
-        maxLength={200}
+        placeholder={readOnly || type === "date" ? undefined : label}
+        maxLength={type === "tel" ? 40 : 200}
       />
     </div>
   );
@@ -413,6 +415,12 @@ function ManualTransferForm({
             },
     );
 
+    if (!outgoing) {
+      for (const key of ["senderPhone", "senderPosition", "vehicleType", "dispatchReference", "invoiceNumber"]) {
+        if (!details[key]?.trim()) delete details[key];
+      }
+    }
+
     const payload = {
       ...details,
 
@@ -437,89 +445,79 @@ function ManualTransferForm({
       >
         <fieldset
           disabled={save.saving}
-          className="space-y-6"
+          className="min-w-0 space-y-5"
         >
-          <FormSection title="Transfer information">
+          <FormSection title="Transfer information" className={outgoing ? "[&>div:first-child]:sr-only" : undefined}>
             <FormRow cols={2}>
-              <div className="space-y-1.5">
-                <Label htmlFor="transfer-reference">
-                  Transfer reference
-                </Label>
-
-                <Input
-                  id="transfer-reference"
-                  readOnly
-                  value={
-                    saved?.referenceNumber ??
-                    "Generated on save"
-                  }
-                />
-              </div>
-
-              <Field
-                name="date"
-                label="Transfer date"
-                type="date"
-                defaultValue={clock.date}
-                required
-              />
-
-              <TransferTime clock={clock} />
-
               {outgoing ? (
                 <>
-                  <Field
-                    name="warehouse"
-                    label="From warehouse"
-                    defaultValue={mainWarehouse}
-                    readOnly
-                  />
-
-                  <Field
-                    name="destinationStoreName"
-                    label="To store"
-                    required
-                  />
-
-                  <Field
-                    name="reason"
-                    label="Transfer reason"
-                  />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="transfer-reference">Transfer reference</Label>
+                    <Input id="transfer-reference" readOnly value={saved?.referenceNumber ?? "Generated on save"} />
+                  </div>
+                  <Field name="warehouse" label="From warehouse" defaultValue={mainWarehouse} readOnly />
                 </>
               ) : (
                 <>
-                  <Field
-                    name="sourceStoreName"
-                    label="From store"
-                    required
-                  />
-
-                  <Field
-                    name="warehouse"
-                    label="To warehouse"
-                    defaultValue={mainWarehouse}
-                    readOnly
-                  />
+                  <Field name="sourceStoreName" label="From store" required />
+                  <Field name="warehouse" label="To warehouse" defaultValue={mainWarehouse} readOnly />
+                </>
+              )}
+              <Field name="date" label="Transfer date" type="date" defaultValue={clock.date} required />
+              <TransferTime clock={clock} />
+              {outgoing ? (
+                <>
+                  <Field name="destinationStoreName" label="To store" required />
+                  <Field name="reason" label="Transfer reason" />
+                </>
+              ) : (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="invoiceNumber">Invoice number</Label>
+                    <Input id="invoiceNumber" name="invoiceNumber" placeholder="Enter invoice number" maxLength={60} />
+                  </div>
+                  <Field name="dispatchReference" label="Dispatch reference" />
                 </>
               )}
             </FormRow>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="transfer-note">
-                Notes
-              </Label>
-
-              <Textarea
-                id="transfer-note"
-                name="note"
-                maxLength={2000}
-              />
-            </div>
+            {outgoing ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="transfer-note">Notes</Label>
+                <Textarea id="transfer-note" name="note" maxLength={2000} />
+              </div>
+            ) : <p className="text-muted-foreground text-xs">A transfer reference will be generated on save.</p>}
           </FormSection>
+
+          {!outgoing && (
+            <>
+              <FormSection title="Sender information" className="border-t pt-5">
+                <FormRow cols={2}>
+                  <Field name="senderName" label="Sender name" required />
+                  <Field name="senderPhone" label="Sender phone" type="tel" />
+                </FormRow>
+                <Field name="senderPosition" label="Sender position" />
+              </FormSection>
+              <FormSection title="Driver & vehicle" className="border-t pt-5">
+                <FormRow cols={2}>
+                  <Field name="driverName" label="Driver name" required />
+                  <Field name="driverPhone" label="Driver phone" type="tel" required />
+                  <Field name="vehicleRegistration" label="Truck number (plate)" required />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vehicleType">Vehicle type</Label>
+                    <select name="vehicleType" id="vehicleType" className={selectClass}>
+                      <option value="">Select vehicle type</option>
+                      {["Truck", "Trailer", "Pickup", "Van", "Container Truck", "Other"].map(type => <option key={type}>{type}</option>)}
+                    </select>
+                  </div>
+                </FormRow>
+              </FormSection>
+            </>
+          )}
 
           {outgoing && (
             <>
-              <FormSection title="Recipient information">
+              <FormSection title="Recipient information" className="border-t pt-4">
                 <FormRow cols={2}>
                   <Field
                     name="recipientName"
@@ -541,7 +539,7 @@ function ManualTransferForm({
                 </FormRow>
               </FormSection>
 
-              <FormSection title="Driver and vehicle information">
+              <FormSection title="Driver and vehicle information" className="border-t pt-4">
                 <FormRow cols={2}>
                   <Field
                     name="driverName"
@@ -594,172 +592,78 @@ function ManualTransferForm({
               </p>
             )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    {[
-                      "Product",
-                      "Unit",
-                      ...(outgoing ? ["Available"] : []),
-                      ...quantityFields.map(([, label]) => label),
-                      "Notes",
-                      "Action",
-                    ].map((label) => (
-                      <th
-                        key={label}
-                        className={cell}
-                        scope="col"
-                      >
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {rows.map((row, index) => {
-                    const product = products.find(
-                      (item) => item.id === row.productId,
-                    );
-
-                    const update = (
-                      patch: Partial<Item>,
-                    ) =>
-                      setRows((items) =>
-                        items.map((item) =>
-                          item.key === row.key
-                            ? { ...item, ...patch }
-                            : item,
-                        ),
-                      );
-
-                    return (
-                      <tr
-                        className="border-b"
-                        key={row.key}
-                      >
-                        <td className={cell}>
-                          <select
-                            required
-                            aria-label={`Product ${index + 1}`}
-                            className={`${selectClass} min-w-40`}
-                            value={row.productId}
-                            onChange={(event) =>
-                              update(
-                                newItem(event.target.value),
-                              )
-                            }
-                          >
-                            <option value="">
-                              Choose a product
-                            </option>
-
-                            {products
-                              .filter(
-                                (item) =>
-                                  item.id === row.productId ||
-                                  !rows.some(
-                                    (other) =>
-                                      other.productId === item.id,
-                                  ),
-                              )
-                              .map((item) => (
-                                <option
-                                  key={item.id}
-                                  value={item.id}
-                                >
-                                  {item.name}
-                                </option>
-                              ))}
-                          </select>
-                        </td>
-
-                        <td className={cell}>
-                          {product?.unit ?? "—"}
-                        </td>
-
-                        {outgoing && (
-                          <td className={cell}>
-                            {product?.availableQuantity ?? "—"}
-                          </td>
-                        )}
-
-                        {quantityFields.map(
-                          ([field, label]) => (
-                            <td
-                              className={cell}
-                              key={field}
-                            >
-                              <Input
-                                className="min-w-20"
-                                aria-label={`${label} for ${product?.name ?? `product ${index + 1}`}`}
-                                type="number"
-                                step={1}
-                                min={
-                                  field === "quantity" ? 1 : 0
-                                }
-                                max={
-                                  field === "quantity"
-                                    ? product?.availableQuantity
-                                    : 2147483647
-                                }
-                                required={
-                                  field !== "expectedQuantity"
-                                }
-                                value={row[field] ?? ""}
-                                onChange={(event) =>
-                                  update({
-                                    [field]:
-                                      event.target.value === "" &&
-                                      field === "expectedQuantity"
-                                        ? undefined
-                                        : Number(
-                                            event.target.value,
-                                          ),
-                                  })
-                                }
-                              />
-                            </td>
-                          ),
-                        )}
-
-                        <td className={cell}>
-                          <Input
-                            className="min-w-28"
-                            aria-label={`Notes for product ${index + 1}`}
-                            value={row.note}
-                            maxLength={2000}
-                            onChange={(event) =>
-                              update({
-                                note: event.target.value,
-                              })
-                            }
-                          />
-                        </td>
-
-                        <td className={cell}>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            disabled={rows.length < 2}
-                            onClick={() =>
-                              setRows((items) =>
-                                items.filter(
-                                  (item) => item.key !== row.key,
-                                ),
-                              )
-                            }
-                          >
-                            Remove
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            {rows.map((row, index) => {
+              const product = products.find(p => p.id === row.productId);
+              const choices = products.filter(p => p.id === row.productId || !rows.some(r => r.productId === p.id));
+              const update = (patch: Partial<Item>) => setRows(items =>
+                items.map(item => item.key === row.key ? { ...item, ...patch } : item));
+              const total = accounted(row);
+              const matches = row.expectedQuantity === undefined || total === row.expectedQuantity;
+              const remove = (
+                <Button type="button" variant="ghost" size="sm" disabled={rows.length < 2}
+                  onClick={() => setRows(items => items.filter(item => item.key !== row.key))}>
+                  Remove
+                </Button>
+              );
+              const quantities = quantityFields.map(([field, label]) => (
+                <label key={field} className="grid min-w-0 gap-1.5 text-sm font-medium">
+                  {field === "quantity" ? "Quantity" : label}{field !== "expectedQuantity" && " *"}
+                  <Input type="number" step={1} min={field === "quantity" ? 1 : 0}
+                    max={field === "quantity" ? product?.availableQuantity : 2147483647}
+                    aria-label={`${label} for ${product?.name ?? `product ${index + 1}`}`}
+                    required={field !== "expectedQuantity"} value={row[field] ?? ""}
+                    onChange={e => update({ [field]: !e.target.value && field === "expectedQuantity" ? undefined : Number(e.target.value) })}
+                  />
+                </label>
+              ));
+              return (
+                <div key={row.key} className="min-w-0 space-y-3 rounded-xl border p-4">
+                  {!outgoing && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground text-xs font-medium">Product {index + 1}</span>
+                      {remove}
+                    </div>
+                  )}
+                  <div className={outgoing ? "grid grid-cols-[minmax(0,1fr)_6rem] gap-3" : ""}>
+                    <div className="min-w-0 space-y-1.5">
+                      <Label htmlFor={`product-${row.key}`}>Product *</Label>
+                      {outgoing ? (
+                        <select required id={`product-${row.key}`} aria-label={`Product ${index + 1}`} className={selectClass}
+                          value={row.productId} onChange={e => update(newItem(e.target.value))}>
+                          <option value="">Choose a product</option>
+                          {choices.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
+                      ) : (
+                        <Combobox id={`product-${row.key}`} value={row.productId}
+                          placeholder="Search and select product" searchPlaceholder="Search products"
+                          options={choices.map(p => ({ value: p.id, label: p.name, description: p.unit }))}
+                          onChange={id => update({ productId: id ?? "" })} disabled={save.saving} />
+                      )}
+                    </div>
+                    {outgoing && quantities}
+                  </div>
+                  {outgoing ? (
+                    <p className="text-muted-foreground text-xs">
+                      {product ? `${product.availableQuantity} ${product.unit} available` : "Select a product to see available stock"}
+                    </p>
+                  ) : (
+                    <>
+                      <FormRow cols={2}>{quantities}</FormRow>
+                      <p aria-live="polite" className={`text-xs font-medium ${!matches ? "text-destructive" : total ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+                        {!matches ? `Expected ${row.expectedQuantity}, accounted for ${total}. Check the quantities.`
+                          : !total ? "Enter the quantities received, damaged or missing."
+                          : row.expectedQuantity == null ? `${total} accounted for` : `All ${total} accounted for`}
+                      </p>
+                    </>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <Input placeholder="Item note (optional)" aria-label={`Notes for product ${index + 1}`}
+                      value={row.note} maxLength={2000} onChange={e => update({ note: e.target.value })} />
+                    {outgoing && remove}
+                  </div>
+                </div>
+              );
+            })}
 
             <Button
               type="button"
@@ -781,6 +685,28 @@ function ManualTransferForm({
               Add product
             </Button>
           </FormSection>
+
+          {!outgoing && (
+            <FormSection title="Transfer summary" className="border-t pt-5">
+              <dl className="bg-muted/60 grid grid-cols-2 gap-4 rounded-xl p-4 sm:grid-cols-4">
+                {Object.entries({
+                  Products: rows.filter(row => row.productId).length,
+                  Received: rows.reduce((n, row) => n + row.receivedQuantity, 0),
+                  Damaged: rows.reduce((n, row) => n + row.damagedQuantity, 0),
+                  Missing: rows.reduce((n, row) => n + row.missingQuantity, 0),
+                }).map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-muted-foreground text-xs">{label}</dt>
+                    <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="space-y-1.5">
+                <Label htmlFor="transfer-note">Notes (optional)</Label>
+                <Textarea id="transfer-note" name="note" maxLength={2000} />
+              </div>
+            </FormSection>
+          )}
         </fieldset>
 
         {saved && (
@@ -817,19 +743,19 @@ function ManualTransferForm({
               onClick={onCancel}
               disabled={save.saving}
             >
-              Back
+              Cancel
             </Button>
           )}
 
           <Button
-            className="bg-[#2563EB] text-white hover:bg-blue-700"
+
             disabled={save.saving || !products.length}
           >
             {save.saving
               ? "Saving…"
               : outgoing
                 ? "Save & Dispatch"
-                : "Save"}
+                : "Receive transfer"}
           </Button>
         </div>
       </form>
@@ -860,7 +786,7 @@ function ManualTransferForm({
 
             <AlertDialogAction
               type="button"
-              className="bg-[#16A34A] text-white hover:bg-green-700"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => {
                 if (confirmation) {
                   void persist(confirmation);

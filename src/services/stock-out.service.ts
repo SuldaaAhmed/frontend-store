@@ -31,6 +31,8 @@ interface ApiStockOut extends BaseEntity {
   status: "COMPLETED" | "PARTIALLY_COMPLETED";
   date: string;
   note?: string | null;
+  invoiceNumber?: string | null;
+  sales?: { id: string; name: string } | null;
   customerId?: string | null;
   customer?: { id: string; fullName: string } | null;
   cashCustomerName?: string | null;
@@ -70,6 +72,8 @@ function mapStockOut(raw: ApiStockOut): StockOutRecord {
     unit: items.length === 1 ? first?.product?.unit : undefined,
     quantity: items.reduce((total, item) => total + item.quantity, 0),
     items,
+    invoiceNumber: raw.invoiceNumber,
+    sales: raw.sales,
     customerId: raw.customerId,
     customer: raw.customer ? { id: raw.customer.id, name: raw.customer.fullName } : null,
     customerName: raw.cashCustomerName ?? raw.sampleGivenTo ?? raw.contactPerson,
@@ -107,11 +111,11 @@ export const stockOutService = {
       case "credit_sale":
       case "delivery":
         path = "customer";
-        body = { ...product, customerId: input.customerId, deliveryStaffId };
+        body = { ...product, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, customerId: input.customerId, deliveryStaffId };
         break;
       case "cash_sale":
         path = "cash-customer";
-        body = { ...product, cashCustomerName: input.customerName, deliveryStaffId };
+        body = { ...product, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, cashCustomerName: input.customerName, deliveryStaffId };
         break;
       case "sample":
         path = "sample";

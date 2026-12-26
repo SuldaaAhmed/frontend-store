@@ -38,6 +38,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
       cell: (row) => (
         <button type="button" onClick={() => router.push(`/stock-out/${row.id}`)} className="hover:text-primary font-mono text-xs font-medium">
           {row.reference}
+          {row.invoiceNumber && <span className="text-muted-foreground block max-w-40 truncate text-left" title={row.invoiceNumber}>Invoice: {row.invoiceNumber}</span>}
         </button>
       ),
     },
@@ -67,6 +68,9 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
       cell: (row) => (
         <span className="block min-w-0">
           <span className="block truncate">{row.customer?.name ?? row.customerName ?? (row.type === "transfer_out" ? row.destination : "—")}</span>
+          {["credit_sale", "cash_sale", "delivery"].includes(row.type) && (
+            <span className="text-muted-foreground block truncate text-xs">Sales: {row.sales?.name ?? "Not assigned"}</span>
+          )}
           {row.deliveryStaff?.name && (
             <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px]">
               <Truck className="size-3" />

@@ -10,6 +10,8 @@ export const stockOutSchema = z
       .number({ error: "Enter the quantity issued" })
       .int("Quantity must be a whole number")
       .min(1, "Quantity must be at least 1"),
+    invoiceNumber: z.string().trim().max(60).optional(),
+    salesId: z.string().optional(),
     customerId: z.string().optional(),
     customerName: z.string().trim().max(120, "Customer name must be at most 120 characters").optional(),
     sampleTakenBy: z.string().trim().max(120).optional(),

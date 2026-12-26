@@ -93,7 +93,7 @@ export default function StockInPage() {
             <SearchInput
               value={filters.search}
               onChange={(value) => setFilter("search", value)}
-              placeholder="Search reference, product or supplier..."
+              placeholder="Search reference, invoice, product, supplier, sender, driver or plate..."
             />
 
             <Select

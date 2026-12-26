@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 
 import { ReportsOverview } from "@/features/reports/components/report-overview";
@@ -10,6 +12,7 @@ export default function ReportsPage() {
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         title="Reports"
+        actions={<Button asChild variant="outline"><Link href="/reports/sales">Sales Report</Link></Button>}
         description="Print-ready reports for every part of the store. Filter by period and status, then export to PDF or CSV."
       />
       <ReportsOverview />

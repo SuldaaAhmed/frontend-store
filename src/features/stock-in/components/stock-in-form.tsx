@@ -1,9 +1,10 @@
 "use client";
 
+import { PackagePlus, RotateCcw, Truck, Boxes } from "lucide-react";
 import { format } from "date-fns";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { STOCK_IN_TYPE_LABELS, optionsFromLabels, type StockInType } from "@/lib/constants";
+import { STOCK_IN_TYPE_LABELS, STOCK_IN_TYPES, type StockInType } from "@/lib/constants";
 import type { CreateStockInInput, StockInRecord } from "@/features/stock-in/types/stock-in.types";
 import { stockInSchema, type StockInFormSchema } from "@/features/stock-in/schemas/stock-in.schema";
 import { useCreateStockIn } from "@/features/stock-in/hooks/use-stock-in";
@@ -13,13 +14,13 @@ import { IncomingTransferForm } from "@/features/stock-out/components/warehouse-
 import { ErrorState } from "@/components/shared/error-state";
 import {
   ComboboxField, DateField, FormActions, FormRow,
-  NumberField, RadioGroupField, TextareaField, TextField,
+  NumberField, TextareaField, TextField,
 } from "@/components/shared/form-fields";
 
 export interface StockInFormProps {
   type?: StockInType;
   defaultProductId?: string;
-  onSuccess?: (record: StockInRecord) => void;
+  onSuccess?: (record: Pick<StockInRecord, "id">) => void;
   onCancel?: () => void;
 }
 
@@ -66,43 +67,62 @@ export function StockInForm({ type: fixedType, defaultProductId = "", onSuccess,
       description: `${product.quantity} ${product.unit} on hand`,
     }));
 
-  if (type === "transfer_in") {
-    return <IncomingTransferForm defaultProductId={defaultProductId} onCancel={fixedType ? onCancel : () => form.setValue("type", "purchase")} />;
-  }
+  const icons = { purchase: PackagePlus, customer_return: RotateCcw, transfer_in: Truck, opening_balance: Boxes };
 
   return (
-    <form className="space-y-6" noValidate onSubmit={form.handleSubmit((values) => {
-      if (values.type !== "transfer_in") create.mutate(toPayload(values), { onSuccess });
-    })}>
+    <div className="mx-auto w-full max-w-xl space-y-5">
       {!fixedType && (
-        <RadioGroupField control={control} name="type" label="Stock In type"
-          options={optionsFromLabels(STOCK_IN_TYPE_LABELS)} orientation="horizontal" />
+        <fieldset>
+          <legend className="sr-only">Stock In type</legend>
+          <div className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4">
+            {STOCK_IN_TYPES.map(value => {
+              const Icon = icons[value];
+              return (
+                <label key={value} className="cursor-pointer">
+                  <input type="radio" value={value} {...form.register("type")} className="peer sr-only" />
+                  <span className="text-muted-foreground peer-checked:bg-background peer-checked:text-foreground peer-focus-visible:ring-ring flex h-full flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-medium peer-checked:shadow-sm peer-focus-visible:ring-2">
+                    <Icon className="size-5" aria-hidden />
+                    {STOCK_IN_TYPE_LABELS[value]}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
       )}
-      {products.error && <ErrorState error={products.error} onRetry={() => void products.refetch()} />}
-      <FormRow cols={2}>
-        <ComboboxField control={control} name="productId" label="Product" options={productOptions}
-          loading={products.isLoading} required />
-        <NumberField control={control} name="quantity" label="Quantity" min={1} required />
-        {type === "purchase" && (
-          <>
-            <TextField control={control} name="supplierName" label="Supplier name" required />
-            <TextField control={control} name="invoiceNumber" label="Invoice number" />
-          </>
-        )}
-        {type === "customer_return" && (
-          <>
-            {customers.error && <ErrorState error={customers.error} onRetry={() => void customers.refetch()} />}
-            <ComboboxField control={control} name="customerId" label="Customer" required
-              options={(customers.data ?? []).filter(({ status }) => status === "active").map(({ id, name }) => ({ value: id, label: name }))}
-              loading={customers.isLoading} />
-            <TextareaField control={control} name="returnReason" label="Return reason" required />
-          </>
-        )}
-      </FormRow>
-      <DateField control={control} name="date" label="Receipt date" />
-      <TextareaField control={control} name="note" label="Note" />
-      <FormActions onCancel={onCancel} submitLabel="Save" isSubmitting={create.isPending} />
-    </form>
+      {type === "transfer_in" ? (
+        <IncomingTransferForm defaultProductId={defaultProductId} onCancel={onCancel} onSuccess={onSuccess} />
+      ) : (
+        <form className="space-y-5" noValidate onSubmit={form.handleSubmit((values) => {
+          if (values.type !== "transfer_in") create.mutate(toPayload(values), { onSuccess });
+        })}>
+          {products.error && <ErrorState error={products.error} onRetry={() => void products.refetch()} />}
+          <FormRow cols={2}>
+            <ComboboxField control={control} name="productId" label="Product" options={productOptions}
+              loading={products.isLoading} required />
+            <NumberField control={control} name="quantity" label="Quantity" min={1} required />
+            {type === "purchase" && (
+              <>
+                <TextField control={control} name="supplierName" label="Supplier name" required />
+                <TextField control={control} name="invoiceNumber" label="Invoice number" />
+              </>
+            )}
+            {type === "customer_return" && (
+              <>
+                {customers.error && <ErrorState error={customers.error} onRetry={() => void customers.refetch()} />}
+                <ComboboxField control={control} name="customerId" label="Customer" required
+                  options={(customers.data ?? []).filter(({ status }) => status === "active").map(({ id, name }) => ({ value: id, label: name }))}
+                  loading={customers.isLoading} />
+                <TextareaField control={control} name="returnReason" label="Return reason" required />
+              </>
+            )}
+          </FormRow>
+          <DateField control={control} name="date" label="Receipt date" />
+          <TextareaField control={control} name="note" label="Note" />
+          <FormActions onCancel={onCancel} submitLabel="Save" isSubmitting={create.isPending} />
+        </form>
+      )}
+    </div>
   );
 }
 

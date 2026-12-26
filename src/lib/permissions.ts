@@ -6,7 +6,7 @@
 
 export type PermissionModule =
   | "dashboard" | "products" | "categories" | "inventory" | "stock_in" | "stock_out"
-  | "adjustments" | "damaged_products" | "stock_verification" | "reservations" | "customers"
+  | "adjustments" | "damaged_products" | "stock_verification" | "reservations" | "customers" | "sales"
   | "delivery_staff" | "deliveries" | "transfers" | "users" | "roles" | "reports"
   | "notifications" | "activity_logs" | "settings" | "pdf";
 
@@ -35,6 +35,9 @@ export const PERMISSIONS = {
   CATEGORY_UPDATE: p("categories", "update"),
   CATEGORY_DELETE: p("categories", "delete"),
 
+  SALES_VIEW: p("sales", "read"),
+  SALES_CREATE: p("sales", "create"),
+  SALES_UPDATE: p("sales", "update"),
   CUSTOMER_VIEW: p("customers", "read"),
   CUSTOMER_CREATE: p("customers", "create"),
   CUSTOMER_UPDATE: p("customers", "update"),
@@ -133,6 +136,7 @@ export const VIEW_PERMISSIONS: Permission[] = [
   PERMISSIONS.DAMAGED_PRODUCT_VIEW,
   PERMISSIONS.VERIFICATION_VIEW,
   PERMISSIONS.RESERVATION_VIEW,
+  PERMISSIONS.SALES_VIEW,
   PERMISSIONS.CUSTOMER_VIEW,
   PERMISSIONS.DELIVERY_VIEW,
   PERMISSIONS.NOTIFICATION_VIEW,
@@ -199,6 +203,7 @@ export const PERMISSION_MODULES = [
   { id: "damaged_products", label: "Damaged Products", actions: ["create", "read", "update", "delete"] },
   { id: "stock_verification", label: "Stock Verification", actions: ["create", "read", "update", "complete"] },
   { id: "reservations", label: "Reservations", actions: ["create", "read", "update", "cancel"] },
+  { id: "sales", label: "Sales", actions: ["create", "read", "update"] },
   { id: "customers", label: "Customers", actions: ["create", "read", "update", "delete"] },
   { id: "delivery_staff", label: "Delivery Staff", actions: ["create", "read", "update", "delete"] },
   { id: "deliveries", label: "Deliveries", actions: ["read", "update_status"] },

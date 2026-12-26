@@ -29,7 +29,7 @@ export function useStockOutRecord(id?: ID | null) {
 export function useCreateStockOut() {
   return useApiMutation<CreateStockOutInput, unknown>({
     mutationFn: (input) => stockOutService.create(input),
-    invalidate: [stockOutKeys.lists(), ["deliveries"], ...INVENTORY_RELATED_KEYS],
+    invalidate: [stockOutKeys.lists(), ["sales-report"], ["deliveries"], ...INVENTORY_RELATED_KEYS],
     successMessage: (_data, vars) => `Stock issued (${vars.type.replace("_", " ")})`,
   });
 }
@@ -37,7 +37,7 @@ export function useCreateStockOut() {
 export function useUpdateStockOut() {
   return useApiMutation<{ id: ID; input: UpdateStockOutInput }, unknown>({
     mutationFn: ({ id, input }) => stockOutService.update(id, input),
-    invalidate: [stockOutKeys.lists(), stockOutKeys.details(), ["deliveries"], ...INVENTORY_RELATED_KEYS],
+    invalidate: [stockOutKeys.lists(), ["sales-report"], stockOutKeys.details(), ["deliveries"], ...INVENTORY_RELATED_KEYS],
     successMessage: "Stock-out record updated",
   });
 }
@@ -45,7 +45,7 @@ export function useUpdateStockOut() {
 export function useDeleteStockOut() {
   return useApiMutation<ID, void>({
     mutationFn: (id) => stockOutService.remove(id).then(() => undefined),
-    invalidate: [stockOutKeys.lists(), stockOutKeys.details(), ["deliveries"], ...INVENTORY_RELATED_KEYS],
+    invalidate: [stockOutKeys.lists(), ["sales-report"], stockOutKeys.details(), ["deliveries"], ...INVENTORY_RELATED_KEYS],
     successMessage: "Stock-out record deleted",
   });
 }

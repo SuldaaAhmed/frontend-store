@@ -30,8 +30,9 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
     { label: "Return reason", value: record.type === "CUSTOMER_RETURN" ? record.items[0]?.note : undefined },
     { label: "To warehouse", value: record.manualTransfer ? "Main Warehouse" : undefined },
     { label: "Source store", value: record.sourceStoreName },
-    { label: "Contact person", value: record.contactPerson },
-    { label: "Phone", value: record.phone },
+    { label: "Contact person", value: record.driverName ? null : record.contactPerson },
+    { label: "Phone", value: record.driverName ? null : record.phone },
+    { label: "Dispatch reference", value: record.dispatchReference },
     { label: "Transfer reference", value: record.transferReference },
     { label: "Note", value: record.note },
   ].filter(({ value }) => Boolean(value));
@@ -58,6 +59,26 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
           ...metadata,
         ]} />
       </DetailSection>
+
+      {record.driverName && (
+        <>
+          <DetailSection title="Sender information">
+            <DetailList columns={2} items={[
+              { label: "Sender name", value: record.contactPerson },
+              { label: "Sender phone", value: record.phone },
+              { label: "Position", value: record.senderPosition },
+            ].filter(item => Boolean(item.value))} />
+          </DetailSection>
+          <DetailSection title="Driver & vehicle">
+            <DetailList columns={2} items={[
+              { label: "Driver name", value: record.driverName },
+              { label: "Driver phone", value: record.driverPhone },
+              { label: "Truck number", value: record.vehicleRegistration },
+              { label: "Vehicle type", value: record.vehicleType },
+            ].filter(item => Boolean(item.value))} />
+          </DetailSection>
+        </>
+      )}
 
       <DetailSection title="Products received">
         <ul className="divide-y">

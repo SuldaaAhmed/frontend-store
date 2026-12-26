@@ -28,6 +28,12 @@ export interface StockInRecord extends BaseEntity {
   customer?: { fullName: string } | null;
   receivedBy?: { name: string } | null;
   supplierName?: string | null;
+  senderPosition?: string | null;
+  dispatchReference?: string | null;
+  vehicleRegistration?: string | null;
+  vehicleType?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
   sourceStoreName?: string | null;
   invoiceNumber?: string | null;
   contactPerson?: string | null;

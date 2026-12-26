@@ -44,6 +44,13 @@ const columns: ColumnDef<StockInRecord>[] = [
     key: "referenceNumber",
     header: "Reference",
     sortable: true,
+    cell: row => (
+      <div>
+        {row.referenceNumber}
+        {row.vehicleRegistration && <span className="text-muted-foreground block text-xs">Truck: {row.vehicleRegistration}</span>}
+        {row.invoiceNumber && <span className="text-muted-foreground block max-w-40 truncate text-xs" title={row.invoiceNumber}>Invoice: {row.invoiceNumber}</span>}
+      </div>
+    ),
   },
   {
     key: "type",

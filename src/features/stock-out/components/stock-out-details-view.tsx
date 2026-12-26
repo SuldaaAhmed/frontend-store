@@ -68,6 +68,8 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
     { label: "Quantity", value: <span className="font-semibold text-destructive tabular-nums">−{formatQuantity(record.quantity, record.unit)}</span> },
     { label: "Issued at", value: formatDateTime(record.issuedAt) },
     { label: "Issued by", value: record.createdBy ?? "System" },
+    ...(["credit_sale", "cash_sale", "delivery"].includes(record.type) ? [{ label: "Sales", value: record.sales?.name ?? "Not assigned" }] : []),
+    ...(record.invoiceNumber ? [{ label: "Invoice", value: record.invoiceNumber }] : []),
     ...(record.customer?.name ? [{ label: "Customer", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/customers/${record.customerId}`)}>{record.customer.name}</button> }] : []),
     ...(record.customerName ? [{ label: "Recipient", value: record.customerName }] : []),
     ...(record.deliveryStaff?.name ? [{ label: "Delivery staff", value: <span className="inline-flex items-center gap-1.5"><Truck className="size-3.5" />{record.deliveryStaff.name}</span> }] : []),
