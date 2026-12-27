@@ -1,8 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Bike, Eye, MapPin, Truck } from "lucide-react";
+import { Eye, Truck } from "lucide-react";
 
 import { formatDateTime } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
@@ -11,16 +10,10 @@ import type { Delivery } from "@/features/deliveries/types/delivery.types";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
 import { InlineActions, type RowAction } from "@/components/shared/row-actions";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+function singleLine(text: string) {
+  return <span className="block truncate" title={text}>{text}</span>;
 }
 
 export interface DeliveryTableProps {
@@ -35,86 +28,43 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
 
   const columns: ColumnDef<Delivery>[] = [
     {
-      key: "reference",
-      header: "Reference",
-      sortable: true,
-      cell: (row) => (
-        <button type="button" onClick={() => router.push(`/deliveries/${row.id}`)} className="hover:text-primary font-mono text-xs font-medium">
-          {row.reference}
-        </button>
-      ),
-    },
-    {
       key: "customer.name",
       header: "Customer",
       sortable: true,
-      cell: (row) => (
-        <span className="flex items-center gap-2">
-          <Avatar className="size-7">
-            <AvatarFallback className="bg-primary/10 text-primary text-[10px]">{initials(row.customer.name) || <Truck className="size-3" />}</AvatarFallback>
-          </Avatar>
-          <span className="block min-w-0">
-            <span className="block truncate font-medium">{row.customer.name}</span>
-            {row.customer.phone && <span className="text-muted-foreground block truncate text-[11px]">{row.customer.phone}</span>}
-          </span>
-        </span>
-      ),
+      className: "font-medium",
+      cell: (row) => singleLine(row.customer.name),
     },
     {
       key: "items",
       header: "Items",
-      hideBelow: "md",
-      cell: (row) => (
-        <span className="block max-w-xs">
-          <span className="block truncate text-sm">{row.items.map((item) => item.productName).join(", ")}</span>
-          <span className="text-muted-foreground text-[11px]">
-            {row.totalItems} unit{row.totalItems === 1 ? "" : "s"} · {row.items.length} line{row.items.length === 1 ? "" : "s"}
-          </span>
-        </span>
-      ),
+      cell: (row) => singleLine(row.items.map(item => item.productName).join(", ")),
     },
     {
       key: "deliveryStaff.name",
       header: "Rider",
-      hideBelow: "lg",
       sortable: true,
-      cell: (row) =>
-        row.deliveryStaff ? (
-          <span className="text-muted-foreground inline-flex items-center gap-1.5 text-sm">
-            <Bike className="size-3.5" />
-            {row.deliveryStaff.name}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">Unassigned</span>
-        ),
-    },
-    {
-      key: "customerAddress",
-      header: "Address",
-      hideBelow: "xl",
-      cell: (row) => (
-        <span className="text-muted-foreground inline-flex items-center gap-1 text-sm">
-          <MapPin className="size-3" />
-          <span className="block max-w-[180px] truncate">{row.customerAddress ?? "—"}</span>
-        </span>
-      ),
+      className: "text-muted-foreground",
+      cell: (row) => singleLine(row.deliveryStaff?.name ?? "Unassigned"),
     },
     {
       key: "scheduledAt",
       header: "Scheduled",
-      hideBelow: "lg",
+      headerClassName: "w-40 xl:w-48",
+      className: "text-muted-foreground",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDateTime(row.scheduledAt)}</span>,
+      cell: (row) => singleLine(formatDateTime(row.scheduledAt, "d MMM yyyy, h:mm a")),
     },
     {
       key: "status",
       header: "Status",
+      headerClassName: "w-28",
       cell: (row) => <StatusBadge status={row.status} label={DELIVERY_STATUS_LABELS[row.status as DeliveryStatus] ?? row.status} />,
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
-      align: "right",
+      header: "Actions",
+      headerClassName: "w-20",
+      align: "center",
       cell: (row) => (
         <InlineActions actions={[{ label: "View", icon: Eye, href: `/deliveries/${row.id}` }] as RowAction[]} />
       ),
@@ -123,6 +73,7 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
 
   return (
     <DataTable
+      tableClassName="table-fixed w-full! min-w-0! [&_th]:px-1.5! [&_td]:px-1.5! [&_td]:text-xs xl:[&_td]:text-sm"
       columns={columns}
       data={data}
       rowKey={(row) => row.id}

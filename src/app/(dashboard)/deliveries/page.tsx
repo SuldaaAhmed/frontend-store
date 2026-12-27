@@ -1,6 +1,11 @@
 "use client";
 
-import { Truck } from "lucide-react";
+import { ChartColumn, Truck } from "lucide-react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { parseDate } from "@/lib/date-utils";
+import { PermissionGuard } from "@/components/shared/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
 import Link from "next/link";
 
 import { DELIVERY_STATUS_LABELS, optionsFromLabels, type DeliveryStatus } from "@/lib/constants";
@@ -21,9 +26,19 @@ import { ErrorState } from "@/components/shared/error-state";
 type DeliveryFilters = { search: string; status: string; deliveryStaffId: string };
 
 export default function DeliveriesPage() {
+  return <Suspense><DeliveryHistory /></Suspense>;
+}
+
+function DeliveryHistory() {
+  const query = useSearchParams();
+  return <DeliveryList key={query.toString()} staffId={query.get("deliveryStaffId") || "all"}
+    from={query.get("from")} to={query.get("to")} />;
+}
+
+function DeliveryList({ staffId, from, to }: { staffId: string; from: string | null; to: string | null }) {
   const { filters, setFilter, resetFilters, activeFilterCount, page, setPage, limit, setLimit } =
-    useListParams<DeliveryFilters>({ search: "", status: "all", deliveryStaffId: "all" });
-  const dateRange = useDateRange();
+    useListParams<DeliveryFilters>({ search: "", status: "all", deliveryStaffId: staffId });
+  const dateRange = useDateRange(from || to ? { from: parseDate(from) ?? undefined, to: parseDate(to) ?? undefined } : undefined);
   const { data: staffOptions } = useDeliveryStaffOptions(false);
 
   const { data, isLoading, error, refetch } = useDeliveries({
@@ -42,18 +57,29 @@ export default function DeliveriesPage() {
         title="Deliveries"
         description="Track orders on the road — assign riders, follow progress and record outcomes."
         actions={
+          <>
+          <PermissionGuard mode="all" permission={[PERMISSIONS.DELIVERY_VIEW, PERMISSIONS.DELIVERY_STAFF_VIEW]}>
+            <Button asChild variant="outline">
+              <Link href="/deliveries/performance"><ChartColumn className="size-4" />Staff Performance</Link>
+            </Button>
+          </PermissionGuard>
           <Button asChild variant="outline">
             <Link href="/deliveries/delivery-staff">
               <Truck className="size-4" />
               Delivery staff
             </Link>
           </Button>
+          </>
         }
       />
 
       <Card className="gap-4 py-4">
         <CardContent className="space-y-4">
-          <FilterBar onReset={resetFilters} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
+          <FilterBar onReset={() => {
+            resetFilters();
+            setFilter("deliveryStaffId", "all");
+            dateRange.clear();
+          }} activeCount={activeFilterCount + (dateRange.isActive ? 1 : 0)}>
             <SearchInput value={filters.search} onChange={(value) => setFilter("search", value)} placeholder="Search reference, customer or rider…" />
             <Select value={filters.status} onValueChange={(value) => setFilter("status", value)}>
               <SelectTrigger size="sm" className="w-40" aria-label="Filter by status">
@@ -81,7 +107,7 @@ export default function DeliveriesPage() {
                 ))}
               </SelectContent>
             </Select>
-            <DateRangeFilter value={dateRange.value} onChange={dateRange.onChange} />
+            <DateRangeFilter value={dateRange.value} onChange={range => { dateRange.onChange(range); setPage(1); }} />
           </FilterBar>
 
           {error ? (
