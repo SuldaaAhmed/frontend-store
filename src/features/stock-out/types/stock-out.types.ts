@@ -52,6 +52,7 @@ export interface StockOutListParams extends ListParams {
 }
 
 export interface CreateStockOutInput {
+  items?: { productId: string; quantity: number }[];
   salesId?: string;
   invoiceNumber?: string;
   type: StockOutType;

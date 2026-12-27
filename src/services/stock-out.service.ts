@@ -105,17 +105,18 @@ export const stockOutService = {
   async create(input: CreateStockOutInput) {
     const { type, note, productId, quantity, issuedAt: date, deliveryStaffId } = input;
     const product = { productId, quantity, date, note };
+    const order = input.items && input.items.length > 1 ? { items: input.items, date, note } : product;
     let path: string;
     let body: object;
     switch (type) {
       case "credit_sale":
       case "delivery":
         path = "customer";
-        body = { ...product, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, customerId: input.customerId, deliveryStaffId };
+        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, customerId: input.customerId, deliveryStaffId };
         break;
       case "cash_sale":
         path = "cash-customer";
-        body = { ...product, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, cashCustomerName: input.customerName, deliveryStaffId };
+        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, cashCustomerName: input.customerName, deliveryStaffId };
         break;
       case "sample":
         path = "sample";

@@ -5,11 +5,13 @@ import { MOVEMENT_STATUSES, STOCK_OUT_TYPES } from "@/lib/constants";
 export const stockOutSchema = z
   .object({
     type: z.enum(STOCK_OUT_TYPES),
-    productId: z.string().min(1, "Select a product"),
-    quantity: z
-      .number({ error: "Enter the quantity issued" })
-      .int("Quantity must be a whole number")
-      .min(1, "Quantity must be at least 1"),
+    items: z.array(z.object({
+      productId: z.string().min(1, "Select a product"),
+      quantity: z
+        .number({ error: "Enter the quantity issued" })
+        .int("Quantity must be a whole number")
+        .min(1, "Quantity must be at least 1"),
+    })).min(1),
     invoiceNumber: z.string().trim().max(60).optional(),
     salesId: z.string().optional(),
     customerId: z.string().optional(),
@@ -22,6 +24,13 @@ export const stockOutSchema = z
     status: z.enum(MOVEMENT_STATUSES),
   })
   .superRefine((values, ctx) => {
+    const ids = new Set<string>();
+    values.items.forEach(({ productId }, index) => {
+      if (ids.has(productId)) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "productId"], message: "Product already selected" });
+      }
+      ids.add(productId);
+    });
     if (values.type === "credit_sale" && !values.customerId) {
       ctx.addIssue({ code: "custom", path: ["customerId"], message: "Select the customer for this credit sale" });
     }
@@ -51,8 +60,7 @@ export type StockOutFormSchema = z.infer<typeof stockOutSchema>;
 
 export const stockOutDefaultValues: StockOutFormSchema = {
   type: "credit_sale",
-  productId: "",
-  quantity: 1,
+  items: [{ productId: "", quantity: 1 }],
   customerId: undefined,
   customerName: "",
   deliveryStaffId: undefined,

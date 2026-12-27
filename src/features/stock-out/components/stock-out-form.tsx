@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Building2, PackageCheck, Truck, UserRound, Gift } from "lucide-react";
 
@@ -53,8 +53,8 @@ function toFormValues(record: StockOutRecord | null | undefined, type: StockOutT
   if (record) {
     return {
       type: record.type,
-      productId: record.productId,
-      quantity: record.quantity,
+      items: record.items?.length ? record.items.map(({ productId, quantity }) => ({ productId, quantity }))
+        : [{ productId: record.productId, quantity: record.quantity }],
       customerId: record.customerId ?? undefined,
       customerName: record.customerName ?? "",
       deliveryStaffId: record.deliveryStaffId ?? undefined,
@@ -68,7 +68,7 @@ function toFormValues(record: StockOutRecord | null | undefined, type: StockOutT
   return {
     ...stockOutDefaultValues,
     type,
-    productId: defaultProductId ?? "",
+    items: [{ productId: defaultProductId ?? "", quantity: 1 }],
     customerId: defaultCustomerId ?? undefined,
     destination: type === "transfer_out" ? "" : "",
   };
@@ -88,8 +88,11 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   });
 
   const currentType = useWatch({ control: form.control, name: "type" });
-  const productId = useWatch({ control: form.control, name: "productId" });
-  const quantity = useWatch({ control: form.control, name: "quantity" }) ?? 0;
+  const { fields, append, remove, replace } = useFieldArray({ control: form.control, name: "items" });
+  const items = useWatch({ control: form.control, name: "items" });
+  React.useEffect(() => {
+    if (!isEdit && currentType === "sample" && items.length > 1) replace([items[0]]);
+  }, [currentType, isEdit, items, replace]);
   const customerId = useWatch({ control: form.control, name: "customerId" });
 
   React.useEffect(() => {
@@ -104,10 +107,11 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
     if (address && currentType === "delivery") form.setValue("destination", address, { shouldDirty: true });
   }, [customerId, customers, currentType, form, isEdit]);
 
-  const selectedProduct = products?.find((product) => product.id === productId);
+  const byId = new Map(products?.map(product => [product.id, product]));
   const selectedCustomer = customers?.find((customer) => customer.id === customerId);
 
   const onSubmit = (values: StockOutFormSchema) => {
+    if (insufficient) return;
     if (!isEdit && ["credit_sale", "delivery", "cash_sale"].includes(values.type) && !values.salesId) {
       form.setError("salesId", { message: "Select who brought this order" }, { shouldFocus: true });
       return;
@@ -115,6 +119,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
     const clean = (value: string | undefined) => (value && value.trim() ? value.trim() : undefined);
     const payload = {
       ...values,
+      ...values.items[0],
       customerName: clean(values.customerName),
       destination: clean(values.destination),
       note: clean(values.note),
@@ -131,8 +136,10 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const sales = useSalesOptions(showStaff);
   const showDestination = currentType === "delivery" || currentType === "transfer_out";
   const isTransfer = currentType === "transfer_out";
-  const available = selectedProduct?.availableQuantity ?? 0;
-  const insufficient = !isEdit && selectedProduct ? quantity > available : false;
+  const insufficient = !isEdit && items.some(({ productId, quantity }) =>
+    productId && quantity > (byId.get(productId)?.availableQuantity ?? 0)
+  );
+  const selectedIds = new Set(items.map(item => item.productId));
 
   const productOptions = (products ?? []).filter(({ status }) => status === "active").map((product) => ({
     value: product.id,
@@ -246,39 +253,67 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
               <TextField control={form.control} name="invoiceNumber" label="Invoice number (optional)" placeholder="Enter invoice number" maxLength={60} />
             )}
 
-            <div className="space-y-1.5">
-              <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
-                <ComboboxField
-                  control={form.control}
-                  name="productId"
-                  label="Product"
-                  options={productOptions}
-                  placeholder={productsLoading ? "Loading products…" : "Search by name or SKU"}
-                  searchPlaceholder="Search products…"
-                  loading={productsLoading}
-                  disabled={isEdit}
-                  required
-                />
-                <NumberField
-                  control={form.control}
-                  name="quantity"
-                  label="Quantity"
-                  min={1}
-                  max={selectedProduct && !isEdit ? available : undefined}
-                  disabled={isEdit}
-                  required
-                  suffix={selectedProduct?.unit}
-                />
+            {fields.map((field, index) => {
+              const { productId, quantity } = items[index] ?? field;
+              const selectedProduct = byId.get(productId);
+              const available = selectedProduct?.availableQuantity ?? 0;
+              const exceeded = quantity > available;
+              return (
+                <div key={field.id} className="space-y-1.5">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+                    <ComboboxField
+                      control={form.control}
+                      name={`items.${index}.productId` as const}
+                      label="Product"
+                      options={productOptions.filter(o => o.value === productId || !selectedIds.has(o.value))}
+                      placeholder={productsLoading ? "Loading products…" : "Search by name or SKU"}
+                      searchPlaceholder="Search products…"
+                      loading={productsLoading}
+                      disabled={isEdit}
+                      required
+                    />
+                    <NumberField
+                      control={form.control}
+                      name={`items.${index}.quantity` as const}
+                      label="Quantity"
+                      min={1}
+                      max={selectedProduct && !isEdit ? available : undefined}
+                      disabled={isEdit}
+                      required
+                      suffix={selectedProduct?.unit}
+                    />
+                  </div>
+                  {showStaff && fields.length > 1 && (
+                    <button type="button" className="text-xs font-medium text-destructive" disabled={submitting}
+                      aria-label={"Remove product " + (index + 1)} onClick={() => remove(index)}>
+                      Remove
+                    </button>
+                  )}
+                  {!isEdit && selectedProduct && (
+                    <p className={cn("text-xs", exceeded ? "text-destructive" : "text-muted-foreground")}>
+                      {formatQuantity(available, selectedProduct.unit)} available ·{" "}
+                      {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
+                      {available <= 0 && " · out of stock"}
+                      {exceeded && " · exceeds available stock"}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            {showStaff && (
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" disabled={submitting}
+                  className="rounded-lg border px-3 py-2 text-sm font-medium text-primary hover:bg-muted"
+                  onClick={() => append({ productId: "", quantity: 1 })}>
+                  + Add Product
+                </button>
+                {items.length > 1 && (
+                  <span className="text-xs text-muted-foreground" aria-live="polite">
+                    {items.length} products · Total qty {items.reduce((sum, i) => sum + (i.quantity || 0), 0)}
+                  </span>
+                )}
               </div>
-              {!isEdit && selectedProduct && (
-                <p className={cn("text-xs", insufficient ? "text-destructive" : "text-muted-foreground")}>
-                  {formatQuantity(available, selectedProduct.unit)} available ·{" "}
-                  {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
-                  {available <= 0 && " · out of stock"}
-                  {insufficient && " · exceeds available stock"}
-                </p>
-              )}
-            </div>
+            )}
 
             {showDestination && (
               <TextField

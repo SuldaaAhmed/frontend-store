@@ -59,9 +59,9 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
     ...(record.items ?? []).flatMap(item => item.itemCorrection ? [{
       label: "Audited correction", value: item.product?.name + " / " + item.itemCorrection.id,
     }] : []),
-    ...(record.transferStatus ? [
-      { label: "Source warehouse", value: record.sourceWarehouse?.name },
-      { label: "Products", value: <ul>{record.items?.map(item => <li key={item.productId}>{item.product?.name} ? {formatQuantity(item.quantity, item.product?.unit)}{item.note ? ` ? ${item.note}` : ""}</li>)}</ul> },
+    ...(record.transferStatus ? [{ label: "Source warehouse", value: record.sourceWarehouse?.name }] : []),
+    ...(record.transferStatus || (record.items?.length ?? 0) > 1 ? [
+      { label: "Products", value: <ul>{record.items?.map(item => <li key={item.productId}>{item.product?.name} · {formatQuantity(item.quantity, item.product?.unit)}{item.note ? ` · ${item.note}` : ""}</li>)}</ul> },
     ] : [
       { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "?"}</button> },
     ]),
