@@ -28,13 +28,13 @@ export function daysUntil(iso: string) {
 export function ReservationExpiry({ record }: { record: Reservation }) {
   if (!record.expiresAt) return <span>No expiry</span>;
   if (record.status === "fulfilled" || record.status === "cancelled") {
-    return <span className="text-muted-foreground">{formatDate(record.expiresAt)}</span>;
+    return <span className="text-muted-foreground">{formatDate(record.expiresAt, "d MMM yyyy")}</span>;
   }
   const days = daysUntil(record.expiresAt);
   if (days < 0) return <Badge variant="destructive">Expired {Math.abs(days)}d ago</Badge>;
   if (days === 0) return <Badge variant="warning">Expires today</Badge>;
   if (days <= 3) return <Badge variant="warning">Expires in {days}d</Badge>;
-  return <span className="text-muted-foreground">{formatDate(record.expiresAt)}</span>;
+  return <span className="text-muted-foreground">{formatDate(record.expiresAt, "d MMM yyyy")}</span>;
 }
 
 export function ReservationTable({ data, isLoading }: ReservationTableProps) {
@@ -77,7 +77,7 @@ export function ReservationTable({ data, isLoading }: ReservationTableProps) {
     },
     {
       key: "quantity",
-      header: "Quantity",
+      header: "Qty",
       align: "right",
       sortable: true,
       cell: (row) => <span className="font-medium tabular-nums">{row.items.map(i => formatQuantity(i.quantity, i.product.unit)).join(", ")}</span>,
@@ -87,7 +87,7 @@ export function ReservationTable({ data, isLoading }: ReservationTableProps) {
       header: "Reserved",
       hideBelow: "lg",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.reservedAt)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{formatDate(row.reservedAt, "d MMM yyyy")}</span>,
     },
     {
       key: "expiresAt",
@@ -103,7 +103,7 @@ export function ReservationTable({ data, isLoading }: ReservationTableProps) {
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions actions={[{ label: "View", icon: Eye, href: `/reservations/${row.id}` }] as RowAction[]} />

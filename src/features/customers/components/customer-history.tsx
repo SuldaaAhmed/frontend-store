@@ -7,7 +7,6 @@ import { History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/date-utils";
 import {
-  formatCurrency,
   formatNumber,
 } from "@/lib/formatters";
 
@@ -168,18 +167,6 @@ export function CustomerHistory({
       cell: (row) => (
         <span className="tabular-nums">
           {formatNumber(row.quantity)}
-        </span>
-      ),
-    },
-    {
-      key: "amount",
-      header: "Amount",
-      align: "right",
-      cell: (row) => (
-        <span className="tabular-nums">
-          {row.amount == null
-            ? "—"
-            : formatCurrency(row.amount)}
         </span>
       ),
     },

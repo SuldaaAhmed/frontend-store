@@ -1,6 +1,7 @@
 "use client";
 
 import { StockEdit } from "@/components/shared/stock-edit";
+import { SalesDetailsEdit } from "./sales-details-edit";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { useRouter } from "next/navigation";
 
@@ -33,7 +34,10 @@ export function EditStockOutView({ recordId }: EditStockOutViewProps) {
         backHref={`/stock-out/${record.id}`}
         backLabel="Back to record"
       />
-      {!!record.items?.length && <StockEdit key={record.id}
+      {["credit_sale", "cash_sale", "delivery"].includes(record.type) && (
+        <SalesDetailsEdit key={`sales-${record.id}`} record={record} done={() => router.push("/stock-out/" + record.id)} />
+      )}
+      {!!record.items?.length && <StockEdit key={`stock-${record.id}`}
         updatedAt={record.updatedAt} path={API_ENDPOINTS.STOCK_OUT.DETAIL(record.id) + "/edit"}
         customerId={record.customerId} customerName={record.customer?.name}
         lines={record.items.map(i => ({id:i.id, productId:i.productId, name:i.product?.name ?? i.productId, quantity:i.quantity}))}

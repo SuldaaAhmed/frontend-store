@@ -64,7 +64,7 @@ export function InventoryTable({ data, isLoading, emphasis = "all" }: InventoryT
       align: "right",
       sortable: true,
       cell: (row) => (
-        <div className="flex flex-col items-end gap-1">
+        <div className="record-balance flex flex-col items-end gap-1">
           <span className="tabular-nums font-medium">{formatQuantity(row.quantity, row.unit)}</span>
           <span className="text-muted-foreground text-[11px]">min {row.minStockLevel}</span>
           <StockBar item={row} />

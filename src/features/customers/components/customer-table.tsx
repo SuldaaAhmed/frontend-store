@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Building2, Eye, Pencil, Trash2, User, Users } from "lucide-react";
 
 import { formatDate } from "@/lib/date-utils";
-import { formatCurrency } from "@/lib/formatters";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Customer } from "@/features/customers/types/customer.types";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -52,7 +51,7 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
           <CustomerAvatar customer={row} className="size-8" />
           <span className="block min-w-0">
             <span className="block truncate font-medium">{row.name}</span>
-            <span className="text-muted-foreground block truncate text-xs">{row.email ?? row.phone ?? "—"}</span>
+            <span className="record-secondary text-muted-foreground block truncate text-xs">{row.email ?? row.phone ?? "—"}</span>
           </span>
         </Link>
       ),
@@ -89,26 +88,13 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
       cell: (row) => <span className="tabular-nums">{row.totalOrders}</span>,
     },
     {
-      key: "outstandingBalance",
-      header: "Outstanding",
-      align: "right",
-      sortable: true,
-      cell: (row) => (
-        <span className="text-muted-foreground tabular-nums">
-          {row.outstandingBalance === null
-            ? "—"
-            : formatCurrency(row.outstandingBalance)}
-        </span>
-      ),
-    },
-    {
       key: "lastOrderAt",
       header: "Last order",
       hideBelow: "xl",
       sortable: true,
       cell: (row) => (
         <span className="text-muted-foreground">
-          {row.lastOrderAt ? formatDate(row.lastOrderAt) : "—"}
+          {row.lastOrderAt ? formatDate(row.lastOrderAt, "d MMM yyyy") : "—"}
         </span>
       ),
     },
@@ -119,7 +105,7 @@ export function CustomerTable({ data, isLoading, onEdit, onDelete }: CustomerTab
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

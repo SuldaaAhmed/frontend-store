@@ -46,7 +46,7 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
   const columns: ColumnDef<User>[] = [
     {
       key: "name",
-      header: "User",
+      header: "Name",
       sortable: true,
       cell: (row) => (
         <Link href={`/users/${row.id}`} className="hover:text-primary flex items-center gap-3">
@@ -56,10 +56,16 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
               {row.name}
               {row.id === currentUserId && <Badge variant="outline">You</Badge>}
             </span>
-            <span className="text-muted-foreground block truncate text-xs">{row.email}</span>
+            <span className="record-secondary text-muted-foreground block truncate text-xs">{row.email}</span>
           </span>
         </Link>
       ),
+    },
+    {
+      key: "username",
+      header: "Username",
+      hideBelow: "lg",
+      cell: (row) => <span className="text-muted-foreground">{row.username ?? "—"}</span>,
     },
     {
       key: "role.name",
@@ -73,17 +79,11 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
       ),
     },
     {
-      key: "username",
-      header: "Username",
-      hideBelow: "lg",
-      cell: (row) => <span className="text-muted-foreground">{row.username ?? "—"}</span>,
-    },
-    {
       key: "lastLoginAt",
       header: "Last login",
       hideBelow: "lg",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{row.lastLoginAt ? formatDate(row.lastLoginAt) : "Never"}</span>,
+      cell: (row) => <span className="text-muted-foreground">{row.lastLoginAt ? formatDate(row.lastLoginAt, "d MMM yyyy") : "Never"}</span>,
     },
     {
       key: "status",
@@ -92,7 +92,7 @@ export function UserTable({ data, isLoading, currentUserId, onEdit, onToggleStat
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

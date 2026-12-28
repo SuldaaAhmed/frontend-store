@@ -1,5 +1,7 @@
 "use client";
 
+import { StockProductLines } from "@/components/shared/stock-product-lines";
+
 import { useRouter } from "next/navigation";
 import { ArrowUpFromLine, MapPin, Pencil, StickyNote, Trash2, Truck } from "lucide-react";
 
@@ -60,12 +62,6 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
       label: "Audited correction", value: item.product?.name + " / " + item.itemCorrection.id,
     }] : []),
     ...(record.transferStatus ? [{ label: "Source warehouse", value: record.sourceWarehouse?.name }] : []),
-    ...(record.transferStatus || (record.items?.length ?? 0) > 1 ? [
-      { label: "Products", value: <ul>{record.items?.map(item => <li key={item.productId}>{item.product?.name} · {formatQuantity(item.quantity, item.product?.unit)}{item.note ? ` · ${item.note}` : ""}</li>)}</ul> },
-    ] : [
-      { label: "Product", value: <button type="button" className="hover:text-primary" onClick={() => router.push(`/products/${record.productId}`)}>{record.product?.name ?? "?"}</button> },
-    ]),
-    { label: "Quantity", value: <span className="font-semibold text-destructive tabular-nums">−{formatQuantity(record.quantity, record.unit)}</span> },
     { label: "Issued at", value: formatDateTime(record.issuedAt) },
     { label: "Issued by", value: record.createdBy ?? "System" },
     ...(["credit_sale", "cash_sale", "delivery"].includes(record.type) ? [{ label: "Sales", value: record.sales?.name ?? "Not assigned" }] : []),
@@ -110,9 +106,14 @@ export function StockOutDetailsView({ recordId }: StockOutDetailsViewProps) {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="space-y-5 lg:col-span-2">
           <DetailSection title="Goods issued" description="What left stock, to whom and for how much">
             <DetailList columns={2} items={items} />
+          </DetailSection>
+          <DetailSection title="Products issued">
+            <StockProductLines lines={record.items?.length ? record.items : [{
+              id: record.id, productId: record.productId, product: record.product ?? undefined, quantity: record.quantity,
+            }]} />
           </DetailSection>
         </div>
 

@@ -101,7 +101,7 @@ export function ReportTable({ columns, rows, isLoading, emptyText = "No rows mat
   }
 
   return (
-    <div className={cn("min-w-0 max-w-full", className)}>
+    <div className={cn("report-list min-w-0 max-w-full", className)}>
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -117,11 +117,11 @@ export function ReportTable({ columns, rows, isLoading, emptyText = "No rows mat
           {visible.map((row, index) => (
             <TableRow key={index}>
               {columns.map((column) => (
-                <TableCell key={column.key} className={cn("whitespace-nowrap", ALIGN[column.align ?? "left"], (column.format === "text" || column.key === "product") && "max-w-[280px] min-w-32 whitespace-normal wrap-anywhere")}>
+                <TableCell data-label={column.label} key={column.key} className={cn("whitespace-nowrap", ALIGN[column.align ?? "left"], (column.format === "text" || column.key === "product") && "max-w-[280px] min-w-32 whitespace-normal wrap-anywhere")}>
                   {formatReportCell(row[column.key], column.format)}
                 </TableCell>
               ))}
-              {detailsHref && <TableCell><Link className="text-primary underline underline-offset-4" href={detailsHref(row)}>View details</Link></TableCell>}
+              {detailsHref && <TableCell data-label="Actions"><Link className="text-primary underline underline-offset-4" href={detailsHref(row)}>View details</Link></TableCell>}
             </TableRow>
           ))}
         </TableBody>

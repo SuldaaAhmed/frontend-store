@@ -78,18 +78,11 @@ export function AdjustmentTable({ data, isLoading }: AdjustmentTableProps) {
       cell: (row) => <span className="text-muted-foreground">{ADJUSTMENT_REASON_LABELS[row.reason as AdjustmentReason] ?? row.reason}</span>,
     },
     {
-      key: "requestedBy.name",
-      header: "Requested by",
-      hideBelow: "lg",
-      sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{row.requestedBy?.name ?? "—"}</span>,
-    },
-    {
       key: "createdAt",
-      header: "Created",
+      header: "Date",
       hideBelow: "lg",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.createdAt)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{formatDate(row.createdAt, "d MMM yyyy")}</span>,
     },
     {
       key: "status",
@@ -98,7 +91,7 @@ export function AdjustmentTable({ data, isLoading }: AdjustmentTableProps) {
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => <InlineActions actions={[{ label: "View", icon: Eye, href: `/adjustments/${row.id}` }] as RowAction[]} />,
     },

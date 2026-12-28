@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ClipboardCheck, Eye, XCircle } from "lucide-react";
 
-import { formatDateTime } from "@/lib/date-utils";
+import { formatDate } from "@/lib/date-utils";
 import { formatNumber } from "@/lib/formatters";
 import { VERIFICATION_STATUS_LABELS, type VerificationStatus } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -40,13 +40,14 @@ export function VerificationTable({ data, isLoading }: VerificationTableProps) {
     },
     {
       key: "items",
-      header: "Items",
-      cell: (row) => (
-        <span className="block max-w-xs">
-          <span className="block truncate text-sm">{row.items.map((item) => item.productName).join(", ")}</span>
-          <span className="text-muted-foreground text-[11px]">{row.items.length} line{row.items.length === 1 ? "" : "s"} · expected {formatNumber(row.totalExpected)}</span>
-        </span>
-      ),
+      header: "Product",
+      cell: row => row.items.length > 1 ? row.items.length + " Products" : row.items[0]?.productName ?? "—",
+    },
+    {
+      key: "totalExpected",
+      header: "Expected",
+      align: "right",
+      cell: row => formatNumber(row.totalExpected),
     },
     {
       key: "totalVerified",
@@ -62,18 +63,11 @@ export function VerificationTable({ data, isLoading }: VerificationTableProps) {
       },
     },
     {
-      key: "requestedBy.name",
-      header: "Requested by",
-      hideBelow: "lg",
-      sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{row.requestedBy?.name ?? "—"}</span>,
-    },
-    {
       key: "createdAt",
-      header: "Created",
+      header: "Date",
       hideBelow: "lg",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDateTime(row.createdAt)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{formatDate(row.createdAt, "d MMM yyyy")}</span>,
     },
     {
       key: "status",
@@ -82,7 +76,7 @@ export function VerificationTable({ data, isLoading }: VerificationTableProps) {
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

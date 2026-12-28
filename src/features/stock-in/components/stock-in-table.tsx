@@ -39,69 +39,47 @@ export function StockInTypeBadge({
   return <Badge variant={variant}>{label}</Badge>;
 }
 
+function productLabel(row: StockInRecord) {
+  const items = row.items ?? [];
+  if (items.length > 1) return items.length + " Products";
+  return items[0]?.product?.name || "—";
+}
+
+function totalQuantity(row: StockInRecord) {
+  return row.items.reduce((sum, item) => sum + item.receivedQuantity, 0);
+}
+
 const columns: ColumnDef<StockInRecord>[] = [
+  { key: "date", header: "Date", sortable: true, cell: row => formatDate(row.date, "d MMM yyyy") },
   {
-    key: "referenceNumber",
-    header: "Reference",
+    key: "items",
+    header: "Product",
     sortable: true,
-    cell: row => (
-      <div>
-        {row.referenceNumber}
-        {row.vehicleRegistration && <span className="text-muted-foreground block text-xs">Truck: {row.vehicleRegistration}</span>}
-        {row.invoiceNumber && <span className="text-muted-foreground block max-w-40 truncate text-xs" title={row.invoiceNumber}>Invoice: {row.invoiceNumber}</span>}
-      </div>
-    ),
+    accessor: productLabel,
+    cell: row => <span title={row.items?.map(i => i.product?.name || i.productId).join(", ")}>{productLabel(row)}</span>,
+  },
+  {
+    key: "quantity",
+    header: "Qty",
+    align: "right",
+    sortable: true,
+    accessor: totalQuantity,
+    cell: row => <span className="tabular-nums">{formatQuantity(totalQuantity(row))}</span>,
+  },
+  {
+    key: "party",
+    header: "Supplier",
+    cell: row => row.supplierName || row.customer?.fullName || row.sourceStoreName || "—",
   },
   {
     key: "type",
     header: "Type",
-    cell: (row) => <StockInTypeBadge type={row.type} />,
-  },
-  {
-    key: "items",
-    header: "Products",
-    cell: (row) =>
-      row.items.map((item) => (
-        <div key={item.id}>
-          {item.product.name}{" "}
-          <span className="text-muted-foreground">
-            · {formatQuantity(item.receivedQuantity, item.product.unit)}
-          </span>
-        </div>
-      )),
+    cell: row => row.type === "CUSTOMER_RETURN" ? "Return" : typePresentation[row.type].label,
   },
   {
     key: "status",
     header: "Status",
-    cell: () => (
-      <StatusBadge status="completed" label="Completed" />
-    ),
-  },
-  {
-    key: "party",
-    header: "Supplier / Source",
-    hideBelow: "lg",
-    cell: (row) =>
-      row.supplierName ??
-      row.customer?.fullName ??
-      row.sourceStoreName ??
-      "—",
-  },
-  {
-    key: "date",
-    header: "Received",
-    hideBelow: "lg",
-    sortable: true,
-    cell: (row) => (
-      <div className="text-muted-foreground">
-        {formatDate(row.date)}
-        {row.receivedBy && (
-          <div className="text-xs">
-            by {row.receivedBy.name}
-          </div>
-        )}
-      </div>
-    ),
+    cell: () => <StatusBadge status="completed" label="Completed" />,
   },
   {
     key: "actions",

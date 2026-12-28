@@ -583,3 +583,116 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the layout local to interactive lists. Printed tables retain all fields. */
+@media screen {
+  [data-slot="data-table"] { container: records / inline-size; }
+  .record-list [data-slot="table-container"] table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .record-list :is(th, td[data-field]) {
+    padding-inline: 0.375rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .record-list th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--foreground);
+  }
+  .record-list td[data-field] { max-width: 20cqw; }
+  .record-list td[data-field="description"] { max-width: 27cqw; }
+  .record-list :is(td, th)[data-field="actions"] { text-align: center; }
+  .record-list th button {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .record-list th.text-right button { margin-left: auto; }
+  .record-list :is(th, td)[data-field="quantity"] { padding-right: 1rem; }
+  .record-list th button svg { display: inline; margin-left: 2px; }
+  .record-list th[data-field="actions"] { width: 8rem; }
+  .record-list th[data-field="status"] { width: 8rem; }
+  .record-list th[data-field="quantity"] { width: 5.5rem; }
+  .record-list th[data-field="issuedAt"],
+  .record-list th[data-field="date"] { width: 7.5rem; }
+  .record-list table:has(td[data-field="actions"] > div > :nth-child(1):last-child):not(:has(td[data-field="actions"] > div > :nth-child(2))) th[data-field="actions"] { width: 5rem; }
+  .record-list table:has(td[data-field="actions"] > div > :nth-child(2):last-child):not(:has(td[data-field="actions"] > div > :nth-child(3))) th[data-field="actions"] { width: 5.5rem; }
+  .record-list td[data-field="actions"] > div { justify-content: center; min-width: max-content; }
+  .record-list td[data-field="actions"] :is(button, a) { flex-shrink: 0; }
+  .record-list td[data-field="actions"] button { width: 1.55rem; }
+  .record-list td[data-field]:not([data-field="actions"]) :is(button, a, .block, [data-slot="badge"]) {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .record-list td[data-field]:not([data-field="actions"]) > :is(span, div, a, button) {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  .record-list td[data-field]:not([data-field="actions"]) :is(.flex, .inline-flex) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+  .record-list td[data-field]:not([data-field="actions"]) > div:not(.record-balance) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .record-list .record-secondary, .record-list .record-balance > :not(:first-child) { display: none; }
+  .record-list .record-stock { gap: 0.25rem; flex-direction: row; justify-content: end; align-items: center; }
+  .record-list .record-stock > :first-child { flex-shrink: 0; }
+  .record-list table:has(.record-stock) th[data-field="quantity"] { width: 10.5rem; }
+  .record-cards :is(.max-w-xs, .max-w-40, .truncate) { max-width: 100%; overflow-wrap: anywhere; }
+  .record-cards .truncate, .record-cards .whitespace-nowrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  @container records (min-width: 760px) {
+    .record-cards { display: none; }
+  }
+  @container records (width < 760px) {
+    .record-list { display: none; }
+  }
+  @container records (width < 960px) {
+    .record-list [data-priority="xl"] { display: none; }
+    .record-list :is(td, th) { font-size: 0.75rem; padding-inline: 4px; }
+  }
+  @container records (width < 860px) {
+    .record-list [data-priority="lg"] { display: none; }
+  }
+
+  .report-list { container: report / inline-size; }
+  .report-list [data-slot="table-container"] table, [data-slot="table-container"] table.daily-summary {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  table.daily-summary th, .report-list :is(th, td), .report-list :is(td, th) *, table.daily-summary td {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .report-list :is(th, td) { padding-inline: 0.4rem; }
+  @container report (width < 760px) {
+    .report-list table { display: block; }
+    .report-list thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .report-list tbody { display: grid; gap: 0.75rem; }
+    .report-list tbody tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); border: 1px solid var(--border); border-radius: 0.75rem; }
+    .report-list td { display: block; text-align: left; max-width: none; }
+    .report-list td::before { content: attr(data-label); display: block; font-size: 0.72rem; color: var(--muted-foreground); }
+  }
+}

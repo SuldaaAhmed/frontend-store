@@ -1,8 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Pencil, Trash2, Truck } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import { formatDate } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
@@ -27,85 +26,55 @@ export function StockOutTypeBadge({ type }: { type: StockOutType }) {
   return <Badge variant={variant}>{STOCK_OUT_TYPE_LABELS[type] ?? type}</Badge>;
 }
 
+function productLabel(row: StockOutRecord) {
+  const items = row.items ?? [];
+  if (items.length > 1) return items.length + " Products";
+  return items[0]?.product?.name || row.product?.name || "—";
+}
+
 export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTableProps) {
   const router = useRouter();
 
   const columns: ColumnDef<StockOutRecord>[] = [
+    { key: "issuedAt", header: "Date", sortable: true, cell: row => formatDate(row.issuedAt, "d MMM yyyy") },
     {
-      key: "reference",
-      header: "Reference",
-      sortable: true,
-      cell: (row) => (
-        <button type="button" onClick={() => router.push(`/stock-out/${row.id}`)} className="hover:text-primary font-mono text-xs font-medium">
-          {row.reference}
-          {row.invoiceNumber && <span className="text-muted-foreground block max-w-40 truncate text-left" title={row.invoiceNumber}>Invoice: {row.invoiceNumber}</span>}
-        </button>
-      ),
+      key: "party",
+      header: "Customer",
+      cell: row => row.customer?.name || row.customerName || row.destination || "—",
     },
-    { key: "type", header: "Type", cell: (row) => <StockOutTypeBadge type={row.type} /> },
     {
-      key: "product.name",
+      key: "items",
       header: "Product",
       sortable: true,
-      cell: (row) => (
-        <span className="block min-w-0">
-          <span className="block truncate font-medium">{row.items?.map((item) => item.product?.name).join(", ") || row.product?.name || "—"}</span>
-        </span>
-      ),
+      accessor: productLabel,
+      cell: row => <span title={row.items?.map(i => i.product?.name || i.productId).join(", ")}>{productLabel(row)}</span>,
     },
     {
       key: "quantity",
-      header: "Quantity",
+      header: "Qty",
       align: "right",
       sortable: true,
-      cell: (row) => <span className="font-medium text-destructive tabular-nums">−{formatQuantity(row.quantity, row.unit)}</span>,
+      cell: row => <span className="tabular-nums">{formatQuantity(row.quantity)}</span>,
     },
     {
-      key: "party",
-      header: "Issued to",
-      hideBelow: "md",
-      sortable: false,
-      cell: (row) => (
-        <span className="block min-w-0">
-          <span className="block truncate">{row.customer?.name ?? row.customerName ?? (row.type === "transfer_out" ? row.destination : "—")}</span>
-          {["credit_sale", "cash_sale", "delivery"].includes(row.type) && (
-            <span className="text-muted-foreground block truncate text-xs">Sales: {row.sales?.name ?? "Not assigned"}</span>
-          )}
-          {row.deliveryStaff?.name && (
-            <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px]">
-              <Truck className="size-3" />
-              {row.deliveryStaff.name}
-            </span>
-          )}
-        </span>
-      ),
+      key: "type",
+      header: "Type",
+      cell: row => row.type === "credit_sale" ? "Credit" : row.type === "cash_sale" ? "Cash" : STOCK_OUT_TYPE_LABELS[row.type],
     },
     {
       key: "status",
       header: "Status",
-      cell: (row) => <StatusBadge status={row.status} label={stockOutStatusLabels[row.status as StockOutStatus] ?? row.status} />,
-    },
-    {
-      key: "issuedAt",
-      header: "Issued",
-      hideBelow: "lg",
-      sortable: true,
-      cell: (row) => (
-        <span className="text-muted-foreground block">
-          {formatDate(row.issuedAt)}
-          {row.createdBy && <span className="block text-[11px]">by {row.createdBy}</span>}
-        </span>
-      ),
+      cell: row => <StatusBadge status={row.status} label={stockOutStatusLabels[row.status as StockOutStatus] ?? row.status} />,
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions
           actions={[
             { label: "View", icon: Eye, href: `/stock-out/${row.id}` },
-            { label: "Edit", icon: Pencil, permission: PERMISSIONS.STOCK_OUT_UPDATE, onClick: () => onEdit?.(row) },
+            { label: "Edit", icon: Pencil, permission: PERMISSIONS.STOCK_OUT_UPDATE, onClick: () => onEdit ? onEdit(row) : router.push("/stock-out/" + row.id + "/edit") },
             { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.STOCK_OUT_DELETE, onClick: () => onDelete?.(row) },
           ] as RowAction[]}
         />

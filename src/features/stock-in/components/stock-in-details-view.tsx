@@ -1,5 +1,7 @@
 "use client";
 
+import { StockProductLines } from "@/components/shared/stock-product-lines";
+
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { formatDateTime } from "@/lib/date-utils";
@@ -81,22 +83,16 @@ export function StockInDetailsView({ recordId }: { recordId: string }) {
       )}
 
       <DetailSection title="Products received">
-        <ul className="divide-y">
-          {record.items.map((item) => (
-            <li key={item.id} className="space-y-1 py-3 first:pt-0">
-              <Link className="font-medium hover:text-primary" href={`/products/${item.productId}`}>
-                {item.product.name}
-              </Link>
-              <div className="text-sm">
-                Received {formatQuantity(item.receivedQuantity, item.product.unit)}
-                {(record.dispatchedTransferId || record.manualTransfer) ? (
-                  <span>{item.expectedQuantity != null && ` ? Expected ${formatQuantity(item.expectedQuantity, item.product.unit)}`} ? Damaged {item.damagedQuantity ?? 0} ? Missing {item.missingQuantity ?? 0}</span>
-                ) : item.expectedQuantity != null && ` ? Expected ${formatQuantity(item.expectedQuantity, item.product.unit)}`}
-              </div>
-              {record.type !== "CUSTOMER_RETURN" && item.note && <p className="text-muted-foreground text-sm">{item.note}</p>}
-            </li>
-          ))}
-        </ul>
+        <StockProductLines lines={record.items.map(item => ({
+          ...item,
+          quantity: item.receivedQuantity,
+          note: [
+            item.expectedQuantity != null && "Expected " + formatQuantity(item.expectedQuantity, item.product.unit),
+            (record.dispatchedTransferId || record.manualTransfer) && "Damaged " + (item.damagedQuantity ?? 0),
+            (record.dispatchedTransferId || record.manualTransfer) && "Missing " + (item.missingQuantity ?? 0),
+            record.type !== "CUSTOMER_RETURN" && item.note,
+          ].filter(Boolean).join(" · "),
+        }))} />
       </DetailSection>
     </div>
   );

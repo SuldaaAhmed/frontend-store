@@ -45,7 +45,7 @@ export function DamagedProductTable({ data, isLoading }: DamagedProductTableProp
     },
     {
       key: "quantity",
-      header: "Damaged",
+      header: "Qty",
       align: "right",
       sortable: true,
       cell: (row) => <span className="font-semibold text-destructive tabular-nums">{formatQuantity(row.quantity, row.unit)}</span>,
@@ -58,31 +58,21 @@ export function DamagedProductTable({ data, isLoading }: DamagedProductTableProp
       cell: (row) => <span className="text-muted-foreground">{DAMAGED_CAUSE_LABELS[row.cause as DamagedCause] ?? row.cause}</span>,
     },
     {
-      key: "location",
-      header: "Location",
-      hideBelow: "lg",
-      cell: (row) => <span className="text-muted-foreground">{row.location ?? "—"}</span>,
-    },
-    {
       key: "reportedBy.name",
-      header: "Reported by",
-      hideBelow: "lg",
+      header: "Reported By",
       sortable: true,
-      cell: (row) => (
-        <span className="text-muted-foreground block">
-          {row.reportedBy?.name ?? "—"}
-          <span className="block text-[11px]">{formatDate(row.damagedAt ?? row.createdAt)}</span>
-        </span>
-      ),
+      cell: row => row.reportedBy?.name ?? "—",
     },
     {
-      key: "impact",
-      header: "Stock impact",
-      cell: (row) => row.transferReceiptItemId ? "Excluded at receipt" : "Deducted",
+      key: "damagedAt",
+      header: "Date",
+      accessor: row => row.damagedAt ?? row.createdAt,
+      sortable: true,
+      cell: row => formatDate(row.damagedAt ?? row.createdAt, "d MMM yyyy"),
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => <InlineActions actions={[{ label: "View", icon: Eye, href: `/damaged-products/${row.id}` }] as RowAction[]} />,
     },

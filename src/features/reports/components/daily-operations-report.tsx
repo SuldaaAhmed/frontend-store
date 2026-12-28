@@ -505,7 +505,7 @@ export function DailyOperationsReport() {
               title="Customer Activity"
               rows={customers}
               render={(rows, printable) => (
-                <Table>
+                <Table className="daily-summary">
                   <TableHeader>
                     <TableRow className="bg-slate-50 hover:bg-slate-50">
                       <TableHead className="h-11 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -568,7 +568,8 @@ export function DailyOperationsReport() {
                   key={selected + term + group.key}
                   title={group.title}
                   rows={group.rows}
-                  render={(rows, printable) => (
+                  render={(rows) => (
+                    <div className="report-list">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-50 hover:bg-slate-50">
@@ -597,26 +598,11 @@ export function DailyOperationsReport() {
                             key={row.id}
                             className="transition-colors hover:bg-slate-50"
                           >
-                            {/* <TableCell className="py-3">
-                              {printable ? (
-                                <span className="font-medium text-slate-800">
-                                  {row.reference}
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="whitespace-nowrap font-semibold text-blue-700 hover:text-blue-900 hover:underline"
-                                  onClick={() => setDetail({ row })}
-                                >
-                                  {row.reference}
-                                </button>
-                              )}
-                              </TableCell> */}
-                            <TableCell className="whitespace-nowrap py-3 text-sm text-slate-600">
+                            <TableCell data-label="Date and time" className="whitespace-nowrap py-3 text-sm text-slate-600">
                               {displayTime.format(new Date(row.date))}
                             </TableCell>
 
-                            <TableCell className="py-3">
+                            <TableCell data-label="Customer" className="py-3">
                               <span className="font-medium text-slate-700">
                                 {label(row.type)}
                               </span>
@@ -627,23 +613,23 @@ export function DailyOperationsReport() {
                               )}
                             </TableCell>
 
-                              <TableCell className="min-w-40 whitespace-normal py-3 text-sm text-slate-600">
+                              <TableCell data-label="Products" className="min-w-40 whitespace-normal py-3 text-sm text-slate-600">
                                 {row.items
                                   .map((item) => item.product.name)
                                   .join(", ")}
                               </TableCell>
 
-                              <TableCell className="py-3 text-right font-semibold tabular-nums text-slate-800">
+                              <TableCell data-label="Qty" className="py-3 text-right font-semibold tabular-nums text-slate-800">
                                 {number(total(row))}
                               </TableCell>
 
-                            <TableCell className="py-3">
+                            <TableCell data-label="Status" className="py-3">
                               <span className="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                                 {label(row.status)}
                               </span>
                             </TableCell>
 
-                            <TableCell className="py-3 text-sm text-slate-600">
+                            <TableCell data-label="Recorded by" className="py-3 text-sm text-slate-600">
                               {row.actor ?? "?"}
                             </TableCell>
 
@@ -653,6 +639,7 @@ export function DailyOperationsReport() {
                         ))}
                       </TableBody>
                     </Table>
+                    </div>
                   )}
                 />
               ))}
@@ -714,7 +701,7 @@ function CustomerDetail({
         </div>
 
         <div className="p-3 sm:p-4">
-          <Table>
+          <Table className="daily-summary">
             <TableHeader>
               <TableRow className="bg-slate-50 hover:bg-slate-50">
                 <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500">

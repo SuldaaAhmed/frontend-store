@@ -41,27 +41,9 @@ export function RoleTable({ data, isLoading, onEdit, onDelete }: RoleTableProps)
       ),
     },
     {
-      key: "description",
-      header: "Description",
-      hideBelow: "md",
-      cell: (row) => <span className="text-muted-foreground block max-w-sm truncate">{row.description ?? "—"}</span>,
-    },
-    {
       key: "permissions",
       header: "Permissions",
-      hideBelow: "lg",
-      align: "left",
-      cell: (row) => (
-        <span className="flex flex-wrap items-center gap-1">
-          <Badge variant="secondary">{row.permissions.length}</Badge>
-          {row.permissions.slice(0, 3).map((permission) => (
-            <Badge key={permission} variant="outline" className="font-mono text-[10px]">
-              {permission}
-            </Badge>
-          ))}
-          {row.permissions.length > 3 && <span className="text-muted-foreground text-xs">+{row.permissions.length - 3}</span>}
-        </span>
-      ),
+      cell: row => <span title={row.permissions.join(", ")}>{row.permissions.length}</span>,
     },
     {
       key: "userCount",
@@ -75,11 +57,11 @@ export function RoleTable({ data, isLoading, onEdit, onDelete }: RoleTableProps)
       header: "Updated",
       hideBelow: "xl",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt, "d MMM yyyy")}</span>,
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

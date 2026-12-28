@@ -46,18 +46,6 @@ export function InventoryHistory({ productId, limit = 15, compact = false, class
 
   const columns: ColumnDef<InventoryMovement>[] = [
     { key: "createdAt", header: "Date", cell: (row) => <span className="whitespace-nowrap">{formatDateTime(row.createdAt)}</span> },
-    {
-      key: "type",
-      header: "Type",
-      cell: (row) => {
-        const incoming = row.quantity >= 0;
-        return (
-          <Badge variant={row.type === "damage" ? "destructive" : incoming ? "success" : "secondary"}>
-            {INVENTORY_MOVEMENT_TYPE_LABELS[row.type] ?? row.type}
-          </Badge>
-        );
-      },
-    },
     ...(!productId
       ? ([
           {
@@ -72,6 +60,18 @@ export function InventoryHistory({ productId, limit = 15, compact = false, class
         ] as ColumnDef<InventoryMovement>[])
       : []),
     {
+      key: "type",
+      header: "Type",
+      cell: (row) => {
+        const incoming = row.quantity >= 0;
+        return (
+          <Badge variant={row.type === "damage" ? "destructive" : incoming ? "success" : "secondary"}>
+            {INVENTORY_MOVEMENT_TYPE_LABELS[row.type] ?? row.type}
+          </Badge>
+        );
+      },
+    },
+    {
       key: "quantity",
       header: "Change",
       align: "right",
@@ -83,9 +83,8 @@ export function InventoryHistory({ productId, limit = 15, compact = false, class
       ),
     },
     { key: "balanceAfter", header: "Balance", align: "right", cell: (row) => <span className="tabular-nums">{formatNumber(row.balanceAfter)}</span> },
-    { key: "reference", header: "Reference", hideBelow: "md", cell: (row) => <span className="text-muted-foreground font-mono text-xs">{row.reference ?? "—"}</span> },
+    { key: "reference", header: "Reference", hideBelow: "md", cell: (row) => <span title={row.note ?? undefined} className="text-muted-foreground font-mono text-xs">{row.reference ?? "—"}</span> },
     { key: "userName", header: "By", hideBelow: "lg", cell: (row) => <span className="text-muted-foreground">{row.userName ?? "System"}</span> },
-    { key: "note", header: "Note", hideBelow: "xl", cell: (row) => <span className="text-muted-foreground block max-w-[220px] truncate">{row.note ?? "—"}</span> },
   ];
 
   return (

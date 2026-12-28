@@ -7,9 +7,9 @@ export type Member = Person & { phone: string | null; note: string | null; isAct
 export type Order = { id: string; reference: string; invoiceNumber: string | null; date: string; salesId: string | null; customer: string; quantity: number };
 type Report = { members: Person[]; warehouses: Person[]; orders: Order[] };
 
-export function useSalesOptions(enabled: boolean) {
-  return useApiQuery(["sales", "options"], async () =>
-    unwrap(await apiClient.get<ApiResponse<Person[]>>("/sales", { params: { options: true } })),
+export function useSalesOptions(enabled: boolean, correction = false) {
+  return useApiQuery(["sales", "options", correction], async () =>
+    unwrap(await apiClient.get<ApiResponse<Person[]>>("/sales", { params: { options: true, correction } })),
     { enabled, staleTime: 0 });
 }
 

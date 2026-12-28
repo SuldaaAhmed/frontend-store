@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, History, Package, Pencil, Trash2 } from "lucide-react";
 
-import { formatDate } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Product } from "@/features/products/types/product.types";
@@ -62,7 +61,7 @@ export function ProductTable({ data, isLoading, onEdit, onDelete }: ProductTable
       align: "right",
       sortable: true,
       cell: (row) => (
-        <span className="flex flex-col items-end gap-0.5">
+        <span className="record-stock flex flex-col items-end gap-0.5">
           <span className="tabular-nums">{formatQuantity(row.quantity, row.unit)}</span>
           <StockStatusBadge quantity={row.quantity} minStockLevel={row.minStockLevel} className="text-[10px]" />
         </span>
@@ -83,15 +82,8 @@ export function ProductTable({ data, isLoading, onEdit, onDelete }: ProductTable
       cell: (row) => <StatusBadge status={row.status} />,
     },
     {
-      key: "updatedAt",
-      header: "Updated",
-      hideBelow: "xl",
-      sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt)}</span>,
-    },
-    {
       key: "actions",
-      header: <span className="sr-only lg:not-sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <>

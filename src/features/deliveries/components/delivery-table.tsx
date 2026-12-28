@@ -37,7 +37,7 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
     {
       key: "items",
       header: "Items",
-      cell: (row) => singleLine(row.items.map(item => item.productName).join(", ")),
+      cell: (row) => singleLine(row.items.length > 1 ? row.items[0].productName + " +" + (row.items.length - 1) : row.items[0]?.productName ?? "—"),
     },
     {
       key: "deliveryStaff.name",

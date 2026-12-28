@@ -1,10 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Bike, CheckCircle2, Clock, Pencil, Phone, Trash2, Truck } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, Trash2, Truck } from "lucide-react";
 
 import { formatQuantity } from "@/lib/formatters";
-import { VEHICLE_TYPE_LABELS } from "@/lib/constants";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { DeliveryStaff } from "@/features/deliveries/types/delivery.types";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -34,7 +33,7 @@ export function DeliveryStaffTable({ data, isLoading, onEdit, onDelete }: Delive
   const columns: ColumnDef<DeliveryStaff>[] = [
     {
       key: "name",
-      header: "Staff member",
+      header: "Staff Name",
       sortable: true,
       cell: (row) => (
         <button type="button" onClick={() => router.push(`/deliveries/delivery-staff?staffId=${row.id}`)} className="hover:text-primary flex items-center gap-3 text-left">
@@ -43,32 +42,14 @@ export function DeliveryStaffTable({ data, isLoading, onEdit, onDelete }: Delive
           </Avatar>
           <span className="block min-w-0">
             <span className="block truncate font-medium">{row.name}</span>
-            <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-              <Phone className="size-3" />
-              {row.phone}
-            </span>
           </span>
         </button>
       ),
     },
-    {
-      key: "vehicle",
-      header: "Vehicle",
-      hideBelow: "md",
-      cell: (row) =>
-        row.vehicleType ? (
-          <span className="inline-flex items-center gap-1.5 text-sm">
-            <Bike className="text-muted-foreground size-3.5" />
-            {VEHICLE_TYPE_LABELS[row.vehicleType] ?? row.vehicleType}
-            {row.vehiclePlate && <span className="text-muted-foreground font-mono text-xs">· {row.vehiclePlate}</span>}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
-    },
+    { key: "phone", header: "Phone" },
     {
       key: "activeDeliveries",
-      header: "Active",
+      header: "Active Deliveries",
       align: "right",
       sortable: true,
       cell: (row) => (
@@ -88,19 +69,13 @@ export function DeliveryStaffTable({ data, isLoading, onEdit, onDelete }: Delive
       ),
     },
     {
-      key: "email",
-      header: "Email",
-      hideBelow: "lg",
-      cell: (row) => <span className="text-muted-foreground">{row.email ?? "—"}</span>,
-    },
-    {
       key: "status",
       header: "Status",
       cell: (row) => <StatusBadge status={row.status} />,
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

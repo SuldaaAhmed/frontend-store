@@ -30,7 +30,7 @@ export interface ColumnDef<T> {
   headerClassName?: string;
   align?: "left" | "center" | "right";
   sortable?: boolean;
-  /** Not used: all columns are always visible. Kept so existing tables still compile. */
+  /** Optional field priority in compact tables. Cards retain every field. */
   hideBelow?: "sm" | "md" | "lg" | "xl";
 }
 
@@ -119,8 +119,7 @@ export function DataTable<T>({
 
   return (
     <div data-slot="data-table" className={cn("w-full min-w-0", className)}>
-      {/* Mobile: card per row, dhammaan columns-ka */}
-      <div className="space-y-3 md:hidden print:hidden">
+      <div className="record-cards space-y-3 print:hidden">
         {sortable.length > 0 && sorted.length > 1 && !isLoading && (
           <div className="flex items-center justify-end gap-2">
             <select
@@ -197,7 +196,7 @@ export function DataTable<T>({
       </div>
 
       {/* Tablet, desktop iyo print: table */}
-      <div className="hidden min-w-0 md:block print:block">
+      <div className="record-list min-w-0 print:block">
       <Table className={cn("print:w-full! print:min-w-0!", tableClassName)}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -205,6 +204,9 @@ export function DataTable<T>({
               <TableHead
                 key={column.key}
                 scope="col"
+                data-field={column.key}
+                data-priority={column.key === "status" ? undefined : column.hideBelow}
+                title={typeof column.header === "string" ? column.header : undefined}
                 className={cn(
                   ALIGN_CLASS[column.align ?? "left"],
                   column.headerClassName,
@@ -251,6 +253,7 @@ export function DataTable<T>({
                 {columns.map((column, colIndex) => (
                   <TableCell
                     key={`${column.key}-${colIndex}`}
+                    data-priority={column.key === "status" ? undefined : column.hideBelow}
                     className={cn(dense && "py-2")}
                   >
                     <Skeleton className="h-4 w-full max-w-[160px]" />
@@ -281,6 +284,12 @@ export function DataTable<T>({
                 {columns.map((column) => (
                   <TableCell
                     key={column.key}
+                    data-field={column.key}
+                    data-priority={column.key === "status" ? undefined : column.hideBelow}
+                    onMouseEnter={event => {
+                      const cell = event.currentTarget;
+                      if (column.key !== "actions") cell.title = cell.innerText.trim();
+                    }}
                     className={cn(
                       ALIGN_CLASS[column.align ?? "left"],
                       dense && "py-2",

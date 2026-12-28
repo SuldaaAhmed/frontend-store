@@ -50,11 +50,11 @@ export function CategoryTable({ data, isLoading, onEdit, onDelete }: CategoryTab
       header: "Updated",
       hideBelow: "lg",
       sortable: true,
-      cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt)}</span>,
+      cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt, "d MMM yyyy")}</span>,
     },
     {
       key: "actions",
-      header: <span className="sr-only">Actions</span>,
+      header: "Actions",
       align: "right",
       cell: (row) => (
         <InlineActions

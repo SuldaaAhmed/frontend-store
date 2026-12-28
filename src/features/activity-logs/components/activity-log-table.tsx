@@ -3,12 +3,10 @@
 import { Activity, CheckCircle2, LogIn, LogOut, Pencil, Plus, RefreshCw, Trash2, XCircle, Ban, ClipboardCheck, Download, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { formatDateTime } from "@/lib/date-utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/date-utils";
 import { ACTIVITY_ACTION_LABELS, type ActivityAction } from "@/lib/constants";
 import type { ActivityLog } from "@/features/activity-logs/types/activity-log.types";
 import { DataTable, type ColumnDef } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export interface ActivityLogTableProps {
   data: ActivityLog[];
@@ -82,9 +80,14 @@ export function ActivityLogTable({ data, isLoading }: ActivityLogTableProps) {
   const columns: ColumnDef<ActivityLog>[] = [
     {
       key: "createdAt",
-      header: "When",
+      header: "Date",
       sortable: true,
-      cell: (row) => <span className="whitespace-nowrap text-xs">{formatDateTime(row.createdAt)}</span>,
+      cell: row => formatDate(row.createdAt, "d MMM yyyy"),
+    },
+    {
+      key: "time",
+      header: "Time",
+      cell: row => formatTime(row.createdAt),
     },
     {
       key: "action",
@@ -100,28 +103,7 @@ export function ActivityLogTable({ data, isLoading }: ActivityLogTableProps) {
     {
       key: "description",
       header: "Description",
-      cell: (row) => <span className="block max-w-xl text-sm">{row.description}</span>,
-    },
-    {
-      key: "entity",
-      header: "Entity",
-      hideBelow: "md",
-      sortable: true,
-      cell: (row) => (
-        <span className="flex items-center gap-1">
-          <Badge variant="outline" className="font-mono text-[10px]">
-            {row.entity}
-          </Badge>
-          {row.entityId && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="text-muted-foreground font-mono text-[10px]">#{row.entityId.slice(0, 12)}</span>
-              </TooltipTrigger>
-              <TooltipContent>{row.entityId}</TooltipContent>
-            </Tooltip>
-          )}
-        </span>
-      ),
+      cell: (row) => <span className="block truncate text-sm" title={[row.description, row.entity, row.entityId, row.ipAddress].filter(Boolean).join(" · ")}>{row.description}</span>,
     },
     {
       key: "userName",
@@ -129,12 +111,6 @@ export function ActivityLogTable({ data, isLoading }: ActivityLogTableProps) {
       hideBelow: "lg",
       sortable: true,
       cell: (row) => <span className="text-muted-foreground">{row.userName ?? "System"}</span>,
-    },
-    {
-      key: "ipAddress",
-      header: "IP",
-      hideBelow: "xl",
-      cell: (row) => <span className="text-muted-foreground font-mono text-[11px]">{row.ipAddress ?? "—"}</span>,
     },
   ];
 
