@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Boxes, Package, PackageX, UsersRound } from "lucide-react";
+import { Boxes, Package, PackageX, UsersRound } from "lucide-react";
 
 import { formatNumber } from "@/lib/formatters";
 import type { DashboardSummary } from "@/features/dashboard/types/dashboard.types";
@@ -18,7 +18,7 @@ export interface SummaryCardsProps {
  */
 export function SummaryCards({ summary, loading }: SummaryCardsProps) {
   return (
-    <StatCardGrid className="lg:grid-cols-3 xl:grid-cols-5">
+    <StatCardGrid className="grid-cols-2 lg:grid-cols-4">
       <StatCard
         title="Total products"
         value={formatNumber(summary?.totalProducts ?? 0)}

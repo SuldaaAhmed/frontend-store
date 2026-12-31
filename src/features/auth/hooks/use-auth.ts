@@ -34,7 +34,8 @@ export function useLogin() {
     mutationFn: (credentials: LoginRequest) => login(credentials),
     onSuccess: (user) => {
       toast.success(`Welcome back, ${(user.name?.trim().split(" ")[0] || "there")}!`);
-      router.replace(getRedirectTarget());
+      const target = getRedirectTarget();
+      router.replace(target === DASHBOARD_HOME && user.permissions.includes("pod.read") && !user.permissions.includes("dashboard.read") ? "/deliveries/invoices" : target);
       router.refresh();
     },
   });

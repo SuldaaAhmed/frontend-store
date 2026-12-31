@@ -1,5 +1,8 @@
 "use client";
 
+import { useApiQuery } from "@/hooks/use-api";
+import { apiClient, unwrap } from "@/lib/api-client";
+import type { ApiResponse } from "@/types/api.types";
 import * as React from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -91,7 +94,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const { fields, append, remove, replace } = useFieldArray({ control: form.control, name: "items" });
   const items = useWatch({ control: form.control, name: "items" });
   React.useEffect(() => {
-    if (!isEdit && currentType === "sample" && items.length > 1) replace([items[0]]);
+    if (!isEdit && currentType === "sample" && (items.length > 1 || items[0]?.bonusEnabled)) replace([{ productId: items[0].productId, quantity: items[0].quantity }]);
   }, [currentType, isEdit, items, replace]);
   const customerId = useWatch({ control: form.control, name: "customerId" });
 
@@ -112,6 +115,10 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
 
   const onSubmit = (values: StockOutFormSchema) => {
     if (insufficient) return;
+    if (values.invoiceOfficerId && (!values.deliveryStaffId || !values.invoiceNumber?.trim())) {
+      form.setError("invoiceOfficerId", { message: "Select a driver and enter an invoice number for POD." });
+      return;
+    }
     if (!isEdit && ["credit_sale", "delivery", "cash_sale"].includes(values.type) && !values.salesId) {
       form.setError("salesId", { message: "Select who brought this order" }, { shouldFocus: true });
       return;
@@ -120,6 +127,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
     const payload = {
       ...values,
       ...values.items[0],
+      items: values.items.map(({ productId, quantity, bonusEnabled, bonusQuantity, bonusReason }) => ({ productId, quantity, bonusQuantity: showStaff && bonusEnabled ? bonusQuantity : undefined, bonusReason: showStaff && bonusEnabled ? bonusReason : undefined })),
       customerName: clean(values.customerName),
       destination: clean(values.destination),
       note: clean(values.note),
@@ -134,10 +142,12 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
   const showCustomer = currentType === "credit_sale" || currentType === "delivery";
   const showStaff = !isEdit && (showCustomer || currentType === "cash_sale");
   const sales = useSalesOptions(showStaff);
+  const officers = useApiQuery(["invoice-officers", "options"], async () =>
+    unwrap(await apiClient.get<ApiResponse<{ officers: { id: string; fullName: string }[] }>>("/pod/officers", { params: { options: true } })), { enabled: showStaff });
   const showDestination = currentType === "delivery" || currentType === "transfer_out";
   const isTransfer = currentType === "transfer_out";
-  const insufficient = !isEdit && items.some(({ productId, quantity }) =>
-    productId && quantity > (byId.get(productId)?.availableQuantity ?? 0)
+  const insufficient = !isEdit && items.some(({ productId, quantity, bonusQuantity }) =>
+    productId && quantity + (showStaff ? bonusQuantity ?? 0 : 0) > (byId.get(productId)?.availableQuantity ?? 0)
   );
   const selectedIds = new Set(items.map(item => item.productId));
 
@@ -184,7 +194,8 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
       ) : (
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="space-y-5">
-
+            <section className="space-y-4">
+              <h3 className="text-sm font-semibold">Issue details</h3>
             <div className={showStaff ? "grid items-start gap-4 sm:grid-cols-2" : "contents"}>
               {showCustomer && (
                 <div className="space-y-1.5">
@@ -249,17 +260,18 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
               )}
             </div>
 
-            {showStaff && (
-              <TextField control={form.control} name="invoiceNumber" label="Invoice number (optional)" placeholder="Enter invoice number" maxLength={60} />
-            )}
-
+            </section>
+            <section className="space-y-3 border-t pt-5">
+              <h3 className="text-sm font-semibold">Products to issue</h3>
             {fields.map((field, index) => {
-              const { productId, quantity } = items[index] ?? field;
+              const { productId, quantity, bonusQuantity, bonusEnabled: enabled } = items[index] ?? field;
+              const bonusEnabled = showStaff && Boolean(enabled);
+              const total = quantity + (showStaff ? bonusQuantity ?? 0 : 0);
               const selectedProduct = byId.get(productId);
               const available = selectedProduct?.availableQuantity ?? 0;
-              const exceeded = quantity > available;
+              const exceeded = total > available;
               return (
-                <div key={field.id} className="space-y-1.5">
+                <div key={field.id} className="space-y-3 rounded-lg border bg-card p-4">
                   <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
                     <ComboboxField
                       control={form.control}
@@ -275,7 +287,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
                     <NumberField
                       control={form.control}
                       name={`items.${index}.quantity` as const}
-                      label="Quantity"
+                      label={showStaff ? "Sale quantity" : "Quantity"}
                       min={1}
                       max={selectedProduct && !isEdit ? available : undefined}
                       disabled={isEdit}
@@ -283,6 +295,25 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
                       suffix={selectedProduct?.unit}
                     />
                   </div>
+                  {showStaff && (
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={bonusEnabled} onChange={event => {
+                          form.setValue(`items.${index}.bonusEnabled`, event.target.checked);
+                          form.setValue(`items.${index}.bonusQuantity`, 0);
+                          form.setValue(`items.${index}.bonusReason`, "");
+                        }} />
+                        Add Bonus
+                      </label>
+                      {bonusEnabled && (
+                        <div className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-2">
+                          <NumberField control={form.control} name={`items.${index}.bonusQuantity`} label="Bonus quantity (free)" min={0} max={Math.max(0, available - quantity)} />
+                          <TextField control={form.control} name={`items.${index}.bonusReason`} label="Bonus reason" required={Boolean(bonusQuantity)} />
+                          <p className="text-sm font-medium sm:col-span-2">{quantity} sale + {bonusQuantity ?? 0} bonus = {total} to issue</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {showStaff && fields.length > 1 && (
                     <button type="button" className="text-xs font-medium text-destructive" disabled={submitting}
                       aria-label={"Remove product " + (index + 1)} onClick={() => remove(index)}>
@@ -292,7 +323,7 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
                   {!isEdit && selectedProduct && (
                     <p className={cn("text-xs", exceeded ? "text-destructive" : "text-muted-foreground")}>
                       {formatQuantity(available, selectedProduct.unit)} available ·{" "}
-                      {formatQuantity(Math.max(0, available - quantity), selectedProduct.unit)} left after issuing
+                      {formatQuantity(Math.max(0, available - total), selectedProduct.unit)} left after issuing
                       {available <= 0 && " · out of stock"}
                       {exceeded && " · exceeds available stock"}
                     </p>
@@ -309,12 +340,17 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
                 </button>
                 {items.length > 1 && (
                   <span className="text-xs text-muted-foreground" aria-live="polite">
-                    {items.length} products · Total qty {items.reduce((sum, i) => sum + (i.quantity || 0), 0)}
+                    {items.length} products · Total qty {items.reduce((sum, i) => sum + (i.quantity || 0) + (i.bonusQuantity || 0), 0)}
                   </span>
                 )}
               </div>
             )}
 
+            </section>
+            {(showDestination || showStaff) && <h3 className="border-t pt-5 text-sm font-semibold">Delivery & invoice</h3>}
+            {showStaff && (
+              <TextField control={form.control} name="invoiceNumber" label="Invoice number (optional)" placeholder="Enter invoice number" maxLength={60} />
+            )}
             {showDestination && (
               <TextField
                 control={form.control}
@@ -335,6 +371,11 @@ export function StockOutForm({ type: fixedType, record, defaultProductId, defaul
               />
             )}
 
+            {showStaff && (
+              <ComboboxField control={form.control} name="invoiceOfficerId" label="Invoice Officer (optional)"
+                options={(officers.data?.officers ?? []).map(person => ({ value: person.id, label: person.fullName }))}
+                placeholder="Assign invoice signature collection" />
+            )}
             <details open={Boolean(record?.note) || undefined} className="border-t pt-3">
               <summary className={summaryClass}>Add a note (optional)</summary>
               <div className="pt-2">

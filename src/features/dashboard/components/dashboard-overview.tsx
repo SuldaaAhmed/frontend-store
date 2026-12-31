@@ -6,16 +6,12 @@ import { RefreshCw } from "lucide-react";
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { RecentActivities } from "@/features/dashboard/components/recent-activities";
-import { RecentStockInWidget, RecentStockOutWidget } from "@/features/dashboard/components/recent-movements";
+import { RecentStockOutWidget } from "@/features/dashboard/components/recent-movements";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/error-state";
 import { useDashboardSummary } from "@/features/dashboard/hooks/use-dashboard";
 import { SummaryCards } from "@/features/dashboard/components/summary-cards";
-import {
-  LowStockWidget,
-  OutOfStockWidget,
-} from "@/features/dashboard/components/low-stock-widget";
 
 export function DashboardOverview() {
   const {

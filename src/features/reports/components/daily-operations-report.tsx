@@ -97,6 +97,7 @@ type Detail = { customer: Customer } | { row: DailyOperation };
 function productDetails(item: DailyOperation["items"][number]) {
   return [
     `${item.product.name} ? ${number(item.quantity)} ${item.product.unit}`,
+    !!item.bonusQuantity && `Sale ${number(item.quantity - item.bonusQuantity)} + Bonus ${number(item.bonusQuantity)} (${item.bonusReason ?? ""})`,
     item.expected != null &&
       `Expected / system ${number(item.expected)}`,
     !!item.damaged && `Damaged ${number(item.damaged)}`,
@@ -125,13 +126,13 @@ function DataSection<T>({
   const currentPage = Math.min(page, totalPages);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-slate-900">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             {title}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             {number(rows.length)} records found
           </p>
         </div>
@@ -151,7 +152,7 @@ function DataSection<T>({
                 )}
               </div>
 
-              <div className="mt-4 border-t border-slate-100 pt-3">
+              <div className="mt-4 border-t border-border pt-3">
                 <Pagination
                   page={currentPage}
                   totalPages={totalPages}
@@ -172,7 +173,7 @@ function DataSection<T>({
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-5 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/50/70 px-5 py-10 text-center">
             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
               <svg
                 viewBox="0 0 24 24"
@@ -194,10 +195,10 @@ function DataSection<T>({
                 />
               </svg>
             </div>
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-sm font-medium text-foreground">
               No matching records
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               There are no records available for this section.
             </p>
           </div>
@@ -297,12 +298,12 @@ export function DailyOperationsReport() {
       />
 
       {/* Report Filters */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 print:hidden">
+      <section className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 print:hidden">
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-foreground">
             Report Filters
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Select a date and search through daily operations.
           </p>
         </div>
@@ -311,7 +312,7 @@ export function DailyOperationsReport() {
           <div className="w-full space-y-1.5 sm:w-auto">
             <Label
               htmlFor="operations-date"
-              className="text-xs font-medium text-slate-600"
+              className="text-xs font-medium text-muted-foreground"
             >
               Report Date
             </Label>
@@ -352,7 +353,7 @@ export function DailyOperationsReport() {
           <div className="w-full space-y-1.5 sm:ml-auto sm:w-72">
             <Label
               htmlFor="operations-search"
-              className="text-xs font-medium text-slate-600"
+              className="text-xs font-medium text-muted-foreground"
             >
               Search Activity
             </Label>
@@ -412,10 +413,10 @@ export function DailyOperationsReport() {
             {/* Summary Cards */}
             <section className="space-y-3">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-slate-900">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
                   Daily Overview
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Summary of the selected day&apos;s operations.
                 </p>
               </div>
@@ -424,10 +425,10 @@ export function DailyOperationsReport() {
                 {metrics.map(([key, title, unit], index) => (
                   <Card
                     key={key}
-                    className="overflow-hidden rounded-xl border border-slate-200 bg-white py-0 shadow-sm transition-shadow hover:shadow-md"
+                    className="overflow-hidden rounded-xl border border-border bg-card py-0 shadow-sm transition-shadow hover:shadow-md"
                   >
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 pt-4 pb-1">
-                      <CardTitle className="text-sm font-medium text-slate-600">
+                      <CardTitle className="text-sm font-medium text-muted-foreground">
                         {title}
                       </CardTitle>
 
@@ -487,10 +488,10 @@ export function DailyOperationsReport() {
                     </CardHeader>
 
                     <CardContent className="px-4 pt-2 pb-4">
-                      <p className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+                      <p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
                         {number(report.summary[key])}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {unit}
                       </p>
                     </CardContent>
@@ -507,11 +508,11 @@ export function DailyOperationsReport() {
               render={(rows, printable) => (
                 <Table className="daily-summary">
                   <TableHeader>
-                    <TableRow className="bg-slate-50 hover:bg-slate-50">
-                      <TableHead className="h-11 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <TableRow className="bg-muted/50 hover:bg-muted/50">
+                      <TableHead className="h-11 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         Customer
                       </TableHead>
-                      <TableHead className="h-11 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <TableHead className="h-11 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         Total Qty
                       </TableHead>
                     </TableRow>
@@ -534,7 +535,7 @@ export function DailyOperationsReport() {
                       >
                         <TableCell className="py-4">
                           {printable ? (
-                            <span className="font-medium text-slate-800">
+                            <span className="font-medium text-foreground">
                               {customer.name}
                             </span>
                           ) : (
@@ -551,7 +552,7 @@ export function DailyOperationsReport() {
                           )}
                         </TableCell>
 
-                        <TableCell className="py-4 text-right font-semibold tabular-nums text-slate-800">
+                        <TableCell className="py-4 text-right font-semibold tabular-nums text-foreground">
                           {number(customer.total)}
                         </TableCell>
                       </TableRow>
@@ -572,7 +573,7 @@ export function DailyOperationsReport() {
                     <div className="report-list">
                     <Table>
                       <TableHeader>
-                        <TableRow className="bg-slate-50 hover:bg-slate-50">
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
                           {[
                             // "Reference",
                             "Date and time",
@@ -584,7 +585,7 @@ export function DailyOperationsReport() {
                           ].map((title) => (
                             <TableHead
                               key={title}
-                              className="h-11 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500"
+                              className="h-11 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                             >
                               {title}
                             </TableHead>
@@ -596,40 +597,40 @@ export function DailyOperationsReport() {
                         {rows.map((row) => (
                           <TableRow
                             key={row.id}
-                            className="transition-colors hover:bg-slate-50"
+                            className="transition-colors hover:bg-muted/50"
                           >
-                            <TableCell data-label="Date and time" className="whitespace-nowrap py-3 text-sm text-slate-600">
+                            <TableCell data-label="Date and time" className="whitespace-nowrap py-3 text-sm text-muted-foreground">
                               {displayTime.format(new Date(row.date))}
                             </TableCell>
 
                             <TableCell data-label="Customer" className="py-3">
-                              <span className="font-medium text-slate-700">
+                              <span className="font-medium text-foreground">
                                 {label(row.type)}
                               </span>
                               {row.context && (
-                                <span className="mt-1 block max-w-48 text-xs text-slate-500">
+                                <span className="mt-1 block max-w-48 text-xs text-muted-foreground">
                                   {row.context}
                                 </span>
                               )}
                             </TableCell>
 
-                              <TableCell data-label="Products" className="min-w-40 whitespace-normal py-3 text-sm text-slate-600">
+                              <TableCell data-label="Products" className="min-w-40 whitespace-normal py-3 text-sm text-muted-foreground">
                                 {row.items
                                   .map((item) => item.product.name)
                                   .join(", ")}
                               </TableCell>
 
-                              <TableCell data-label="Qty" className="py-3 text-right font-semibold tabular-nums text-slate-800">
+                              <TableCell data-label="Qty" className="py-3 text-right font-semibold tabular-nums text-foreground">
                                 {number(total(row))}
                               </TableCell>
 
                             <TableCell data-label="Status" className="py-3">
-                              <span className="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                              <span className="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-foreground">
                                 {label(row.status)}
                               </span>
                             </TableCell>
 
-                            <TableCell data-label="Recorded by" className="py-3 text-sm text-slate-600">
+                            <TableCell data-label="Recorded by" className="py-3 text-sm text-muted-foreground">
                               {row.actor ?? "?"}
                             </TableCell>
 
@@ -681,7 +682,7 @@ function CustomerDetail({
   return (
     <div className="space-y-5">
       <DialogHeader>
-        <DialogTitle className="text-xl font-bold tracking-tight text-slate-900">
+        <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
           Customer Details
         </DialogTitle>
         <DialogDescription>
@@ -690,12 +691,12 @@ function CustomerDetail({
         </DialogDescription>
       </DialogHeader>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200">
-        <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
-          <h3 className="text-sm font-semibold text-slate-800">
+      <section className="overflow-hidden rounded-xl border border-border">
+        <div className="border-b border-border bg-muted/50 px-4 py-3">
+          <h3 className="text-sm font-semibold text-foreground">
             Product Breakdown
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Total quantity by product
           </p>
         </div>
@@ -703,11 +704,11 @@ function CustomerDetail({
         <div className="p-3 sm:p-4">
           <Table className="daily-summary">
             <TableHeader>
-              <TableRow className="bg-slate-50 hover:bg-slate-50">
-                <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Product Name
                 </TableHead>
-                <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Quantity
                 </TableHead>
               </TableRow>
@@ -716,20 +717,21 @@ function CustomerDetail({
             <TableBody>
               {customer.products.map((item) => (
                 <TableRow key={item.name}>
-                  <TableCell className="font-medium text-slate-700">
+                  <TableCell className="font-medium text-foreground">
                     {item.name}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums text-slate-700">
+                  <TableCell className="text-right tabular-nums text-foreground">
                     {number(item.quantity)}
+                    {!!item.bonusQuantity && <span className="block text-xs">{number(item.quantity - item.bonusQuantity)} sale + {number(item.bonusQuantity)} bonus</span>}
                   </TableCell>
                 </TableRow>
               ))}
 
-              <TableRow className="bg-slate-50 font-bold hover:bg-slate-50">
-                <TableCell className="text-slate-900">
+              <TableRow className="bg-muted/50 font-bold hover:bg-muted/50">
+                <TableCell className="text-foreground">
                   Total
                 </TableCell>
-                <TableCell className="text-right tabular-nums text-slate-900">
+                <TableCell className="text-right tabular-nums text-foreground">
                   {number(customer.total)}
                 </TableCell>
               </TableRow>
@@ -740,10 +742,10 @@ function CustomerDetail({
 
       <section className="space-y-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-foreground">
             Delivery Information
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Delivery details for each customer order.
           </p>
         </div>
@@ -751,7 +753,7 @@ function CustomerDetail({
         {customer.orders.map((order) => (
           <div
             key={order.id}
-            className="rounded-xl border border-slate-200 bg-white p-4 transition-shadow hover:shadow-sm"
+            className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-sm"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <Link
@@ -766,21 +768,21 @@ function CustomerDetail({
               </span>
             </div>
 
-            <div className="grid gap-4 border-t border-slate-100 pt-3 sm:grid-cols-3">
+            <div className="grid gap-4 border-t border-border pt-3 sm:grid-cols-3">
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-muted-foreground">
                   Delivery Staff
                 </p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   {order.staff ?? "Not Assigned"}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-muted-foreground">
                   Delivery Status
                 </p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   {order.status
                     ? label(order.status)
                     : "No delivery record"}
@@ -788,10 +790,10 @@ function CustomerDetail({
               </div>
 
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-muted-foreground">
                   Delivery Date
                 </p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   {order.deliveredAt
                     ? displayDate.format(new Date(order.deliveredAt))
                     : "?"}
@@ -809,7 +811,7 @@ function OperationDetail({ row }: { row: DailyOperation }) {
   return (
     <div className="space-y-5">
       <DialogHeader>
-        <DialogTitle className="text-xl font-bold tracking-tight text-slate-900">
+        <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
           {row.reference}
         </DialogTitle>
         <DialogDescription>
@@ -817,27 +819,27 @@ function OperationDetail({ row }: { row: DailyOperation }) {
         </DialogDescription>
       </DialogHeader>
 
-      <section className="rounded-xl border border-slate-200 p-4">
-        <h3 className="mb-4 text-sm font-semibold text-slate-900">
+      <section className="rounded-xl border border-border p-4">
+        <h3 className="mb-4 text-sm font-semibold text-foreground">
           Operation Information
         </h3>
 
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-medium text-slate-500">
+            <dt className="text-xs font-medium text-muted-foreground">
               Recorded by
             </dt>
-            <dd className="mt-1 text-sm font-semibold text-slate-800">
+            <dd className="mt-1 text-sm font-semibold text-foreground">
               {row.actor ?? "?"}
             </dd>
           </div>
 
           {row.status && (
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Status
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-800">
+              <dd className="mt-1 text-sm font-semibold text-foreground">
                 {label(row.status)}
               </dd>
             </div>
@@ -845,10 +847,10 @@ function OperationDetail({ row }: { row: DailyOperation }) {
 
           {row.context && (
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Details
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-800">
+              <dd className="mt-1 text-sm font-semibold text-foreground">
                 {row.context}
               </dd>
             </div>
@@ -856,10 +858,10 @@ function OperationDetail({ row }: { row: DailyOperation }) {
 
           {row.reviewer && (
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Reviewed / approved by
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-800">
+              <dd className="mt-1 text-sm font-semibold text-foreground">
                 {row.reviewer}
               </dd>
             </div>
@@ -867,9 +869,9 @@ function OperationDetail({ row }: { row: DailyOperation }) {
         </dl>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200">
-        <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
-          <h3 className="text-sm font-semibold text-slate-900">
+      <section className="overflow-hidden rounded-xl border border-border">
+        <div className="border-b border-border bg-muted/50 px-4 py-3">
+          <h3 className="text-sm font-semibold text-foreground">
             Products
           </h3>
         </div>
@@ -878,7 +880,7 @@ function OperationDetail({ row }: { row: DailyOperation }) {
           {row.items.map((item) => (
             <li
               key={item.product.id}
-              className="px-4 py-3 text-slate-700"
+              className="px-4 py-3 text-foreground"
             >
               {productDetails(item)}
             </li>

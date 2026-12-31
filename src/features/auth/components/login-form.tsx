@@ -3,13 +3,12 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, Loader2, ShieldCheck } from "lucide-react";
 
 import { APP_NAME } from "@/lib/constants";
 import { getErrorMessage } from "@/types/api.types";
 import { useLogin } from "@/features/auth/hooks/use-auth";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas/login.schema";
-import { DEMO_CREDENTIALS } from "@/features/auth/types/auth.types";
 import { TextField, PasswordField, CheckboxField } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
 
@@ -36,12 +35,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     } catch (error) {
       setServerError(getErrorMessage(error, "Unable to sign in. Please try again."));
     }
-  };
-
-  const fillDemo = () => {
-    form.setValue("identifier", DEMO_CREDENTIALS.email, { shouldValidate: true });
-    form.setValue("password", DEMO_CREDENTIALS.password, { shouldValidate: true });
-    setServerError(null);
   };
 
   const isSubmitting = login.isPending || form.formState.isSubmitting;
@@ -88,20 +81,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </>
         )}
       </Button>
-
-      {/* <div className="bg-muted/40 flex items-start gap-3 rounded-lg border border-dashed p-3 text-xs">
-        <KeyRound className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-        <div className="flex-1 space-y-1">
-          <p className="font-medium">Demo account</p>
-          <p className="text-muted-foreground">
-            <code className="bg-background rounded px-1 py-0.5 font-mono">{DEMO_CREDENTIALS.email}</code> ·{" "}
-            <code className="bg-background rounded px-1 py-0.5 font-mono">{DEMO_CREDENTIALS.password}</code>
-          </p>
-        </div>
-        <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={fillDemo}>
-          Use demo
-        </Button>
-      </div> */}
     </form>
   );
 }

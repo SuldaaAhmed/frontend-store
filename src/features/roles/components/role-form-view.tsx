@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { useRole } from "@/features/roles/hooks/use-roles";
 import { RoleForm } from "@/features/roles/components/role-form";
@@ -15,7 +15,7 @@ export interface RoleFormViewProps {
 
 /** Create / edit role page body (includes the permission matrix on create). */
 export function RoleFormView({ roleId }: RoleFormViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const isEdit = Boolean(roleId);
   const { data: role, isLoading, error, refetch } = useRole(roleId);
 

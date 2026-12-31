@@ -19,7 +19,7 @@ export interface DeliveryStaffDialogProps {
 export function DeliveryStaffDialog({ open, onOpenChange, staff }: DeliveryStaffDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="form-dialog sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{staff ? `Edit ${staff.name}` : "Add delivery staff"}</DialogTitle>
           <DialogDescription>{staff ? "Update contact details or vehicle." : "Riders and drivers you can assign to deliveries."}</DialogDescription>

@@ -26,7 +26,7 @@ const baseButtonClass =
   "group/menu-button hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const activeButtonClass =
-  "bg-sidebar-accent text-sidebar-accent-foreground font-medium before:bg-primary relative before:absolute before:top-1/2 before:left-0 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-r-full";
+  "bg-sidebar-primary/15 text-sidebar-accent-foreground font-medium before:bg-sidebar-primary relative before:absolute before:top-1/2 before:left-0 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-r-full";
 
 const collapsedButtonClass = "size-9 justify-center px-0";
 

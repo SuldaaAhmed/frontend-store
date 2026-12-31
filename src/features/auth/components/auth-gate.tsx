@@ -51,7 +51,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     "stock-out": PERMISSIONS.STOCK_OUT_UPDATE,
   } as const;
   const [, module] = pathname.split("/");
-  const permission = pathname === "/settings/profile"
+  const permission = pathname.startsWith("/deliveries/invoices") ? PERMISSIONS.POD_VIEW
+    : pathname.startsWith("/deliveries/invoice-officers") ? PERMISSIONS.POD_MANAGE
+    : pathname === "/settings/profile"
     ? undefined
     : pagePermissions[pathname as keyof typeof pagePermissions] ??
       (pathname.endsWith("/edit") ? editPermissions[module as keyof typeof editPermissions] : undefined) ??

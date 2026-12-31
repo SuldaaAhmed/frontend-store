@@ -2,7 +2,7 @@
 
 import { StockEdit } from "@/components/shared/stock-edit";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useStockInRecord, useUpdateStockIn } from "@/features/stock-in/hooks/use-stock-in";
@@ -50,7 +50,7 @@ function StockInEditForm({ record, onDone }: { record: StockInRecord; onDone: ()
 }
 
 export function EditStockInView({ recordId }: { recordId: string }) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const { data: record, isLoading, error, refetch } = useStockInRecord(recordId);
 
   if (isLoading) return <PageLoader label="Loading record…" />;

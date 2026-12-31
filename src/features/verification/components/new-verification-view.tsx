@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { VerificationForm } from "@/features/verification/components/verification-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 /** `/verification/new` page body. */
 export function NewVerificationView() {
-  const router = useRouter();
+  const router = useFormNavigation();
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">

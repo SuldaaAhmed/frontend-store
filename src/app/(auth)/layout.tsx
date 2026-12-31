@@ -31,7 +31,7 @@ export default function AuthLayout({
 
       {/* Main Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-8">
-        <div className="w-full max-w-[400px]">
+        <div className="w-full max-w-md rounded-xl border bg-card p-6 shadow-xs sm:p-8">
           {children}
         </div>
       </main>

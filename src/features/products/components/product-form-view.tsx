@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { useProduct } from "@/features/products/hooks/use-products";
 import { ProductForm } from "@/features/products/components/product-form";
@@ -15,7 +15,7 @@ export interface ProductFormViewProps {
 
 /** Create / edit product page body. */
 export function ProductFormView({ productId }: ProductFormViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const isEdit = Boolean(productId);
   const { data: product, isLoading, error, refetch } = useProduct(productId);
 

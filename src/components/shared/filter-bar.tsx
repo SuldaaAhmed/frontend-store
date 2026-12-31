@@ -20,7 +20,7 @@ export function FilterBar({ children, onReset, activeCount = 0, right, className
   return (
     <div
       data-slot="filter-bar"
-      className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-3", className)}
     >
       <div className="flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-2">{children}</div>
       <div className="flex min-w-0 flex-wrap items-center gap-2">

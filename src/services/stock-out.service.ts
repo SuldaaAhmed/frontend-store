@@ -42,7 +42,7 @@ interface ApiStockOut extends BaseEntity {
   destinationStoreName?: string | null;
   recordedBy?: { name: string } | null;
   delivery?: { id: string; deliveryStaff?: { id: string; fullName: string } | null } | null;
-  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
+  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; bonusQuantity?: number; bonusReason?: string | null; note?: string | null; product?: { id: string; name: string; unit: StockOutRecord["unit"] } }[];
 }
 
 function mapStockOut(raw: ApiStockOut): StockOutRecord {
@@ -105,18 +105,18 @@ export const stockOutService = {
   async create(input: CreateStockOutInput) {
     const { type, note, productId, quantity, issuedAt: date, deliveryStaffId } = input;
     const product = { productId, quantity, date, note };
-    const order = input.items && input.items.length > 1 ? { items: input.items, date, note } : product;
+    const order = input.items && (input.items.length > 1 || input.items.some(item => item.bonusQuantity)) ? { items: input.items, date, note } : product;
     let path: string;
     let body: object;
     switch (type) {
       case "credit_sale":
       case "delivery":
         path = "customer";
-        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, customerId: input.customerId, deliveryStaffId };
+        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, invoiceOfficerId: input.invoiceOfficerId, customerId: input.customerId, deliveryStaffId };
         break;
       case "cash_sale":
         path = "cash-customer";
-        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, cashCustomerName: input.customerName, deliveryStaffId };
+        body = { ...order, salesId: input.salesId, invoiceNumber: input.invoiceNumber || undefined, invoiceOfficerId: input.invoiceOfficerId, cashCustomerName: input.customerName, deliveryStaffId };
         break;
       case "sample":
         path = "sample";

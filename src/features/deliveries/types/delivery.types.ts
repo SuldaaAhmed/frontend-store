@@ -8,6 +8,8 @@ export interface DeliveryItem {
   productName: string;
   sku: string;
   quantity: number;
+  bonusQuantity?: number;
+  bonusReason?: string | null;
   unit?: string;
 }
 
@@ -16,6 +18,9 @@ export interface DeliveryParty extends NamedRef {
 }
 
 export interface Delivery extends BaseEntity {
+  invoiceOfficerName?: string;
+  podSubmitted?: boolean;
+  invoiceReady?: boolean;
   reference: string;
   stockOutId?: string | null;
   customerId: string;

@@ -85,7 +85,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarContext.Provider value={value}>
-      <div className="bg-muted/30 min-h-dvh">
+      <div className="bg-background min-h-dvh">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2">
           Skip to content
         </a>
@@ -108,7 +108,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <Topbar onToggleSidebar={() => (isMobile ? setMobileOpen(true) : toggle())} />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-3 py-4 sm:p-5 md:p-6 xl:p-8">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-5 sm:p-5 md:p-6 xl:p-7">{children}</main>
         </div>
       </div>
     </SidebarContext.Provider>

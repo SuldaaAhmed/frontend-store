@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { AdjustmentForm } from "@/features/adjustments/components/adjustment-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,7 +12,7 @@ export interface NewAdjustmentViewProps {
 
 /** `/adjustments/new` page body. */
 export function NewAdjustmentView({ defaultProductId }: NewAdjustmentViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">

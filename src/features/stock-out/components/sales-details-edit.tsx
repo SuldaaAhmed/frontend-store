@@ -39,7 +39,7 @@ export function SalesDetailsEdit({ record, done }: { record: StockOutRecord; don
         }}>
           <div className="space-y-2">
             <Label htmlFor="correct-sales">Sales Person</Label>
-            <select id="correct-sales" className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            <select id="correct-sales" className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
               value={salesId} onChange={event => setSalesId(event.target.value)} disabled={save.isPending}>
               <option value="" disabled={Boolean(base.sales)}>Select Sales</option>
               {base.sales && !options.data?.some(person => person.id === base.sales?.id) &&

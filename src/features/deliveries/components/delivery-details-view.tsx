@@ -7,6 +7,8 @@ import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { PERMISSIONS } from "@/lib/permissions";
 import { PermissionGuard } from "@/components/shared/permission-guard";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { useDeliveryStaffOptions } from "@/features/deliveries/hooks/use-deliveries";
 import { useRouter } from "next/navigation";
 
@@ -42,12 +44,17 @@ export function DeliveryDetailsView({ deliveryId }: DeliveryDetailsViewProps) {
         backHref="/deliveries"
         backLabel="Back to deliveries"
         badge={<StatusBadge status={delivery.status} label={DELIVERY_STATUS_LABELS[delivery.status as DeliveryStatus] ?? delivery.status} />}
+        actions={<>
+          <PermissionGuard permission={PERMISSIONS.STOCK_OUT_UPDATE}>
+            <Button variant="outline" onClick={() => router.push("/stock-out/" + delivery.stockOutId + "/edit")}>Edit linked stock out</Button>
+          </PermissionGuard>
+          <PermissionGuard permission={PERMISSIONS.POD_VIEW}>
+            <Button onClick={() => router.push("/deliveries/invoices/" + delivery.id)}>Proof of Delivery</Button>
+          </PermissionGuard>
+        </>}
       />
       <PermissionGuard permission={PERMISSIONS.DELIVERY_UPDATE}>
         <EditStaff key={delivery.updatedAt} id={delivery.id} current={delivery.deliveryStaffId} updatedAt={delivery.updatedAt}/>
-      </PermissionGuard>
-      <PermissionGuard permission={PERMISSIONS.STOCK_OUT_UPDATE}>
-        <button className="text-left text-primary" onClick={()=>router.push("/stock-out/"+delivery.stockOutId+"/edit")}>Edit linked stock out</button>
       </PermissionGuard>
       <DeliveryDetails delivery={delivery} onUpdated={() => router.refresh()} />
     </div>
@@ -61,17 +68,17 @@ function EditStaff({id,current,updatedAt}:{id:string;current?:string|null;update
   const cache=useQueryClient();
   const save=useMutation({
     mutationFn:()=>apiClient.post(API_ENDPOINTS.DELIVERIES.DETAIL(id)+"/edit",{deliveryStaffId,updatedAt,reason}),
-    onSuccess:()=>cache.invalidateQueries()
+    onSuccess:async()=>{ await cache.invalidateQueries(); toast.success("Delivery staff assignment saved."); }
   });
-  return <details><summary className="cursor-pointer text-primary">Edit delivery staff</summary>
-    <div className="mt-3 flex flex-wrap gap-3">
-      <select className="rounded-md border bg-background p-2" aria-label="Delivery staff" value={deliveryStaffId} onChange={e=>select(e.target.value)}>
+  return <details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer text-sm font-semibold text-primary">Edit delivery staff</summary>
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <select className="h-9 min-w-40 rounded-md border border-input bg-card px-3 text-sm" aria-label="Delivery staff" value={deliveryStaffId} onChange={e=>select(e.target.value)}>
         <option value="">Choose staff</option>
         {staff?.filter(s=>s.id!==current).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
-      <input className="rounded-md border px-3" aria-label="Reason" placeholder="Reason for change" maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/>
+      <Input className="flex-1 min-w-40" aria-label="Reason" placeholder="Reason for change" maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/>
       <Button disabled={!deliveryStaffId || reason.trim().length<3 || save.isPending} onClick={()=>save.mutate()}>Save assignment</Button>
-      {save.error && <p role="alert">{save.error.message}</p>}
+      {save.error && <p role="alert" className="basis-full text-sm text-destructive">{save.error.message}</p>}
     </div>
   </details>;
 }

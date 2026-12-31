@@ -14,6 +14,13 @@ const TONES: Record<string, StatusTone> = {
   disabled: "secondary",
   completed: "success",
   pending: "warning",
+  waiting_for_delivery: "warning",
+  ready_for_signature: "info",
+  submitted: "success",
+  not_assigned: "secondary",
+  on_delivery: "info",
+  partially_completed: "warning",
+  partially_received: "warning",
   approved: "success",
   rejected: "destructive",
   cancelled: "destructive",
@@ -62,7 +69,7 @@ export function StatusBadge({ status, label, tone, dot = true, className }: Stat
   const resolvedTone = tone ?? getStatusTone(status);
   return (
     <Badge variant={resolvedTone} className={cn("gap-1.5", className)}>
-      {dot && <span className="size-1.5 rounded-full bg-current opacity-80" />}
+      {dot && <span className="size-1.5 shrink-0 rounded-full bg-current opacity-80" />}
       {label ?? humanize(status ?? "")}
     </Badge>
   );

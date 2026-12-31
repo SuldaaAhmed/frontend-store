@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { useCategory } from "@/features/categories/hooks/use-categories";
 import { CategoryForm } from "@/features/categories/components/category-form";
@@ -16,7 +16,7 @@ export interface CategoryFormViewProps {
 
 /** Create / edit category page body. */
 export function CategoryFormView({ categoryId }: CategoryFormViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const isEdit = Boolean(categoryId);
   const { data: category, isLoading, error, refetch } = useCategory(categoryId);
 

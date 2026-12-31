@@ -20,7 +20,7 @@ export interface RoleDialogProps {
 export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="form-dialog sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{role ? `Edit ${role.name}` : "New role"}</DialogTitle>
           <DialogDescription>

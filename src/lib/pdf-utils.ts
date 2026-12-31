@@ -253,7 +253,7 @@ export function exportTableToPdf(options: ExportTableOptions): void {
   const margin = 12;
   const headerTop = 9;
   const headerHeight = options.meta?.length ? 27 : 23;
-  let cursorY = headerTop + headerHeight + 8;
+  const cursorY = headerTop + headerHeight + 8;
 
   // Premium navy report header. Content and metadata remain unchanged.
   doc.setFillColor(18, 61, 99);

@@ -53,7 +53,7 @@ export function StatCard({
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-muted-foreground wrap-anywhere text-xs font-medium tracking-wide uppercase">{title}</p>
+        <p className="text-muted-foreground wrap-anywhere text-sm font-medium">{title}</p>
         {Icon && (
           <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONE_CLASS[tone])}>
             <Icon className="size-4.5" />

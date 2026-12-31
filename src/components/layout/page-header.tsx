@@ -38,7 +38,7 @@ export function PageHeader({
           </Link>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="min-w-0 wrap-anywhere text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{title}</h1>
+          <h1 className="min-w-0 wrap-anywhere text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">{title}</h1>
           {badge}
         </div>
         {description && <p className="text-muted-foreground max-w-3xl text-sm">{description}</p>}

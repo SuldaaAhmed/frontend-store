@@ -1,6 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { useApiQuery } from "@/hooks/use-api";
+import { useDebounce } from "@/hooks/use-debounce";
+import { apiClient, unwrap } from "@/lib/api-client";
+import type { ApiResponse } from "@/types/api.types";
+import { PermissionGuard } from "@/components/shared/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Contact, MapPin, StickyNote, User } from "lucide-react";
@@ -63,6 +70,15 @@ export function CustomerForm({ customer, onSuccess, onCancel, className, submitL
   });
 
   const watchedType = useWatch({ control: form.control, name: "type" });
+  const watchedName = useWatch({ control: form.control, name: "name" }) ?? "";
+  const debouncedName = useDebounce(watchedName.trim());
+  const similar = useApiQuery(
+    ["customers", "similar", debouncedName],
+    async () => unwrap(await apiClient.get<ApiResponse<{
+      id: string; fullName: string; phone: string | null; status: string;
+    }[]>>("/customers/similar", { params: { name: debouncedName } })),
+    { enabled: !isEdit && debouncedName.length >= 3, staleTime: 0 },
+  );
 
   React.useEffect(() => {
     if (customer) form.reset(toFormValues(customer));
@@ -125,6 +141,31 @@ export function CustomerForm({ customer, onSuccess, onCancel, className, submitL
             <TextField control={form.control} name="email" label="Email" placeholder="name@example.com" type="email" />
             <SelectField control={form.control} name="status" label="Status" options={optionsFromLabels(ENTITY_STATUS_LABELS)} required />
           </FormRow>
+          {!isEdit && debouncedName.length >= 3 && debouncedName === watchedName.trim() && (
+            <div aria-live="polite" className="text-sm">
+              {similar.isLoading && <p className="text-muted-foreground">Checking existing customers…</p>}
+              {similar.error && (
+                <p role="alert">Unable to check similar customers. <button type="button" className="underline" onClick={() => similar.refetch()}>Retry</button></p>
+              )}
+              {!!similar.data?.length && (
+                <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
+                  <p className="font-medium">Customers with similar names already exist.</p>
+                  <p>Check the name and phone before creating another customer.</p>
+                  <ul className="divide-y">
+                    {similar.data.map(match => (
+                      <li key={match.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span><strong>{match.fullName}</strong> · {match.phone || "No phone"}{match.status === "INACTIVE" && " · Inactive"}</span>
+                        <PermissionGuard permission={PERMISSIONS.CUSTOMER_VIEW}>
+                          <Link className="font-medium text-primary underline" href={`/customers/${match.id}`} target="_blank" rel="noopener noreferrer">View Customer</Link>
+                        </PermissionGuard>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-muted-foreground">You can continue if this is a different customer.</p>
+                </div>
+              )}
+            </div>
+          )}
         </FormSection>
 
         <FormSection title="Address" description="Used for deliveries and invoices." icon={MapPin}>

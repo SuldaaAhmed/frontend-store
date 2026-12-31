@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { useUser } from "@/features/users/hooks/use-users";
 import { UserForm } from "@/features/users/components/user-form";
@@ -15,7 +15,7 @@ export interface UserFormViewProps {
 
 /** Create / edit user page body. */
 export function UserFormView({ userId }: UserFormViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const isEdit = Boolean(userId);
   const { data: user, isLoading, error, refetch } = useUser(userId);
 

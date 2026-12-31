@@ -14,6 +14,9 @@ const deliveryStatuses = {
 } as const;
 
 interface BackendDelivery extends BaseEntity {
+  invoiceGroup?: { readyAt: string | null; deliveries: { pod?: { id: string } | null }[] } | null;
+  invoiceOfficer?: { fullName: string } | null;
+  pod?: { submittedAt: string } | null;
   referenceNumber: string;
   status: keyof typeof deliveryStatuses;
   pickedUpAt: string;
@@ -25,7 +28,7 @@ interface BackendDelivery extends BaseEntity {
     customer?: { id: string; fullName: string; phone?: string; address?: string } | null;
     cashCustomerName?: string | null;
     cashCustomerPhone?: string | null;
-    items: { id: string; productId: string; quantity: number; product: { name: string; unit: string } }[];
+    items: { id: string; productId: string; quantity: number; bonusQuantity?: number; bonusReason?: string | null; product: { name: string; unit: string } }[];
     note?: string | null;
     recordedBy?: { name: string } | null;
   };
@@ -45,6 +48,7 @@ function mapDelivery(raw: BackendDelivery): Delivery {
   const customer = stockOut.customer;
   return {
     id: raw.id, createdAt: raw.createdAt, updatedAt: raw.updatedAt,
+    invoiceOfficerName: raw.invoiceOfficer?.fullName, podSubmitted: Boolean(raw.pod || raw.invoiceGroup?.deliveries.some(delivery => delivery.pod)), invoiceReady: Boolean(raw.invoiceGroup?.readyAt),
     reference: raw.referenceNumber, stockOutId: raw.stockOutId,
     customerId: customer?.id ?? "",
     customer: {
@@ -56,7 +60,7 @@ function mapDelivery(raw: BackendDelivery): Delivery {
     deliveryStaffId: raw.deliveryStaffId,
     deliveryStaff: deliveryStaff ? { id: deliveryStaff.id, name: deliveryStaff.fullName, phone: deliveryStaff.phone } : null,
     items: stockOut.items.map((item) => ({
-      id: item.id, productId: item.productId, quantity: item.quantity,
+      id: item.id, productId: item.productId, quantity: item.quantity, bonusQuantity: item.bonusQuantity, bonusReason: item.bonusReason,
       productName: item.product.name, unit: item.product.unit, sku: "",
     })),
     totalItems: stockOut.items.length,

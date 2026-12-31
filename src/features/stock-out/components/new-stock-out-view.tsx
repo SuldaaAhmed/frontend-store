@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { StockOutForm } from "@/features/stock-out/components/stock-out-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -14,7 +14,7 @@ export interface NewStockOutViewProps {
 
 /** `/stock-out/new` page body — type switcher + form. */
 export function NewStockOutView({ defaultProductId, defaultCustomerId, defaultType }: NewStockOutViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">

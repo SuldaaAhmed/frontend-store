@@ -66,13 +66,14 @@ export default function SalesPage() {
         ))}
       </section>
       <Dialog open={!!draft} onOpenChange={open => { if (!open && !save.isPending) setDraft(null); }}>
-        <DialogContent>
+        <DialogContent className="form-dialog">
           <DialogHeader>
             <DialogTitle>{draft?.id ? "Edit Sales" : "Add Sales"}</DialogTitle>
             <DialogDescription>Only active people can be selected for new orders.</DialogDescription>
           </DialogHeader>
           {draft && (
-            <form className="space-y-4 text-sm" onSubmit={e => { e.preventDefault(); save.mutate(draft); }}>
+            <form className="text-sm" onSubmit={e => { e.preventDefault(); save.mutate(draft); }}>
+              <div className="space-y-4">
               <label className="grid gap-2">Full name *
                 <Input required maxLength={120} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} />
               </label>
@@ -85,6 +86,7 @@ export default function SalesPage() {
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={draft.isActive} onChange={e => setDraft({ ...draft, isActive: e.target.checked })} />Active
               </label>
+              </div>
               <DialogFooter>
                 <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Cancel</Button>
                 <Button disabled={save.isPending || !draft.name.trim()}>{save.isPending ? "Saving..." : "Save Sales"}</Button>

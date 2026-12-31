@@ -730,7 +730,7 @@ export function FormSection({
   actions?: React.ReactNode;
 }) {
   return (
-    <section className={cn("space-y-4", className)}>
+    <section data-slot="form-section" className={cn("space-y-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -785,6 +785,7 @@ export function FormActions({
 }: FormActionsProps) {
   return (
     <div
+      data-slot="form-actions"
       className={cn(
         "flex flex-col-reverse gap-2 border-t bg-background py-3 sm:sticky sm:bottom-0 sm:z-10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
         className,

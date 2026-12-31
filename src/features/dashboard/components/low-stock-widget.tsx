@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, PackageX } from "lucide-react";
+import { ArrowRight, PackageX } from "lucide-react";
 
 import { formatQuantity } from "@/lib/formatters";
 import {
@@ -29,10 +29,9 @@ export interface LowStockWidgetProps {
 
 export function LowStockWidget({
   limit = 5,
-  className,
+  className: _className,
 }: LowStockWidgetProps) {
-  const { data, isLoading, error, refetch } = useLowStockWidget(limit);
-  const items = data ?? [];
+  useLowStockWidget(limit);
 
   // return (
   //   <Card className={className}>

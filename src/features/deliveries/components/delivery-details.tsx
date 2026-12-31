@@ -19,12 +19,9 @@ import {
 
 import { formatDateTime } from "@/lib/date-utils";
 import { formatQuantity } from "@/lib/formatters";
-import { DELIVERY_STATUS_LABELS } from "@/lib/constants";
 import type { Delivery } from "@/features/deliveries/types/delivery.types";
 import { DeliveryStatusControl } from "@/features/deliveries/components/delivery-status-control";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/shared/status-badge";
-import { DetailList, DetailSection } from "@/components/shared/detail-list";
 import { Badge } from "@/components/ui/badge";
 
 export interface DeliveryDetailsProps {
@@ -38,38 +35,8 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header Summary */}
-      <div className="relative overflow-hidden rounded-2xl border bg-card">
-        <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-primary/5 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Truck className="size-6" />
-            </div>
-
-            <div className="min-w-0 space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Delivery overview
-              </p>
-              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Delivery Details
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Manage and monitor this customer delivery.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge
-              status={delivery.status}
-              label={DELIVERY_STATUS_LABELS[delivery.status] ?? delivery.status}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 divide-x border-t sm:grid-cols-3">
+      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+        <div className="grid grid-cols-2 divide-x sm:grid-cols-3">
           <div className="p-4">
             <div className="mb-1 flex items-center gap-2 text-muted-foreground">
               <Package className="size-4" />
@@ -112,7 +79,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
         {/* Main Content */}
         <div className="min-w-0 space-y-6 lg:col-span-2">
           {/* Items */}
-          <Card className="overflow-hidden rounded-2xl shadow-sm">
+          <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
             <CardHeader className="border-b bg-muted/20 px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1">
@@ -135,7 +102,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
 
             <CardContent className="p-0">
               <div className="divide-y">
-                {delivery.items.map((item, index) => (
+                {delivery.items.map(item => (
                   <div
                     key={item.id}
                     className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/30"
@@ -146,11 +113,8 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">
+                        <p className="wrap-anywhere text-sm font-semibold">
                           {item.productName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          Product #{index + 1}
                         </p>
                       </div>
                     </div>
@@ -161,6 +125,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
                         className="rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums"
                       >
                         {formatQuantity(item.quantity, item.unit)}
+                        {!!item.bonusQuantity && <span className="block text-xs">{item.quantity - item.bonusQuantity} sale + {item.bonusQuantity} bonus</span>}
                       </Badge>
                       <p className="mt-1 text-[10px] text-muted-foreground">
                         Quantity
@@ -195,7 +160,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
           </Card>
 
           {/* Delivery Status */}
-          <div className="rounded-2xl">
+          <div className="rounded-xl">
             <DeliveryStatusControl
               deliveryId={delivery.id}
               status={status}
@@ -204,7 +169,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
           </div>
 
           {/* Timeline */}
-          <Card className="overflow-hidden rounded-2xl shadow-sm">
+          <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
             <CardHeader className="border-b bg-muted/20 px-5 py-4">
               <CardTitle className="flex items-center gap-2 text-base">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -304,7 +269,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
         {/* Sidebar */}
         <div className="min-w-0 space-y-6">
           {/* Customer */}
-          <Card className="overflow-hidden rounded-2xl shadow-sm">
+          <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
             <CardHeader className="border-b bg-muted/20 px-5 py-4">
               <CardTitle className="flex items-center gap-2 text-base">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -368,7 +333,7 @@ export function DeliveryDetails({ delivery, onUpdated }: DeliveryDetailsProps) {
           </Card>
 
           {/* Delivery Staff */}
-          <Card className="overflow-hidden rounded-2xl shadow-sm">
+          <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
             <CardHeader className="border-b bg-muted/20 px-5 py-4">
               <CardTitle className="flex items-center gap-2 text-base">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">

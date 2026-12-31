@@ -23,7 +23,7 @@ export interface StockOutRecord extends BaseEntity {
   sku?: string | null;
   unit?: ProductUnit;
   quantity: number;
-  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; note?: string | null; product?: { id: string; name: string; unit?: ProductUnit } }[];
+  items?: { id: string; itemCorrection?: { id: string; postedAt: string } | null; productId: string; quantity: number; bonusQuantity?: number; bonusReason?: string | null; note?: string | null; product?: { id: string; name: string; unit?: ProductUnit } }[];
   sampleTakenBy?: string;
   samplePurpose?: string;
   unitPrice?: number | null;
@@ -52,7 +52,8 @@ export interface StockOutListParams extends ListParams {
 }
 
 export interface CreateStockOutInput {
-  items?: { productId: string; quantity: number }[];
+  invoiceOfficerId?: string;
+  items?: { productId: string; quantity: number; bonusQuantity?: number; bonusReason?: string }[];
   salesId?: string;
   invoiceNumber?: string;
   type: StockOutType;

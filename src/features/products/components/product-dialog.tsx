@@ -22,9 +22,12 @@ export interface ProductDialogProps {
 export function ProductDialog({ open, onOpenChange, product }: ProductDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="form-dialog sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{product ? `Edit ${product.name}` : "New product"}</DialogTitle>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground">Catalogue / Products</p>
+          <DialogTitle>
+            {product ? `Edit ${product.name}` : "New product"}
+          </DialogTitle>
           <DialogDescription>
             {product ? "Update the product details below." : "Add a product to your catalogue."}
           </DialogDescription>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Activity,
   CheckCircle2,
@@ -23,8 +22,6 @@ import { ACTIVITY_ACTION_LABELS, type ActivityAction } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/date-utils";
 import { getInitials } from "@/lib/utils";
 import { useRecentActivities } from "@/features/dashboard/hooks/use-dashboard";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";

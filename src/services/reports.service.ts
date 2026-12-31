@@ -35,7 +35,7 @@ interface ReportRow extends ReportRecord {
   status?: string;
   product?: { name: string; minimumStock?: number };
   currentQuantity?: number;
-  items?: { product?: { name: string; unit?: string }; receivedQuantity?: number; quantity?: number; good?: number; damaged?: number; missing?: number }[];
+  items?: { product?: { name: string; unit?: string }; receivedQuantity?: number; quantity?: number; bonusQuantity?: number; bonusReason?: string | null; good?: number; damaged?: number; missing?: number }[];
   deliveryStaff?: { fullName: string };
   customer?: { fullName: string };
 }
@@ -71,14 +71,14 @@ export const reportsService = {
   },
 
   async generate(type: ReportType, params: ReportParams = {}): Promise<ReportResult> {
-    const { from, to, status: statusFilter, ...filters } = params;
+    const { from, to, status: statusFilter, bonusOnly, ...filters } = params;
     const data = unwrap(await apiClient.get<ApiResponse<ReportRow[] | ReportResult>>(
       API_ENDPOINTS.REPORTS.GENERATE(type),
-      { params: { ...filters, startDate: from, endDate: to } },
+      { params: { ...filters, bonusOnly: bonusOnly ? "true" : undefined, startDate: from, endDate: to } },
     ));
     if (!Array.isArray(data)) return data;
 
-    const rows = data.map((row) => ({
+    const rows = data.filter(row => !bonusOnly || row.items?.some(item => item.bonusQuantity)).map((row) => ({
       ...row,
       type: typeNames[String(row.type)] ?? row.type,
       direction: row.direction === "IN" ? "Transfer In" : row.direction === "OUT" ? "Transfer Out" : undefined,
@@ -86,7 +86,7 @@ export const reportsService = {
         row.customer?.fullName ?? row.cashCustomerName ?? row.sampleGivenTo,
       products: row.product?.name ?? row.items?.map((item) => {
         const quantity = item.receivedQuantity ?? item.quantity;
-        const name = [item.product?.name, quantity, item.product?.unit].filter((part) => part != null).join(" ");
+        const name = [item.product?.name, quantity, item.product?.unit].filter((part) => part != null).join(" ") + (item.bonusQuantity ? ` (${(quantity ?? 0) - item.bonusQuantity} sale + ${item.bonusQuantity} bonus: ${item.bonusReason ?? ""})` : "");
         if (type === "transfers" && item.good !== undefined) {
           const pending = (quantity ?? 0) - item.good - (item.damaged ?? 0) - (item.missing ?? 0);
           return `${name} sent (${item.good} received, ${item.damaged} damaged, ${item.missing} missing, ${pending} pending)`;

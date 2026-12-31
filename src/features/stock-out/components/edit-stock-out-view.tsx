@@ -3,7 +3,7 @@
 import { StockEdit } from "@/components/shared/stock-edit";
 import { SalesDetailsEdit } from "./sales-details-edit";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { useStockOutRecord } from "@/features/stock-out/hooks/use-stock-out";
 import { StockOutForm } from "@/features/stock-out/components/stock-out-form";
@@ -18,7 +18,7 @@ export interface EditStockOutViewProps {
 
 /** `/stock-out/[id]/edit` page body. */
 export function EditStockOutView({ recordId }: EditStockOutViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
   const { data: record, isLoading, error, refetch } = useStockOutRecord(recordId);
 
   if (isLoading) return <PageLoader label="Loading record…" />;
@@ -40,7 +40,7 @@ export function EditStockOutView({ recordId }: EditStockOutViewProps) {
       {!!record.items?.length && <StockEdit key={`stock-${record.id}`}
         updatedAt={record.updatedAt} path={API_ENDPOINTS.STOCK_OUT.DETAIL(record.id) + "/edit"}
         customerId={record.customerId} customerName={record.customer?.name}
-        lines={record.items.map(i => ({id:i.id, productId:i.productId, name:i.product?.name ?? i.productId, quantity:i.quantity}))}
+        lines={record.items.map(i => ({id:i.id, productId:i.productId, name:i.product?.name ?? i.productId, quantity:i.quantity, ...(["credit_sale", "cash_sale", "delivery"].includes(record.type) ? { bonusQuantity: i.bonusQuantity ?? 0, bonusReason: i.bonusReason ?? null } : {})}))}
         done={() => router.push("/stock-out/" + record.id)} />}
       {!record.transferStatus && <Card>
         <CardHeader>

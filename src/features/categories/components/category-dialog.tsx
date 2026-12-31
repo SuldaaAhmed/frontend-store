@@ -21,7 +21,7 @@ export interface CategoryDialogProps {
 export function CategoryDialog({ open, onOpenChange, category }: CategoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="form-dialog sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{category ? `Edit ${category.name}` : "New category"}</DialogTitle>
           <DialogDescription>

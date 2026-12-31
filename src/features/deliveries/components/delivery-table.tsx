@@ -13,7 +13,7 @@ import { InlineActions, type RowAction } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
 
 function singleLine(text: string) {
-  return <span className="block truncate" title={text}>{text}</span>;
+  return <span className="wrap-anywhere" title={text}>{text}</span>;
 }
 
 export interface DeliveryTableProps {
@@ -49,7 +49,7 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
     {
       key: "scheduledAt",
       header: "Scheduled",
-      headerClassName: "w-40 xl:w-48",
+      headerClassName: "w-32 xl:w-40",
       className: "text-muted-foreground",
       sortable: true,
       cell: (row) => singleLine(formatDateTime(row.scheduledAt, "d MMM yyyy, h:mm a")),
@@ -59,6 +59,11 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
       header: "Status",
       headerClassName: "w-28",
       cell: (row) => <StatusBadge status={row.status} label={DELIVERY_STATUS_LABELS[row.status as DeliveryStatus] ?? row.status} />,
+    },
+    {
+      key: "pod",
+      header: "POD",
+      cell: row => <StatusBadge status={row.podSubmitted ? "submitted" : row.invoiceReady ? "ready_for_signature" : row.invoiceOfficerName ? "waiting_for_delivery" : "not_assigned"} label={row.podSubmitted ? "Submitted" : row.invoiceReady ? "Ready" : row.invoiceOfficerName ? "Waiting" : "Not assigned"} />,
     },
     {
       key: "actions",
@@ -73,7 +78,6 @@ export function DeliveryTable({ data, isLoading }: DeliveryTableProps) {
 
   return (
     <DataTable
-      tableClassName="table-fixed w-full! min-w-0! [&_th]:px-1.5! [&_td]:px-1.5! [&_td]:text-xs xl:[&_td]:text-sm"
       columns={columns}
       data={data}
       rowKey={(row) => row.id}

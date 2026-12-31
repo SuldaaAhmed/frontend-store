@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { DamagedProductForm } from "@/features/damaged-products/components/damaged-product-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,7 +12,7 @@ export interface NewDamagedProductViewProps {
 
 /** `/damaged-products/new` page body. */
 export function NewDamagedProductView({ defaultProductId }: NewDamagedProductViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">

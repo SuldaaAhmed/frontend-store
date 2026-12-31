@@ -108,9 +108,11 @@ export function InlineActions({ actions, className }: { actions: RowAction[]; cl
     <div className={cn("flex items-center justify-end gap-1", className)} onClick={(event) => event.stopPropagation()}>
       {visible.map((action, index) => {
         const Icon = action.icon;
+        const href = action.disabled ? undefined : action.href;
         const button = (
           <Button
-            type="button"
+            asChild={Boolean(href)}
+            type={href ? undefined : "button"}
             variant="ghost"
             size="icon-sm"
             aria-label={action.label}
@@ -121,13 +123,13 @@ export function InlineActions({ actions, className }: { actions: RowAction[]; cl
             )}
             onClick={action.onClick}
           >
-            {Icon && <Icon className="size-4" />}
+            {href ? <Link href={href}>{Icon && <Icon className="size-4" />}</Link> : Icon && <Icon className="size-4" />}
           </Button>
         );
         return (
           <Tooltip key={`${action.label}-${index}`}>
             <TooltipTrigger asChild>
-              {action.href ? <Link href={action.href}>{button}</Link> : button}
+              {button}
             </TooltipTrigger>
             <TooltipContent>{action.label}</TooltipContent>
           </Tooltip>

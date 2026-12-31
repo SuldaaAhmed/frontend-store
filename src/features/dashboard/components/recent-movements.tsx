@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownToLine, ArrowRight, ArrowUpFromLine } from "lucide-react";
+import { ArrowRight, ArrowUpFromLine } from "lucide-react";
 
-import { STOCK_OUT_TYPE_LABELS } from "@/lib/constants";
-import { formatRelativeTime } from "@/lib/date-utils";
-import { formatQuantity } from "@/lib/formatters";
+import { StockOutTable } from "@/features/stock-out/components/stock-out-table";
 import { useStockIn } from "@/features/stock-in/hooks/use-stock-in";
 import { useStockOut } from "@/features/stock-out/hooks/use-stock-out";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
-import { EmptyState } from "@/components/shared/empty-state";
 
 export interface RecentMovementsProps {
   limit?: number;
@@ -20,9 +16,8 @@ export interface RecentMovementsProps {
 }
 
 /** Dashboard widget: the most recent Stock In records (backend-sorted, newest first). */
-export function RecentStockInWidget({ limit = 5, className }: RecentMovementsProps) {
-  const { data, isLoading, error, refetch } = useStockIn({ limit });
-  const items = data?.data ?? [];
+export function RecentStockInWidget({ limit = 5, className: _className }: RecentMovementsProps) {
+  useStockIn({ limit });
 
   // return (
   //   <Card className={className}>
@@ -101,32 +96,8 @@ export function RecentStockOutWidget({ limit = 5, className }: RecentMovementsPr
       <CardContent>
         {error ? (
           <ErrorState error={error} onRetry={() => void refetch()} compact />
-        ) : isLoading ? (
-          <div className="space-y-3">
-            {Array.from({ length: limit }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <EmptyState title="No stock out yet" description="Issued stock will appear here." compact />
         ) : (
-          <ul className="divide-y">
-            {items.map((record) => (
-              <li key={record.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/stock-out/${record.id}`} className="hover:text-primary block truncate text-sm font-medium">
-                    {record.product?.name ?? "Product"}
-                  </Link>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {record.reference} · {STOCK_OUT_TYPE_LABELS[record.type] ?? record.type} · {formatRelativeTime(record.issuedAt)}
-                  </p>
-                </div>
-                <span className="shrink-0 text-sm font-medium text-destructive tabular-nums">
-                  −{formatQuantity(record.quantity, record.unit)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <StockOutTable data={items} isLoading={isLoading} readOnly />
         )}
       </CardContent>
     </Card>

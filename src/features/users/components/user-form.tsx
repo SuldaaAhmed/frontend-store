@@ -108,7 +108,7 @@ export function UserForm({ user, onSuccess, onCancel, className, submitLabel }: 
   const submitting = form.formState.isSubmitting || createUser.isPending || updateUser.isPending || resetPassword.isPending;
   const roleOptions = (roles ?? [])
     .filter((role) => role.name !== "Super Admin" && (role.status ?? "ACTIVE") === "ACTIVE" &&
-      (isEdit || (role.isSystem && ["Admin", "Manager", "Storekeeper"].includes(role.name))))
+      (isEdit || role.name === "Invoice Officer" || (role.isSystem && ["Admin", "Manager", "Storekeeper"].includes(role.name))))
     .map((role) => ({ value: role.id, label: role.name }));
   const selectedRoleId = useWatch({ control: form.control, name: "roleId" });
   const selectedRole = roles?.find((role) => role.id === selectedRoleId);

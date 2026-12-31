@@ -6,6 +6,8 @@ type Line = {
   productId: string;
   product?: { name: string; unit?: string };
   quantity: number;
+  bonusQuantity?: number;
+  bonusReason?: string | null;
   note?: string | null;
 };
 
@@ -30,6 +32,7 @@ export function StockProductLines({ lines }: { lines: Line[] }) {
             </td>
             <td className="text-right whitespace-nowrap tabular-nums">
               {formatQuantity(line.quantity, line.product?.unit)}
+              {!!line.bonusQuantity && <p className="text-xs text-muted-foreground">{line.quantity - line.bonusQuantity} sale + {line.bonusQuantity} bonus{line.bonusReason ? ` ? ${line.bonusReason}` : ""}</p>}
             </td>
           </tr>
         ))}

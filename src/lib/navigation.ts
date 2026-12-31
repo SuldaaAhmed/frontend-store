@@ -56,6 +56,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Inventory", url: "/inventory", icon: Boxes, permission: PERMISSIONS.INVENTORY_VIEW, description: "Stock levels, low & out of stock" },
       { title: "Stock In", url: "/stock-in", icon: ArrowDownToLine, permission: PERMISSIONS.STOCK_IN_VIEW },
       { title: "Stock Out", url: "/stock-out", icon: ArrowUpFromLine, permission: PERMISSIONS.STOCK_OUT_VIEW },
+      { title: "My Invoices", url: "/deliveries/invoices", icon: FileBarChart, permission: PERMISSIONS.POD_VIEW },
+      { title: "Invoice Officers", url: "/deliveries/invoice-officers", icon: Users, permission: PERMISSIONS.POD_MANAGE },
       { title: "Deliveries", url: "/deliveries", icon: Truck, permission: PERMISSIONS.DELIVERY_VIEW },
     ],
   },

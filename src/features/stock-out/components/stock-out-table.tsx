@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 export interface StockOutTableProps {
   data: StockOutRecord[];
   isLoading?: boolean;
+  readOnly?: boolean;
   onEdit?: (record: StockOutRecord) => void;
   onDelete?: (record: StockOutRecord) => void;
 }
@@ -32,7 +33,7 @@ function productLabel(row: StockOutRecord) {
   return items[0]?.product?.name || row.product?.name || "—";
 }
 
-export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTableProps) {
+export function StockOutTable({ data, isLoading, onEdit, onDelete, readOnly = false }: StockOutTableProps) {
   const router = useRouter();
 
   const columns: ColumnDef<StockOutRecord>[] = [
@@ -40,6 +41,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
     {
       key: "party",
       header: "Customer",
+      className: "font-medium",
       cell: row => row.customer?.name || row.customerName || row.destination || "—",
     },
     {
@@ -54,7 +56,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
       header: "Qty",
       align: "right",
       sortable: true,
-      cell: row => <span className="tabular-nums">{formatQuantity(row.quantity)}</span>,
+      cell: row => <span className="tabular-nums">{formatQuantity(row.quantity)}{!!row.items?.some(i => i.bonusQuantity) && <span className="block text-xs text-muted-foreground">Includes bonus</span>}</span>,
     },
     {
       key: "type",
@@ -74,8 +76,8 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
         <InlineActions
           actions={[
             { label: "View", icon: Eye, href: `/stock-out/${row.id}` },
-            { label: "Edit", icon: Pencil, permission: PERMISSIONS.STOCK_OUT_UPDATE, onClick: () => onEdit ? onEdit(row) : router.push("/stock-out/" + row.id + "/edit") },
-            { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.STOCK_OUT_DELETE, onClick: () => onDelete?.(row) },
+            ...(!readOnly ? [{ label: "Edit", icon: Pencil, permission: PERMISSIONS.STOCK_OUT_UPDATE, onClick: () => onEdit ? onEdit(row) : router.push("/stock-out/" + row.id + "/edit") },
+            { label: "Delete", icon: Trash2, variant: "destructive", permission: PERMISSIONS.STOCK_OUT_DELETE, onClick: () => onDelete?.(row) }] : []),
           ] as RowAction[]}
         />
       ),
@@ -84,7 +86,7 @@ export function StockOutTable({ data, isLoading, onEdit, onDelete }: StockOutTab
 
   return (
     <DataTable
-      columns={columns}
+      columns={readOnly ? columns.filter(column => column.key !== "type") : columns}
       data={data}
       rowKey={(row) => row.id}
       isLoading={isLoading}

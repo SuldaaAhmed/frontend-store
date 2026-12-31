@@ -20,7 +20,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   return (
     <header
       data-slot="topbar"
-      className="bg-background/80 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-20 flex min-h-14 min-w-0 shrink-0 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3 backdrop-blur md:px-5"
+      className="bg-card/95 sticky top-0 z-20 flex min-h-16 min-w-0 shrink-0 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3 backdrop-blur md:px-5"
     >
       <Tooltip>
         <TooltipTrigger asChild>
@@ -37,7 +37,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
         <CommandMenu />
         <NotificationBell />
         <ThemeToggle />
-        <div className="lg:hidden">
+        <div className="flex">
           <UserMenu compact align="end" side="bottom" />
         </div>
       </div>

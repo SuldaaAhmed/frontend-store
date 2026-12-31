@@ -7,7 +7,7 @@
 export type PermissionModule =
   | "dashboard" | "products" | "categories" | "inventory" | "stock_in" | "stock_out"
   | "adjustments" | "damaged_products" | "stock_verification" | "reservations" | "customers" | "sales"
-  | "delivery_staff" | "deliveries" | "transfers" | "users" | "roles" | "reports"
+  | "pod" | "delivery_staff" | "deliveries" | "transfers" | "users" | "roles" | "reports"
   | "notifications" | "activity_logs" | "settings" | "pdf";
 
 export type PermissionAction =
@@ -57,6 +57,9 @@ export const PERMISSIONS = {
   STOCK_OUT_DELETE: p("stock_out", "delete"),
 
   DELIVERY_STAFF_VIEW: p("delivery_staff", "read"),
+  POD_VIEW: p("pod", "read"),
+  POD_CREATE: p("pod", "create"),
+  POD_MANAGE: p("pod", "manage"),
   DELIVERY_VIEW: p("deliveries", "read"),
   DELIVERY_CREATE: p("delivery_staff", "create"),
   DELIVERY_UPDATE: p("deliveries", "update_status"),
@@ -206,6 +209,7 @@ export const PERMISSION_MODULES = [
   { id: "sales", label: "Sales", actions: ["create", "read", "update"] },
   { id: "customers", label: "Customers", actions: ["create", "read", "update", "delete"] },
   { id: "delivery_staff", label: "Delivery Staff", actions: ["create", "read", "update", "delete"] },
+  { id: "pod", label: "Proof of Delivery", actions: ["read", "create", "manage"] },
   { id: "deliveries", label: "Deliveries", actions: ["read", "update_status"] },
   { id: "transfers", label: "Transfers", actions: ["read", "confirm_received"] },
   { id: "users", label: "Users", actions: ["create", "read", "update", "delete", "reset_password"] },

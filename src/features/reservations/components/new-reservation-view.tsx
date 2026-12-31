@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useFormNavigation } from "@/components/shared/route-form-dialog";
 
 import { ReservationForm } from "@/features/reservations/components/reservation-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -13,7 +13,7 @@ export interface NewReservationViewProps {
 
 /** `/reservations/new` page body. */
 export function NewReservationView({ defaultProductId, defaultCustomerId }: NewReservationViewProps) {
-  const router = useRouter();
+  const router = useFormNavigation();
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">

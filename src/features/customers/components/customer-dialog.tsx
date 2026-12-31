@@ -20,7 +20,7 @@ export interface CustomerDialogProps {
 export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="form-dialog sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{customer ? `Edit ${customer.name}` : "New customer"}</DialogTitle>
           <DialogDescription>

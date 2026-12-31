@@ -22,6 +22,7 @@ export interface ReportResult {
 }
 
 export interface ReportParams {
+  bonusOnly?: boolean;
   direction?: "IN" | "OUT";
   reference?: string;
   store?: string;
@@ -114,6 +115,8 @@ export interface DailyOperation {
   items: {
     product: { id: string; name: string; unit: string };
     quantity: number;
+    bonusQuantity?: number;
+    bonusReason?: string | null;
     expected?: number | null;
     damaged?: number;
     missing?: number;
@@ -127,7 +130,7 @@ export interface DailyOperationsResult {
   summary: Record<"customers" | "stockIn" | "stockOut" | "transfers" | "adjustments" | "damaged" | "verifications", number>;
   customers: {
     id: string; name: string; total: number;
-    products: { name: string; quantity: number }[];
+    products: { name: string; quantity: number; bonusQuantity?: number }[];
     orders: { id: string; reference: string; staff: string | null; status: string | null; deliveredAt: string | null }[];
   }[];
   stockIn: DailyOperation[];

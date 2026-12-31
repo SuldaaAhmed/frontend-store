@@ -94,7 +94,7 @@ export function DetailList({ items, columns = 2, className, bordered = false }: 
     <dl className={cn("grid gap-x-6 gap-y-5", GRID_CLASS[columns], className)}>
       {items.map((item, index) => (
         <div key={index} className={cn("min-w-0 space-y-1.5", item.span && SPAN_CLASS[item.span])}>
-          <dt className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{item.label}</dt>
+          <dt className="text-muted-foreground text-xs font-medium">{item.label}</dt>
           <Value item={item} />
         </div>
       ))}
@@ -121,9 +121,9 @@ export function DetailSection({
   return (
     <section className={cn("rounded-xl border bg-card p-5 shadow-xs", className)}>
       {(title || actions) && (
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b pb-3">
           <div className="space-y-1">
-            {title && <h3 className="text-sm font-semibold">{title}</h3>}
+            {title && <h3 className="text-base font-semibold">{title}</h3>}
             {description && <p className="text-muted-foreground text-xs">{description}</p>}
           </div>
           {actions}
