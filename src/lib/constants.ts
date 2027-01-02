@@ -8,7 +8,8 @@ export const APP_DESCRIPTION =
   "";
 export const APP_VERSION = "0.1.0";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+// Keep requests on the frontend origin so the session cookie is visible to the route guard.
+export const API_BASE_URL = "/api/v1";
 export const DEFAULT_CURRENCY = "KES";
 
 /* Storage ---------------------------------------------------------------- */

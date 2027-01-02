@@ -96,7 +96,6 @@ Each role sees a different slice of the sidebar — sign in as a clerk or rider 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_APP_NAME` | – | `StockFlow` | Brand name used in titles, sidebar, login, manifest |
-| `NEXT_PUBLIC_API_BASE_URL` | – | `/api/v1` | Base path for every API call (keep it relative so the app works behind any host) |
 | `NEXT_PUBLIC_DEFAULT_CURRENCY` | – | `USD` | Currency used by the formatters |
 | `BACKEND_ORIGIN` | – | *(empty)* | When set, `next.config.ts` rewrites `/api/v1/*` to `${BACKEND_ORIGIN}/api/v1/*` instead of using the bundled mock handlers |
 | `DATABASE_URL` | – | *(unset)* | Only read by `prisma.config.ts` for the reserved Prisma-backed backend — the frontend itself never touches a database |
@@ -227,13 +226,11 @@ npm run build      # 60+ routes, most of them statically prerendered
 | Variable | Production value | Notes |
 | --- | --- | --- |
 | `NEXT_PUBLIC_APP_NAME` | `StockFlow` (or your brand) | Baked into the client bundle at build time — set **before** `npm run build`. |
-| `NEXT_PUBLIC_API_BASE_URL` | `/api/v1` | Keep it relative so the same build works behind any host/proxy. |
 | `NEXT_PUBLIC_DEFAULT_CURRENCY` | e.g. `USD` | Build-time. |
-| `BACKEND_ORIGIN` | `https://api.example.com` | **Runtime** (`next start`). Rewrites `/api/v1/*` to the real backend; leave empty only if real route handlers are deployed inside `src/app/api/v1`. |
+| `BACKEND_ORIGIN` | `https://api-inventory.xalsoora.com` | Set before the production build. Rewrites `/api/v1/*` to the real backend. |
 | `DATABASE_URL` | *(unset for the frontend)* | Only used by `prisma.config.ts` on machines running the Prisma CLI. |
 
-Build-time (`NEXT_PUBLIC_*`) variables are read by `npm run build`; server-only variables (`BACKEND_ORIGIN`) are read at
-request time. `/dev/ui` answers **404** in production (`NODE_ENV=production`) — never ship it enabled.
+The frontend always calls `/api/v1` on its own origin so the session cookie is available to the route guard. Configure `BACKEND_ORIGIN` before building. `/dev/ui` answers **404** in production (`NODE_ENV=production`) — never ship it enabled.
 
 ### Release checklist
 
